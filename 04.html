@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · VH 단독 도메인 안정화 · 단백질 AI 문제집</title>
+<meta name="description" content="4 · VH 단독 도메인 안정화 — 단백질 AI 문제집">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><h1>단백질 AI 문제집</h1></a>
+  <p>구조 예측 · 구조 설계 · 복합체 · 설계 검증</p>
+</header>
+<nav class="crumb"><a href="index.html">목차</a> / 4 · 도메인 안정화</nav><h1 class="doc">4 · VH 단독 도메인 안정화</h1>
+<h2>상황</h2>
+<p>항체의 중쇄 가변영역(VH)은 경쇄(VL)와 짝을 이루어 존재합니다. VH를 떼어내면 VL과 맞닿아 있던 면이 용매에 노출되며, 이 면은 소수성입니다. 낙타과 항체의 VHH는 같은 자리에 다른 잔기를 가지고 단독으로 존재합니다.</p>
+<h2>입력</h2>
+<p>아래에서 하나를 선택하십시오. 모두 중쇄·경쇄·항원이 함께 있는 X-ray 구조입니다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>PDB</th>
+<th>해상도</th>
+<th>항체</th>
+<th>형식</th>
+<th>항원</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>1YQV</code></td>
+<td>1.70 Å</td>
+<td>HyHEL-5</td>
+<td>Fab</td>
+<td>난백 리소자임</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>1VFB</code></td>
+<td>1.80 Å</td>
+<td>D1.3</td>
+<td>Fv</td>
+<td>난백 리소자임</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>1DQJ</code></td>
+<td>2.00 Å</td>
+<td>HyHEL-63</td>
+<td>Fab</td>
+<td>난백 리소자임</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>1P2C</code></td>
+<td>2.00 Å</td>
+<td>F10.6.6</td>
+<td>Fab</td>
+<td>난백 리소자임</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>1FDL</code></td>
+<td>2.50 Å</td>
+<td>D1.3</td>
+<td>Fab</td>
+<td>난백 리소자임</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>1N8Z</code></td>
+<td>2.52 Å</td>
+<td>트라스투주맙 (4D5)</td>
+<td>Fab</td>
+<td>HER2 세포외 도메인</td>
+</tr>
+</tbody>
+</table></div>
+<p>구조를 받아 체인 구성을 확인하십시오. 체인 ID는 엔트리마다 다릅니다.</p>
+<p><code>F</code>는 항원이 607잔기로 커서 5단계 결합 평가 비용이 다른 후보보다 큽니다. 선택 시 고려하십시오.</p>
+<h2>과제</h2>
+<ol>
+<li>선택한 구조에서 VH 서열을 분리하고, VL과 맞닿아 있던 면의 잔기를 특정하십시오.</li>
+<li>VH 단독 상태의 구조를 예측하고, 1단계에서 특정한 면의 상태를 평가하십시오.</li>
+<li>이 VH 단독 도메인의 안정성·용해도·응집 경향을 측정하십시오.</li>
+<li>안정성을 개선하는 변이체 또는 이식 설계를 제시하십시오. 설계 전략은 하나 이상 제시하며, 서로 다른 전략을 비교하면 가점합니다.</li>
+<li>설계 결과를 3단계와 같은 방법으로 측정하고, 개선 폭과 함께 <strong>항원 결합이 유지되는지</strong>를 평가하십시오.</li>
+</ol>
+<h2>제약</h2>
+<ul>
+<li>4단계에서 CDR 잔기를 변경한 경우, 변경한 잔기와 그 이유를 모두 기록하십시오.</li>
+<li>5단계의 결합 평가에는 1단계에서 받은 항원 구조를 사용합니다.</li>
+</ul>
+<h2>제출</h2>
+<ol>
+<li>선택한 PDB ID, 체인 구성, VH 도메인 경계와 그 경계를 정한 방법.</li>
+<li>VL 접촉면 잔기 목록과 그 잔기를 특정한 방법.</li>
+<li>VH 단독 예측 구조와, 접촉면의 노출도·신뢰도 측정값.</li>
+<li>안정성·용해도·응집 경향의 측정값. 각 값의 출처와 기준.</li>
+<li>설계 전략별 변이 목록과 설계 근거.</li>
+<li>설계 전후 비교표. 안정성 축과 결합 축을 분리해 제시합니다.</li>
+<li>두 축이 동시에 개선되지 않은 경우, 어느 쪽을 선택할지와 그 판단의 근거.</li>
+</ol><div class="pager"><a href="03.html">&larr; 구조 예측 벤치마크 세트</a><a href="05-1.html">숨은 포켓 찾기 &rarr;</a></div>
+<footer class="site">
+  <span>단백질 AI 문제집</span>
+  <span><a href="format.html">서식</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2-1 · 종간 차이 계면 특정 · 단백질 AI 문제집</title>
+<meta name="description" content="2-1 · 종간 차이 계면 특정 — 단백질 AI 문제집">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><h1>단백질 AI 문제집</h1></a>
+  <p>구조 예측 · 구조 설계 · 복합체 · 설계 검증</p>
+</header>
+<nav class="crumb"><a href="index.html">목차</a> / 2 · 종간 선택성</nav><h1 class="doc">2-1 · 종간 차이 계면 특정</h1>
+<h2>상황</h2>
+<p>전임상 단계에서는 사람 단백질에 결합하는 분자와, 동물 모델의 같은 단백질에 결합하는 분자가 모두 필요합니다. 반대로 한쪽에만 결합해야 하는 경우도 있습니다. 두 오솔로그는 서열이 대부분 같고 일부만 다르며, 그 차이가 표면 어디에 있는지가 선택성을 결정합니다.</p>
+<h2>입력</h2>
+<p>아래 후보 중 하나를 선택하십시오. 모두 두 종에 reviewed UniProt 엔트리와 X-ray 구조가 있습니다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>단백질</th>
+<th>종 쌍</th>
+<th>UniProt</th>
+<th>구조 (human)</th>
+<th>구조 (상대종)</th>
+<th>동일성</th>
+<th>도메인 크기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>PD-1 (PDCD1)</td>
+<td>h–mouse</td>
+<td>Q15116 / Q02242</td>
+<td><code>3RRQ</code> 2.10 Å</td>
+<td><code>1NPU</code> 2.00 Å</td>
+<td>64.4%</td>
+<td>118 aa IgV</td>
+</tr>
+<tr>
+<td>B</td>
+<td>PD-L1 (CD274)</td>
+<td>h–mouse</td>
+<td>Q9NZQ7 / Q9EP73</td>
+<td><code>4ZQK</code> 2.45 Å</td>
+<td><code>6SRU</code> 2.53 Å</td>
+<td>76.1%</td>
+<td>115 aa IgV</td>
+</tr>
+<tr>
+<td>C</td>
+<td>TNF-α</td>
+<td>h–mouse</td>
+<td>P01375 / P06804</td>
+<td><code>1TNF</code> 2.60 Å</td>
+<td><code>2TNF</code> 1.40 Å</td>
+<td>78.5%</td>
+<td>157 aa / 사슬</td>
+</tr>
+<tr>
+<td>D</td>
+<td>SOD1</td>
+<td><strong>h–canine</strong></td>
+<td>P00441 / Q8WNN6</td>
+<td><code>1AZV</code> 1.90 Å</td>
+<td><code>7WX0</code> 1.40 Å</td>
+<td>79.9%</td>
+<td>153 aa</td>
+</tr>
+<tr>
+<td>E</td>
+<td>TNF-α</td>
+<td><strong>h–canine</strong></td>
+<td>P01375 / (canine)</td>
+<td><code>1TNF</code> 2.60 Å</td>
+<td><code>8KB6</code> 1.85 Å</td>
+<td>93.6%</td>
+<td>157 aa / 사슬</td>
+</tr>
+</tbody>
+</table></div>
+<p>동일성은 Needleman-Wunsch 전역 정렬(BLOSUM62, gap open 10, extend 0.5) 기준이며 각 구조가 커버하는 구간에서 계산한 값입니다.</p>
+<p><code>C</code>와 <code>E</code>는 삼량체입니다. 표면 계산을 단량체로 할지 삼량체로 할지 결정하고 그 선택을 기록하십시오.</p>
+<h2>과제</h2>
+<ol>
+<li>두 오솔로그 서열을 정렬하고, 잔기별로 동일·유사·상이로 분류하십시오.</li>
+<li>각 종의 구조에서 표면 노출도를 계산하고, 상이 잔기 중 표면에 노출된 것을 추리십시오.</li>
+<li>추린 잔기들이 <strong>공간적으로 인접한 집합</strong>을 이루는지 확인하고, 그 집합을 conformational epitope 후보로 제시하십시오. 후보는 둘 이상 제시합니다.</li>
+<li>후보들에 순위를 매기고, 순위의 기준을 제시하십시오.</li>
+</ol>
+<h2>제약</h2>
+<ul>
+<li>1단계의 서열 정렬과 2단계의 표면 노출도 계산은 플랫폼 밖에서 수행해도 됩니다. 사용한 방법과 결과를 제출합니다.</li>
+<li>두 종의 잔기 번호가 어긋나는 경우, 어느 쪽 번호를 기준으로 삼았는지 명시하십시오.</li>
+<li>이 문제의 출력은 문제 2-2의 입력입니다. 좌표와 잔기 번호를 그대로 재사용할 수 있는 형태로 남기십시오.</li>
+</ul>
+<h2>제출</h2>
+<ol>
+<li>선택한 종 쌍과 단백질, UniProt 액세션, 각 종의 PDB ID, 서열 동일성.</li>
+<li>정렬 결과와 상이 잔기 전체 목록. 사용한 정렬 방법.</li>
+<li>표면 노출도 계산 결과와, 노출 기준값 및 그 기준을 정한 근거.</li>
+<li>conformational epitope 후보 2개 이상. 각 후보에 대해 구성 잔기 번호, 각 잔기의 노출도, 잔기 간 최대 거리.</li>
+<li>후보 순위와 그 기준. 기준이 선택성과 어떻게 연결되는지 포함합니다.</li>
+<li>상이 잔기 중 표면에 노출되었으나 어느 후보에도 들어가지 않은 잔기와, 제외한 이유.</li>
+</ol><div class="pager"><a href="01-2.html">&larr; 나노바디-항원 복합체</a><a href="02-2.html">선택성 바인더 설계 &rarr;</a></div>
+<footer class="site">
+  <span>단백질 AI 문제집</span>
+  <span><a href="format.html">서식</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-1 · 나노바디 단일 구조 · 단백질 AI 문제집</title>
+<meta name="description" content="1-1 · 나노바디 단일 구조 — 단백질 AI 문제집">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><h1>단백질 AI 문제집</h1></a>
+  <p>구조 예측 · 구조 설계 · 복합체 · 설계 검증</p>
+</header>
+<nav class="crumb"><a href="index.html">목차</a> / 1 · 나노바디</nav><h1 class="doc">1-1 · 나노바디 단일 구조</h1>
+<h2>상황</h2>
+<p>나노바디(VHH)는 단일 도메인 항체이며, 프레임워크는 서로 매우 유사하고 CDR 루프에서 갈립니다. 아래 서열은 특허에 공개되어 있으나 실험 구조는 공개되어 있지 않습니다. 이 서열로 후속 작업(도킹, 계면 분석, 설계)을 하려면 먼저 예측 구조를 어디까지 믿을 수 있는지 정해야 합니다.</p>
+<h2>입력</h2>
+<pre><code>QVQLQESGGGLVQPGGSLRLSCAASAYTISRNSMGWFRQAPGKGLEGVAAIESDGSTSYSD
+SVKGRFTISLDNSKNTLYLEMNSLRAEDTAVYYCAAPKVGLGPRTALGHLAFMTLPALNYW
+GQGTLVTVSS
+</code></pre>
+<p>132잔기.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>출처</td>
+<td>US 2022/0112284 A1 (Innovent Biologics), SEQ ID NO: 6</td>
+</tr>
+<tr>
+<td>표적</td>
+<td>PD-L1 / CD274 (UniProt Q9NZQ7)</td>
+</tr>
+<tr>
+<td>실험 구조</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table></div>
+<h2>과제</h2>
+<p>이 서열의 3차원 구조를 예측하고, <strong>CDR3 좌표를 후속 도킹의 입력으로 사용할 수 있는지</strong> 판단하십시오.</p>
+<p>이 서열의 실험 구조가 없으므로 네이티브 대비 정확도를 계산할 수 없습니다. 판단의 근거를 스스로 구성해야 합니다.</p>
+<h2>제약</h2>
+<ul>
+<li>제출한 구조 파일은 문제 1-2의 입력으로 사용합니다.</li>
+</ul>
+<h2>제출</h2>
+<ol>
+<li>판단. <code>사용 가능</code> / <code>조건부 사용 가능</code> / <code>사용 불가</code> 중 하나. 조건부인 경우 그 조건을 검증 가능한 형태로 기술합니다.</li>
+<li>CDR3로 간주한 잔기 번호 구간과, 그 구간을 정한 방법.</li>
+<li>판단의 근거가 된 측정값. 값, 단위, 산출한 모델과 설정.</li>
+<li>그 측정값을 근거로 선택한 이유.</li>
+<li>각 측정값이 성립하지 않는 조건.</li>
+<li>구조 파일 1개와, 그 파일을 고른 이유.</li>
+</ol><div class="pager"><a href="index.html">&larr; 목차</a><a href="01-2.html">나노바디-항원 복합체 &rarr;</a></div>
+<footer class="site">
+  <span>단백질 AI 문제집</span>
+  <span><a href="format.html">서식</a></span>
+</footer>
+</div>
+</body>
+</html>
