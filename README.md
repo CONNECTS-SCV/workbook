@@ -2,7 +2,7 @@
 
 구조 예측 · 구조 설계 · 복합체 · 설계 검증 과제 모음.
 
-**사이트** → https://tech.curieus.net/protein-ai-workbook/
+**사이트** → https://tech.curieus.net/workbook/
 
 ## 구성
 
