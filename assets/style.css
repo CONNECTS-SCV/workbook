@@ -116,7 +116,6 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 footer.site {
   margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--line);
   font-size: .8125rem; color: var(--muted);
-  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
 }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; font-size: .875rem; }
 .pager span { color: var(--muted); }
