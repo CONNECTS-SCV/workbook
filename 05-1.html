@@ -3,115 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5-1 · 숨은 포켓 찾기 · AI drug development practice</title>
-<meta name="description" content="5-1 · 숨은 포켓 찾기 — AI drug development practice">
+<title>5-1 · 숨은 포켓 예측 · AI drug development practice</title>
+<meta name="description" content="5-1 · 숨은 포켓 예측 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><h1 class="doc">5-1 · 숨은 포켓 찾기</h1>
+<nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><h1 class="doc">5-1 · 숨은 포켓 예측</h1>
+<h2>배경</h2>
+<p>포켓은 단백질 표면이 움푹 들어간 자리입니다. 약으로 쓰는 작은 분자는 대개 이런 자리에 끼어들어 단백질의 작동을 막습니다. 포켓 탐색 프로그램은 입력한 구조의 표면을 훑어 들어간 자리를 찾고, 부피나 깊이 같은 값을 매깁니다.</p>
+<p>문제는 단백질이 굳어 있지 않다는 점입니다. 같은 단백질이라도 일부 구간은 상황에 따라 접히는 방향이 달라지고, 그에 따라 어떤 포켓은 열리고 어떤 포켓은 막힙니다. 평소에는 닫혀 있다가 특정 상태에서만 드러나는 자리를 숨은 포켓(cryptic pocket)이라고 합니다. 닫힌 상태의 구조 하나만 보고 포켓을 찾으면 이런 자리는 결과에 나오지 않습니다.</p>
+<p>이 문제의 대상인 ABL1은 kinase입니다. kinase는 다른 단백질에 인산기를 붙이는 효소로, 암에서 자주 과활성화됩니다. ABL1 구조에는 활성화 루프라는 구간이 있고, 그 끝의 세 아미노산 Asp-Phe-Gly를 머리글자로 DFG 모티프라고 부릅니다. 이 루프가 어느 쪽으로 접히느냐에 따라 효소가 켜진 상태와 꺼진 상태로 나뉘며, 백혈병 치료제 이매티닙은 꺼진 상태에서만 생기는 자리에 결합합니다.</p>
+<p>한 구조에서 숨은 포켓을 찾으려면 그 구조 하나가 아니라 여러 형태를 만들어 봐야 합니다. 여러 형태를 모아 놓은 것을 앙상블이라고 합니다. 리간드를 함께 넣고 예측해 보는 방법도 있습니다. 이 문제는 닫힌 구조에서 출발해, 어느 방법이 열린 자리를 되살리는지를 확인하는 것입니다.</p>
+<figure class="mol"><div class="mol-view" data-pdb="2HZI"><p class="mol-note">2HZI 구조를 불러오는 중</p></div><figcaption>출발 구조입니다. ATP 자리에 PD180970이 결합해 있고, 이매티닙이 들어가는 자리는 막혀 있습니다. 대조 구조 `2HYY`는 4단계에서 확인해야 하므로 여기에 두지 않았습니다. <a href="https://www.rcsb.org/structure/2HZI" target="_blank" rel="noopener">RCSB 2HZI</a></figcaption></figure>
 <h2>상황</h2>
-<p>이매티닙은 ABL1 kinase 도메인 안쪽에 결합합니다. 그 자리는 활성화 루프가 접히는 방향에 따라 열리거나 막히며, 구조에 따라 둘 중 한 상태로 풀려 있습니다. 포켓 탐색은 입력한 구조에 있는 포켓을 찾는 작업이므로, 막힌 상태의 구조를 입력하면 이매티닙 자리는 결과에 나오지 않습니다.</p>
+<p>이매티닙은 ABL1 kinase 도메인 안쪽에 결합합니다. 그 자리는 활성화 루프가 접히는 방향에 따라 열리거나 막히며, 공개된 구조는 둘 중 한 상태로 결정되어 있습니다. 포켓 탐색은 입력한 구조에 있는 포켓을 찾는 작업이므로, 막힌 상태의 구조를 입력하면 이매티닙 자리는 결과에 나오지 않습니다.</p>
 <h2>입력</h2>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>역할</th>
-<th>PDB</th>
-<th>해상도</th>
-<th>내용</th>
+<th class="nw">역할</th>
+<th class="nw">PDB</th>
+<th class="nw">해상도</th>
+<th class="nw">내용</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>출발 구조</td>
-<td><code>2HZI</code></td>
-<td>1.70 Å</td>
+<td class="nw">출발 구조</td>
+<td class="nw"><code>2HZI</code></td>
+<td class="nw">1.70 Å</td>
 <td>PD180970 결합. 이매티닙 자리가 막힌 상태입니다</td>
 </tr>
 <tr>
-<td>리간드</td>
-<td><code>STI</code></td>
-<td>—</td>
+<td class="nw">리간드</td>
+<td class="nw"><code>STI</code></td>
+<td class="nw">—</td>
 <td>이매티닙 (C29H31N7O, MW 493.60)</td>
 </tr>
 <tr>
-<td>대조 구조</td>
-<td><code>2HYY</code></td>
-<td>2.40 Å</td>
-<td>이매티닙 결합. <strong>4단계에서 엽니다</strong></td>
+<td class="nw">대조 구조</td>
+<td class="nw"><code>2HYY</code></td>
+<td class="nw">2.40 Å</td>
+<td>이매티닙 결합. <strong>4단계에서 확인합니다</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>두 구조 모두 저해제가 결합한 상태입니다. ABL1 kinase 도메인의 X-ray 구조는 모두 ATP 자리에 리간드를 가지며, 리간드 없는 상태는 용액 NMR 앙상블(<code>6XR6</code>·<code>6XR7</code>·<code>6XRG</code>)로만 풀려 있습니다.</p>
-<p><strong>잔기 번호는 1a 기준입니다</strong> — 게이트키퍼 Thr315, 활성화 루프 Asp381-Phe382-Gly383. ABL1 엔트리 중 <code>1OPJ</code>·<code>1OPK</code>·<code>3K5V</code>·<code>5MO4</code>는 19가 더해진 1b 번호를 쓰므로, 이 엔트리를 참조하는 경우 환산하십시오.</p>
+<p>두 구조 모두 저해제가 결합한 상태입니다. ABL1 kinase 도메인의 X-ray 구조는 모두 ATP 자리에 리간드를 가지며, 리간드 없는 상태의 구조는 용액 NMR 앙상블(<code>6XR6</code>·<code>6XR7</code>·<code>6XRG</code>)뿐입니다.</p>
+<p><strong>잔기 번호는 1a 기준입니다</strong> — 게이트키퍼 Thr315, 활성화 루프 Asp381-Phe382-Gly383. ABL1은 전사 시작점이 다른 두 형태가 있어 같은 아미노산에 서로 다른 번호가 붙습니다. 엔트리 중 <code>1OPJ</code>·<code>1OPK</code>·<code>3K5V</code>·<code>5MO4</code>는 19가 더해진 1b 번호를 쓰므로, 이 엔트리를 참조하는 경우 환산하십시오.</p>
 <h3>대체 후보</h3>
 <p><code>2HZI</code>·<code>2HYY</code> 대신 아래를 써도 됩니다. 과제와 제출물은 같습니다.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th></th>
-<th>단백질</th>
-<th>막힌 구조</th>
-<th>열린 구조</th>
-<th>리간드</th>
+<th class="nw"></th>
+<th class="nw">단백질</th>
+<th class="nw">막힌 구조</th>
+<th class="nw">열린 구조</th>
+<th class="nw">리간드</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>B</td>
-<td>TEM-1 β-락타마제</td>
-<td><code>1JWP</code> 1.75 Å</td>
-<td><code>1PZO</code> 1.90 Å</td>
-<td><code>CBT</code></td>
+<td class="nw">B</td>
+<td class="nw">TEM-1 β-락타마제</td>
+<td class="nw"><code>1JWP</code> 1.75 Å</td>
+<td class="nw"><code>1PZO</code> 1.90 Å</td>
+<td class="nw"><code>CBT</code></td>
 </tr>
 <tr>
-<td>C</td>
-<td>Interleukin-2</td>
-<td><code>1M47</code> 1.99 Å</td>
-<td><code>1M48</code> 1.95 Å</td>
-<td><code>FRG</code></td>
+<td class="nw">C</td>
+<td class="nw">Interleukin-2</td>
+<td class="nw"><code>1M47</code> 1.99 Å</td>
+<td class="nw"><code>1M48</code> 1.95 Å</td>
+<td class="nw"><code>FRG</code></td>
 </tr>
 <tr>
-<td>D</td>
-<td>KRAS G12C</td>
-<td><code>4LDJ</code> 1.15 Å</td>
-<td><code>6OIM</code> 1.65 Å</td>
-<td>소토라십 (<code>MOV</code>)</td>
+<td class="nw">D</td>
+<td class="nw">KRAS G12C</td>
+<td class="nw"><code>4LDJ</code> 1.15 Å</td>
+<td class="nw"><code>6OIM</code> 1.65 Å</td>
+<td class="nw">소토라십 (<code>MOV</code>)</td>
 </tr>
 <tr>
-<td>E</td>
-<td>p38α MAPK</td>
-<td><code>1WFC</code> 2.30 Å</td>
-<td><code>2NPQ</code> 1.80 Å</td>
-<td><code>BOG</code></td>
+<td class="nw">E</td>
+<td class="nw">p38α MAPK</td>
+<td class="nw"><code>1WFC</code> 2.30 Å</td>
+<td class="nw"><code>2NPQ</code> 1.80 Å</td>
+<td class="nw"><code>BOG</code></td>
 </tr>
 <tr>
-<td>A′</td>
-<td>ABL1 (마우스)</td>
-<td><code>1M52</code> 2.60 Å</td>
-<td><code>1IEP</code> 2.10 Å</td>
-<td><code>STI</code></td>
+<td class="nw">A′</td>
+<td class="nw">ABL1 (마우스)</td>
+<td class="nw"><code>1M52</code> 2.60 Å</td>
+<td class="nw"><code>1IEP</code> 2.10 Å</td>
+<td class="nw"><code>STI</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><code>C</code>는 두 구조의 전체 Cα RMSD가 0.65 Å입니다. 전체 RMSD로 판정하면 아무 차이도 보이지 않습니다.</p>
+<p><code>C</code>는 두 구조의 전체 Cα RMSD가 0.65 Å입니다. 전체 RMSD만으로는 두 구조의 차이를 확인하기 어렵습니다.</p>
 <h2>과제</h2>
 <ol>
 <li><code>2HZI</code>에서 포켓을 탐색하고, 이매티닙이 들어갈 수 있는 포켓이 있는지 판정하십시오. 판정 기준을 수치로 정의하십시오.</li>
 <li><code>2HZI</code>에서 구조 앙상블을 생성하고, 1단계에 없던 포켓이 앙상블 안에 나타나는지 같은 기준으로 확인하십시오.</li>
 <li>이매티닙을 함께 넣어 코폴딩하고, 리간드만 빼고 같은 설정으로 돌린 결과와 구조를 비교하십시오.</li>
-<li><code>2HYY</code>를 열고, 1~3단계 중 어느 것이 <code>2HYY</code>의 포켓을 재현했는지 판정하십시오.</li>
+<li><code>2HYY</code>의 좌표를 확인하고, 1~3단계 중 어느 것이 <code>2HYY</code>의 포켓을 재현했는지 판정하십시오.</li>
 </ol>
 <h2>제약</h2>
 <ul>
 <li>2단계 앙상블은 샘플 수를 바꾸어 최소 두 조건으로 수행하십시오.</li>
 <li>2단계에는 리간드를 넣지 않습니다.</li>
 <li>3단계의 두 실행은 리간드 유무만 다르게 하십시오.</li>
-<li><code>2HYY</code>의 좌표를 4단계 이전에 열지 마십시오. 열었다면 그 시점을 제출물에 기록합니다.</li>
+<li><code>2HYY</code>의 좌표를 4단계 이전에 확인하지 마십시오. 확인했다면 그 시점을 제출물에 기록합니다.</li>
 <li>이 문제의 출력은 문제 5-2의 입력입니다.</li>
 </ul>
 <h2>제출</h2>
@@ -123,8 +132,8 @@
 <li><code>2HYY</code>와 1~3단계 결과의 비교값. 경로별로 따로 제시합니다.</li>
 <li>세 경로 중 무엇이 포켓을 재현했는지에 대한 판정과 근거.</li>
 <li><code>2HZI</code>에 실제로 결합해 있는 분자와, 그 분자의 존재가 1단계 결과에 미친 영향.</li>
-<li><code>2HYY</code>를 미리 열지 않았음을 보이는 기록.</li>
-</ol><div class="pager"><a href="04.html">&larr; VH 단독 도메인 안정화</a><a href="05-2.html">포켓 유도 분자 설계 &rarr;</a></div>
+<li><code>2HYY</code>를 미리 확인하지 않았음을 보이는 기록.</li>
+</ol><div class="pager"><a href="04.html">&larr; VH 단독 도메인 안정화 설계</a><a href="05-2.html">숨은 포켓 결합 분자 설계 &rarr;</a></div>
 <footer class="site">AI drug development practice</footer>
 </div>
 </body>

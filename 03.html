@@ -3,143 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3 · 구조 예측 벤치마크 세트 · AI drug development practice</title>
-<meta name="description" content="3 · 구조 예측 벤치마크 세트 — AI drug development practice">
+<title>3 · 구조 예측 벤치마크 세트 구성 · AI drug development practice</title>
+<meta name="description" content="3 · 구조 예측 벤치마크 세트 구성 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 3 · 벤치마크</nav><h1 class="doc">3 · 구조 예측 벤치마크 세트</h1>
+<nav class="crumb"><a href="index.html">목차</a> / 3 · 벤치마크</nav><h1 class="doc">3 · 구조 예측 벤치마크 세트 구성</h1>
+<h2>배경</h2>
+<p>벤치마크 세트는 모델을 비교하기 위해 미리 정해 두는 문제 묶음입니다. 정답에 해당하는 실험 구조가 이미 있는 단백질을 고르고, 모델에는 서열만 주어 예측하게 한 다음, 예측 구조를 실험 구조와 겹쳐 보고 얼마나 비슷한지를 점수로 매깁니다.</p>
+<p>구조 예측 모델의 정확도는 모델 자체뿐 아니라 입력 조건에도 좌우됩니다. 대표적인 것이 MSA입니다. 어떤 단백질의 서열이 주어지면, 데이터베이스에서 그와 닮은 다른 생물의 서열들을 모아 정렬할 수 있습니다. 진화 과정에서 함께 변해 온 자리들이 드러나기 때문에 이 정보는 접힘을 추정하는 데 큰 도움이 됩니다. 비슷한 서열이 많이 알려진 단백질은 MSA가 두껍고, 그렇지 않은 단백질은 얇습니다. 사람이 계산으로 만든 설계 단백질은 자연에 친척이 없어 MSA가 거의 비지만, 접힘 자체는 단순한 경우가 많습니다. 여기에 비슷한 구조를 참고로 넣어 주는 템플릿 사용 여부까지 더하면, 같은 모델도 조건에 따라 다른 결과를 냅니다.</p>
+<p>예측 구조와 실험 구조를 비교하는 지표로는 RMSD, TM-score, GDT-TS 등이 쓰입니다. 모델이 스스로 내놓는 pLDDT 같은 신뢰도 값과는 다릅니다. 신뢰도 값은 실험 구조를 보지 않고 계산한 자체 추정치이므로, 정답과 얼마나 맞았는지를 나타내지 않습니다.</p>
+<p>같은 조건으로 같은 단백질을 여러 번 돌려도 결과가 완전히 같지는 않습니다. 따라서 두 조건의 점수 차이가 의미 있는 차이인지 판단하려면, 반복 실행에서 생기는 흔들림의 크기를 먼저 알아야 합니다.</p>
+<figure class="mol"><div class="mol-view" data-pdb="1UBQ"><p class="mol-note">1UBQ 구조를 불러오는 중</p></div><figcaption>후보 A의 유비퀴틴입니다. 거의 모든 진핵생물이 가지고 있어 비슷한 서열이 대량으로 알려져 있고, 구조 예측에서 가장 쉬운 축에 듭니다. <a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener">RCSB 1UBQ</a></figcaption></figure>
+<figure class="mol"><div class="mol-view" data-pdb="1QYS"><p class="mol-note">1QYS 구조를 불러오는 중</p></div><figcaption>후보 H의 Top7입니다. 2003년에 계산으로 설계해 실제로 만들어 낸 단백질이며, 자연에는 같은 계열이 없습니다. 접힘은 단순하지만 참고할 친척 서열이 없습니다. <a href="https://www.rcsb.org/structure/1QYS" target="_blank" rel="noopener">RCSB 1QYS</a></figcaption></figure>
 <h2>상황</h2>
-<p>플랫폼에는 구조 예측 모델이 열 개 이상 있고, 모델은 계속 추가되고 교체됩니다. 새 모델이 들어올 때마다 전체를 다시 돌려볼 수는 없으므로, 적은 수의 타깃으로 모델을 구분할 수 있는 세트가 필요합니다. 어떤 타깃은 모든 조건이 같은 답을 내고, 어떤 타깃은 조건에 따라 답이 갈립니다.</p>
+<p>플랫폼에는 구조 예측 모델이 열 개 이상 있고, 모델은 계속 추가되고 교체됩니다. 새 모델이 들어올 때마다 전체를 다시 돌려볼 수는 없으므로, 적은 수의 타깃으로 모델을 구분할 수 있는 세트가 필요합니다. 어떤 타깃은 모든 조건에서 결과가 같고, 어떤 타깃은 조건에 따라 결과가 달라집니다.</p>
 <h2>입력</h2>
 <p>아래 10개가 후보 풀입니다. 모두 단일 사슬이고 X-ray 구조가 있습니다.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th></th>
-<th>PDB</th>
-<th>단백질</th>
-<th>길이</th>
-<th>해상도</th>
-<th>공개</th>
+<th class="nw"></th>
+<th class="nw">PDB</th>
+<th class="nw">단백질</th>
+<th class="nw">길이</th>
+<th class="nw">해상도</th>
+<th class="nw">공개</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>A</td>
-<td><code>1UBQ</code></td>
-<td>유비퀴틴</td>
-<td>76</td>
-<td>1.80 Å</td>
-<td>1987</td>
+<td class="nw">A</td>
+<td class="nw"><code>1UBQ</code></td>
+<td class="nw">유비퀴틴</td>
+<td class="nw">76</td>
+<td class="nw">1.80 Å</td>
+<td class="nw">1987</td>
 </tr>
 <tr>
-<td>B</td>
-<td><code>1PGA</code></td>
-<td>프로테인 G B1 도메인</td>
-<td>56</td>
-<td>2.07 Å</td>
-<td>1994</td>
+<td class="nw">B</td>
+<td class="nw"><code>1PGA</code></td>
+<td class="nw">프로테인 G B1 도메인</td>
+<td class="nw">56</td>
+<td class="nw">2.07 Å</td>
+<td class="nw">1994</td>
 </tr>
 <tr>
-<td>C</td>
-<td><code>1BPI</code></td>
-<td>BPTI</td>
-<td>58</td>
-<td>1.09 Å</td>
-<td>1995</td>
+<td class="nw">C</td>
+<td class="nw"><code>1BPI</code></td>
+<td class="nw">BPTI</td>
+<td class="nw">58</td>
+<td class="nw">1.09 Å</td>
+<td class="nw">1995</td>
 </tr>
 <tr>
-<td>D</td>
-<td><code>2CI2</code></td>
-<td>치모트립신 저해제 CI-2</td>
-<td>65</td>
-<td>2.00 Å</td>
-<td>1988</td>
+<td class="nw">D</td>
+<td class="nw"><code>2CI2</code></td>
+<td class="nw">치모트립신 저해제 CI-2</td>
+<td class="nw">65</td>
+<td class="nw">2.00 Å</td>
+<td class="nw">1988</td>
 </tr>
 <tr>
-<td>E</td>
-<td><code>1SHG</code></td>
-<td>α-스펙트린 SH3 도메인</td>
-<td>57</td>
-<td>1.80 Å</td>
-<td>1993</td>
+<td class="nw">E</td>
+<td class="nw"><code>1SHG</code></td>
+<td class="nw">α-스펙트린 SH3 도메인</td>
+<td class="nw">57</td>
+<td class="nw">1.80 Å</td>
+<td class="nw">1993</td>
 </tr>
 <tr>
-<td>F</td>
-<td><code>1A6M</code></td>
-<td>미오글로빈</td>
-<td>151</td>
-<td>1.00 Å</td>
-<td>1999</td>
+<td class="nw">F</td>
+<td class="nw"><code>1A6M</code></td>
+<td class="nw">미오글로빈</td>
+<td class="nw">151</td>
+<td class="nw">1.00 Å</td>
+<td class="nw">1999</td>
 </tr>
 <tr>
-<td>G</td>
-<td><code>2LZM</code></td>
-<td>T4 리소자임</td>
-<td>164</td>
-<td>1.70 Å</td>
-<td>1986</td>
+<td class="nw">G</td>
+<td class="nw"><code>2LZM</code></td>
+<td class="nw">T4 리소자임</td>
+<td class="nw">164</td>
+<td class="nw">1.70 Å</td>
+<td class="nw">1986</td>
 </tr>
 <tr>
-<td>H</td>
-<td><code>1QYS</code></td>
-<td>Top7 — <strong>계산 설계 단백질</strong></td>
-<td>92</td>
-<td>2.50 Å</td>
-<td>2003</td>
+<td class="nw">H</td>
+<td class="nw"><code>1QYS</code></td>
+<td class="nw">Top7 — <strong>계산 설계 단백질</strong></td>
+<td class="nw">92</td>
+<td class="nw">2.50 Å</td>
+<td class="nw">2003</td>
 </tr>
 <tr>
-<td>I</td>
-<td><code>6MRS</code></td>
-<td>Peak6 — <strong>계산 설계 단백질</strong></td>
-<td>77</td>
-<td>1.54 Å</td>
-<td>2019</td>
+<td class="nw">I</td>
+<td class="nw"><code>6MRS</code></td>
+<td class="nw">Peak6 — <strong>계산 설계 단백질</strong></td>
+<td class="nw">77</td>
+<td class="nw">1.54 Å</td>
+<td class="nw">2019</td>
 </tr>
 <tr>
-<td>J</td>
-<td><code>5TPJ</code></td>
+<td class="nw">J</td>
+<td class="nw"><code>5TPJ</code></td>
 <td>곡면 β-시트 — <strong>계산 설계 단백질</strong></td>
-<td>122</td>
-<td>3.10 Å</td>
-<td>2017</td>
+<td class="nw">122</td>
+<td class="nw">3.10 Å</td>
+<td class="nw">2017</td>
 </tr>
 </tbody>
 </table></div>
-<p>길이는 구조에 좌표가 있는 잔기 수입니다. 서열은 각 엔트리의 FASTA에서 받으며, SEQRES 길이와 좌표 길이가 다를 수 있습니다. <code>H</code>·<code>J</code>에는 발현 태그가 붙어 있으므로 사용한 서열 구간을 기록하십시오.</p>
+<p>공개 연도를 적어 둔 이유가 있습니다. 모델이 학습한 데이터에 그 구조가 이미 들어 있었다면, 예측을 잘한 것인지 외운 것인지 구분할 수 없습니다.</p>
+<p>길이는 구조에 좌표가 있는 잔기 수입니다. 서열은 각 엔트리의 FASTA에서 받으며, SEQRES 길이와 좌표 길이가 다를 수 있습니다. 실험에서 잘 보이지 않은 부분은 서열에는 있어도 좌표가 없기 때문입니다. <code>H</code>·<code>J</code>에는 발현 태그가 붙어 있으므로 사용한 서열 구간을 기록하십시오.</p>
 <p>풀 밖의 엔트리를 추가해도 됩니다. 그 경우 선정 조건(공개일, 해상도, 길이, 호몰로그 수)을 함께 제출하십시오.</p>
 <h2>과제</h2>
 <p>세 종류의 세트를 구성하십시오. 세트당 엔트리 3~5개입니다.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>세트</th>
-<th>요구 성질</th>
+<th class="nw">세트</th>
+<th class="nw">요구 성질</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>A</strong></td>
+<td class="nw"><strong>A</strong></td>
 <td>모든 조건이 같은 수준으로 예측합니다. 조건 간 차이가 측정 오차 안에 들어갑니다</td>
 </tr>
 <tr>
-<td><strong>B</strong></td>
-<td>특정 조건에서만 예측됩니다. 그 조건을 끄면 실패합니다</td>
+<td class="nw"><strong>B</strong></td>
+<td>특정 조건에서만 예측됩니다. 그 조건을 끄면 정확도가 기준 아래로 떨어집니다</td>
 </tr>
 <tr>
-<td><strong>C</strong></td>
+<td class="nw"><strong>C</strong></td>
 <td>특정 모델 또는 특정 계열에서만 예측됩니다</td>
 </tr>
 </tbody>
 </table></div>
 <p>각 세트에 대해 다음을 수행하십시오.</p>
 <ol>
-<li>최소 네 개 조건으로 예측합니다. 조건은 아키텍처 계열이 갈리도록 고릅니다.</li>
+<li>최소 네 개 조건으로 예측합니다. 조건은 아키텍처 계열이 서로 다르도록 고릅니다.</li>
 <li><strong>네이티브 구조 대비 정확도</strong>를 측정합니다. 사용할 지표를 정의하십시오.</li>
 <li>같은 조건을 반복해 측정 오차를 추정합니다.</li>
 <li>그 세트가 요구 성질을 실제로 만족하는지 판정합니다. 만족하지 않는 엔트리는 제외하고 그 사실을 기록합니다.</li>
@@ -158,10 +169,10 @@
 <li>측정 오차 추정값과 추정 방법.</li>
 <li>세 세트의 엔트리 목록과, 각 엔트리가 요구 성질을 만족한다는 근거.</li>
 <li>세트 A에서 조건 간 차이가 "측정 오차 안"이라고 판정한 기준.</li>
-<li>세트 B에서 성능을 가르는 조건이 무엇인지. 그 조건이 모든 모델에 적용되는지, 특정 모델에만 적용되는지를 구분해 기술합니다.</li>
+<li>세트 B에서 성능 차이를 만드는 조건이 무엇인지. 그 조건이 모든 모델에 적용되는지, 특정 모델에만 적용되는지를 구분해 기술합니다.</li>
 <li>엔트리 수를 절반으로 줄여도 같은 결론이 나오는지에 대한 검토.</li>
-<li>이 세트가 다음에 추가될 모델에 대해서는 작동하지 않을 조건.</li>
-</ol><div class="pager"><a href="02-2.html">&larr; 선택성 바인더 설계</a><a href="04.html">VH 단독 도메인 안정화 &rarr;</a></div>
+<li>이 세트로 다음에 추가될 모델을 구분할 수 없게 되는 조건.</li>
+</ol><div class="pager"><a href="02-2.html">&larr; 종 선택성 바인더 설계</a><a href="04.html">VH 단독 도메인 안정화 설계 &rarr;</a></div>
 <footer class="site">AI drug development practice</footer>
 </div>
 </body>

@@ -78,11 +78,18 @@ blockquote {
 }
 blockquote p { margin: 0; }
 .tablewrap { overflow-x: auto; margin: 0 0 1.25rem; }
+/* 표는 본문 단보다 넓게 쓸 수 있게 합니다. 그래도 넘치면 가로로 스크롤합니다. */
+@media (min-width: 58rem) {
+  .tablewrap { width: min(64rem, 94vw); margin-left: calc(50% - min(32rem, 47vw)); }
+}
 table { border-collapse: collapse; width: 100%; font-size: .875rem; }
 th, td {
   border-bottom: 1px solid var(--line); padding: .5rem .625rem;
   text-align: left; vertical-align: top;
+  word-break: keep-all; overflow-wrap: normal;
 }
+/* 짧은 칸은 줄을 바꾸지 않습니다. 긴 문장이 든 칸만 접힙니다. */
+th.nw, td.nw { white-space: nowrap; }
 thead th {
   border-bottom: 1px solid var(--line-strong); font-weight: 600;
   white-space: nowrap; font-size: .8125rem; color: var(--muted);
@@ -119,6 +126,19 @@ footer.site {
 }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; font-size: .875rem; }
 .pager span { color: var(--muted); }
+figure.mol { margin: 1.75rem 0; }
+.mol-view {
+  position: relative; width: 100%; height: 420px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--code-bg);
+}
+.mol-note { margin: 0; font-size: .85rem; color: var(--muted); }
+.mol-pair { display: grid; gap: .75rem; }
+.mol-pair .mol-view { height: 320px; }
+@media (min-width: 40rem) {
+  .mol-pair { grid-template-columns: 1fr 1fr; }
+}
+figure.mol figcaption { margin-top: .5rem; font-size: .85rem; line-height: 1.55; color: var(--muted); }
 @media (max-width: 640px) {
   body { font-size: 15.5px; }
   h1.doc { font-size: 1.5rem; }

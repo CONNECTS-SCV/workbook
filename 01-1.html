@@ -3,18 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1-1 · 나노바디 단일 구조 · AI drug development practice</title>
-<meta name="description" content="1-1 · 나노바디 단일 구조 — AI drug development practice">
+<title>1-1 · 나노바디 구조 예측 · AI drug development practice</title>
+<meta name="description" content="1-1 · 나노바디 구조 예측 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 1 · 나노바디</nav><h1 class="doc">1-1 · 나노바디 단일 구조</h1>
+<nav class="crumb"><a href="index.html">목차</a> / 1 · 나노바디</nav><h1 class="doc">1-1 · 나노바디 구조 예측</h1>
+<h2>배경</h2>
+<p>항체는 중쇄 두 개와 경쇄 두 개가 모여 Y자 모양을 이루는 단백질입니다. 항원과 닿는 부분은 중쇄와 경쇄의 가변영역(VH, VL)이고, 그 안에서도 CDR이라 부르는 세 개의 루프가 결합을 담당합니다. 나머지 부분은 프레임워크라고 하며, 항체마다 서열이 비슷하고 전체 골격을 유지합니다.</p>
+<p>낙타·알파카 같은 낙타과 동물은 경쇄 없이 중쇄만으로 된 항체를 함께 가지고 있습니다. 이 항체의 가변영역 하나만 떼어낸 것이 나노바디이며, VHH라고도 씁니다. 약 15 kDa으로 작고 사슬이 하나뿐이라 구조 예측과 설계에서 다루기 쉽습니다.</p>
+<p>CDR 중에서도 CDR3는 길이와 형태가 항체마다 크게 다릅니다. 루프는 프레임워크보다 유연해서, 예측 구조에서도 프레임워크 쪽 좌표보다 신뢰하기 어려운 경우가 많습니다. 이 문제에서 판단해야 하는 대상이 바로 그 부분입니다.</p>
+<figure class="mol"><div class="mol-view" data-pdb="1N8Z"><p class="mol-note">1N8Z 구조를 불러오는 중</p></div><figcaption>일반 항체의 Fab 조각(트라스투주맙)과 항원 HER2입니다. 중쇄와 경쇄가 짝을 이루고 있는 모습을 볼 수 있습니다. 나노바디는 이 중 중쇄 가변영역 하나에 해당하는 크기입니다. <a href="https://www.rcsb.org/structure/1N8Z" target="_blank" rel="noopener">RCSB 1N8Z</a></figcaption></figure>
+<figure class="mol"><div class="mol-view" data-pdb="3EAK"><p class="mol-note">3EAK 구조를 불러오는 중</p></div><figcaption>단봉낙타에서 온 나노바디 NbBCII10의 구조입니다. 사슬 하나에 137잔기(정제용 His-태그 포함)뿐이며, 위 Fab와 같은 화면에서 돌려 보면 크기 차이가 드러납니다. β-가닥이 두 겹으로 쌓인 골격 위쪽 끝에 CDR 루프가 모여 있고, 이 문제에서 판단해야 하는 부분이 그 자리입니다. <a href="https://www.rcsb.org/structure/3EAK" target="_blank" rel="noopener">RCSB 3EAK</a></figcaption></figure>
 <h2>상황</h2>
-<p>나노바디(VHH)는 단일 도메인 항체이며, 프레임워크는 서로 매우 유사하고 CDR 루프에서 갈립니다. 아래 서열은 특허에 공개되어 있으나 실험 구조는 공개되어 있지 않습니다. 이 서열로 후속 작업(도킹, 계면 분석, 설계)을 하려면 먼저 예측 구조를 어디까지 믿을 수 있는지 정해야 합니다.</p>
+<p>나노바디는 단일 도메인 항체입니다. 일반 항체와 매우 유사한 프레임워크를 가지고 있지만 주로 CDR3 루프와 일부 스캐폴드 잔기의 특성이 차이를 보입니다. 아래 서열은 특허에 공개되어 있으나 실험 구조는 공개되어 있지 않습니다. 이 서열로 후속 작업(도킹, 계면 분석, 설계)을 하려면 먼저 예측 구조를 어느 범위까지 사용할 수 있는지 정해야 합니다.</p>
 <h2>입력</h2>
 <pre><code>QVQLQESGGGLVQPGGSLRLSCAASAYTISRNSMGWFRQAPGKGLEGVAAIESDGSTSYSD
 SVKGRFTISLDNSKNTLYLEMNSLRAEDTAVYYCAAPKVGLGPRTALGHLAFMTLPALNYW
@@ -24,25 +33,26 @@ GQGTLVTVSS
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th class="nw"></th>
+<th class="nw"></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>출처</td>
+<td class="nw">출처</td>
 <td>US 2022/0112284 A1 (Innovent Biologics), SEQ ID NO: 6</td>
 </tr>
 <tr>
-<td>표적</td>
+<td class="nw">표적</td>
 <td>PD-L1 / CD274 (UniProt Q9NZQ7)</td>
 </tr>
 <tr>
-<td>실험 구조</td>
-<td>없음</td>
+<td class="nw">실험 구조</td>
+<td class="nw">없음</td>
 </tr>
 </tbody>
 </table></div>
+<p>표적인 PD-L1은 암세포 표면에 있는 단백질로, 면역세포의 PD-1과 결합해 면역 반응을 억제합니다. 이 결합을 막는 것이 면역항암제의 작용 방식 중 하나이며, 여기 나오는 나노바디도 그 목적으로 만들어진 것입니다.</p>
 <h2>과제</h2>
 <p>이 서열의 3차원 구조를 예측하고, <strong>CDR3 좌표를 후속 도킹의 입력으로 사용할 수 있는지</strong> 판단하십시오.</p>
 <p>이 서열의 실험 구조가 없으므로 네이티브 대비 정확도를 계산할 수 없습니다. 판단의 근거를 스스로 구성해야 합니다.</p>
@@ -58,7 +68,7 @@ GQGTLVTVSS
 <li>그 측정값을 근거로 선택한 이유.</li>
 <li>각 측정값이 성립하지 않는 조건.</li>
 <li>구조 파일 1개와, 그 파일을 고른 이유.</li>
-</ol><div class="pager"><a href="index.html">&larr; 목차</a><a href="01-2.html">나노바디-항원 복합체 &rarr;</a></div>
+</ol><div class="pager"><a href="index.html">&larr; 목차</a><a href="01-2.html">나노바디-항원 복합체 구조 예측 &rarr;</a></div>
 <footer class="site">AI drug development practice</footer>
 </div>
 </body>

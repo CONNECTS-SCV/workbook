@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5-2 · 포켓 유도 분자 설계 · AI drug development practice</title>
-<meta name="description" content="5-2 · 포켓 유도 분자 설계 — AI drug development practice">
+<title>5-2 · 숨은 포켓 결합 분자 설계 · AI drug development practice</title>
+<meta name="description" content="5-2 · 숨은 포켓 결합 분자 설계 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,28 +12,32 @@
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><h1 class="doc">5-2 · 포켓 유도 분자 설계</h1>
+<nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><h1 class="doc">5-2 · 숨은 포켓 결합 분자 설계</h1>
+<h2>배경</h2>
+<p>구조를 보고 거기에 맞는 분자를 만드는 방식을 구조 기반 설계라고 합니다. 포켓의 모양과 그 안쪽 벽을 이루는 아미노산의 성질을 입력으로 삼아, 그 자리에 들어맞는 분자를 생성합니다.</p>
+<p>문제 5-1에서 다룬 숨은 포켓에는 한 가지 조건이 더 붙습니다. 그 포켓은 출발 구조에 없었고, 예측으로 만들어 낸 좌표에만 있습니다. 실험으로 확인한 좌표가 아니라는 뜻입니다. 그 위에서 설계한 분자가 실제 단백질에서도 같은 자리를 만들어 낼지는 별도로 확인해야 합니다. 분자가 결합하면서 단백질 쪽 형태가 따라 바뀌는 현상을 유도 적합(induced fit)이라고 합니다.</p>
+<p>확인 방법으로 이 문제는 두 가지를 씁니다. 하나는 설계한 분자를 닫힌 구조의 서열과 함께 코폴딩해, 포켓이 열린 형태가 나오는지 보는 것입니다. 다른 하나는 도킹으로 결합 점수를 내는 것입니다. 도킹은 보통 단백질 구조를 고정해 두고 분자만 움직이므로, 닫힌 구조에 도킹하면 포켓이 열린다는 전제 자체를 반영하지 못합니다. 두 결과가 어긋날 수 있고, 그 차이를 어떻게 읽을지가 이 문제의 핵심입니다.</p>
 <h2>상황</h2>
 <p>문제 5-1에서 찾은 포켓은 막힌 구조에는 없습니다. 그 자리에 결합하는 분자를 설계하려면 포켓이 열린 좌표가 필요하고, 그 좌표는 예측에서 나온 것입니다. 설계한 분자가 실제로 그 상태를 유도하는지는 설계 후에 따로 확인해야 합니다.</p>
 <h2>입력</h2>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>항목</th>
-<th>출처</th>
+<th class="nw">항목</th>
+<th class="nw">출처</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>포켓이 열린 구조</td>
+<td class="nw">포켓이 열린 구조</td>
 <td>문제 5-1의 2단계 앙상블에서 기준을 통과한 구조</td>
 </tr>
 <tr>
-<td>포켓 정의</td>
+<td class="nw">포켓 정의</td>
 <td>문제 5-1의 1단계 판정 기준과 포켓 구성 잔기</td>
 </tr>
 <tr>
-<td>막힌 구조</td>
+<td class="nw">막힌 구조</td>
 <td><code>2HZI</code> (또는 5-1에서 선택한 막힌 구조)</td>
 </tr>
 </tbody>
@@ -61,10 +65,10 @@
 <li>생성된 분자 수, 걸러낸 기준, 남은 분자 수.</li>
 <li>남은 분자의 구조와 물성값. 사용한 지표의 정의.</li>
 <li>3단계 코폴딩 결과. 포켓이 열렸는지에 대한 판정과, 5-1의 리간드 없는 조건 대비 차이.</li>
-<li>4단계 도킹 결과와 3단계 결과의 비교. 두 값이 어긋나는 경우 어느 쪽을 신뢰하는지와 그 근거.</li>
+<li>4단계 도킹 결과와 3단계 결과의 비교. 두 값이 어긋나는 경우 어느 쪽을 채택하는지와 그 근거.</li>
 <li>설계 분자와 이매티닙의 결합 양식 비교 — 접촉 잔기, 겹치는 부피, 활성화 루프의 위치.</li>
-<li>설계 분자가 실험에서 결합하지 않을 경우 가장 먼저 의심할 단계와 그 이유.</li>
-</ol><div class="pager"><a href="05-1.html">&larr; 숨은 포켓 찾기</a><span>마지막 문제</span></div>
+<li>설계 분자가 실험에서 결합하지 않을 경우 가장 먼저 재검토할 단계와 그 이유.</li>
+</ol><div class="pager"><a href="05-1.html">&larr; 숨은 포켓 예측</a><span>마지막 문제</span></div>
 <footer class="site">AI drug development practice</footer>
 </div>
 </body>
