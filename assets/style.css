@@ -332,7 +332,7 @@ td code { font-size: .8125rem; white-space: nowrap; word-break: normal; }
 }
 .toc-thumb {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1376 / 768;
   border-radius: 10px;
   overflow: hidden;
   background: #ffffff;
@@ -345,7 +345,7 @@ td code { font-size: .8125rem; white-space: nowrap; word-break: normal; }
 .toc-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 .toc-meta-row {
