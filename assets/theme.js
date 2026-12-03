@@ -1,0 +1,150 @@
+(function () {
+  var key = 'wb-theme';
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') {
+    root.setAttribute('data-theme', saved);
+  }
+  function current() {
+    var attr = root.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') { return attr; }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function updateBtn(btn) {
+    if (!btn) { return; }
+    var dark = current() === 'dark';
+    btn.textContent = dark ? '☀ 라이트' : '☾ 다크';
+    btn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('theme-toggle');
+    updateBtn(btn);
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(key, next); } catch (e) {}
+      updateBtn(btn);
+    });
+
+    // Copy helper
+    function copyText(text, btnEl, doneLabel) {
+      var orig = btnEl.textContent;
+      function ok() {
+        btnEl.textContent = doneLabel || '복사됨 ✓';
+        setTimeout(function () { btnEl.textContent = orig; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () { fallbackCopy(text, ok); });
+      } else {
+        fallbackCopy(text, ok);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (cb) { cb(); }
+    }
+
+    // Add copy buttons to <pre> blocks
+    Array.prototype.forEach.call(document.querySelectorAll('article.doc-body pre'), function (pre) {
+      var wrap = document.createElement('div');
+      wrap.className = 'pre-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'copy-btn';
+      b.textContent = '복사';
+      b.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        copyText((code ? code.textContent : pre.textContent).trim(), b);
+      });
+      wrap.appendChild(b);
+    });
+
+    // FASTA data & modal viewer
+    var dataEl = document.getElementById('fasta-data');
+    if (!dataEl) { return; }
+    var FASTA = {};
+    try { FASTA = JSON.parse(dataEl.textContent || '{}'); } catch (e) {}
+
+    function parseFasta(raw) {
+      var entries = [];
+      var cur = null;
+      raw.split(/\r?\n/).forEach(function (line) {
+        line = line.trim();
+        if (!line) { return; }
+        if (line.charAt(0) === '>') {
+          cur = { header: line, seq: '' };
+          entries.push(cur);
+        } else if (cur) {
+          cur.seq += line;
+        }
+      });
+      return entries;
+    }
+
+    var dlg = null;
+    function openModal(pdb) {
+      var raw = FASTA[pdb];
+      if (!raw) { return; }
+      var entries = parseFasta(raw);
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.className = 'fasta-dlg';
+        dlg.addEventListener('click', function (e) {
+          if (e.target === dlg) { dlg.close(); }
+        });
+        document.body.appendChild(dlg);
+      }
+      var html = '<div class="fasta-dlg-head"><strong>' + pdb + ' 서열 (FASTA)</strong>' +
+        '<button type="button" class="fasta-close">닫기</button></div><div class="fasta-dlg-body">';
+      entries.forEach(function (ent, i) {
+        html += '<div class="fasta-entry">' +
+          '<div class="fasta-entry-head">' +
+          '<span class="fasta-hdr">' + ent.header.replace(/</g, '&lt;') + ' (' + ent.seq.length + ' aa)</span>' +
+          '<span class="fasta-entry-acts">' +
+          '<button type="button" class="mini-btn" data-act="seq" data-idx="' + i + '">서열만 복사</button>' +
+          '<button type="button" class="mini-btn" data-act="full" data-idx="' + i + '">FASTA 복사</button>' +
+          '</span></div>' +
+          '<pre class="fasta-seq"><code>' + ent.seq + '</code></pre></div>';
+      });
+      html += '</div>';
+      dlg.innerHTML = html;
+      dlg.querySelector('.fasta-close').addEventListener('click', function () { dlg.close(); });
+      Array.prototype.forEach.call(dlg.querySelectorAll('.mini-btn'), function (b) {
+        b.addEventListener('click', function () {
+          var ent = entries[parseInt(b.getAttribute('data-idx'), 10)];
+          var txt = b.getAttribute('data-act') === 'full' ? (ent.header + '\n' + ent.seq) : ent.seq;
+          copyText(txt, b);
+        });
+      });
+      dlg.showModal();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.fasta-copy-btn'), function (b) {
+      b.addEventListener('click', function () {
+        var pdb = b.getAttribute('data-pdb');
+        var entries = parseFasta(FASTA[pdb] || '');
+        if (entries.length === 1) {
+          copyText(entries[0].seq, b);
+        } else {
+          openModal(pdb);
+        }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.fasta-view-btn'), function (b) {
+      b.addEventListener('click', function () {
+        openModal(b.getAttribute('data-pdb'));
+      });
+    });
+  });
+})();

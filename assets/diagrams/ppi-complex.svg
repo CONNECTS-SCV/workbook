@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 270" width="820" height="270" role="img" aria-label="단백질-단백질 복합체 예측과 계면 신뢰도 지표 ipTM ipSAE 이해">
+  <defs>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+    </marker>
+    <style>
+      .t { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #111827; }
+      .m { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #4b5563; }
+      .h { font-weight: 700; font-size: 14px; }
+      .s { font-size: 12px; }
+      .xs { font-size: 11px; }
+    </style>
+  </defs>
+
+  <rect width="820" height="270" rx="8" fill="#ffffff"/>
+  <text x="24" y="28" class="t h" font-size="15">단백질-단백질 복합체 예측: 개별 접힘(pLDDT)과 계면 배치(ipTM · ipSAE)의 구분</text>
+  <text x="24" y="46" class="m xs">두 단백질이 각각 잘 접혀도 서로 결합하지 않으면 계면 신뢰도(ipTM · ipSAE)는 낮게 나옵니다</text>
+
+  <!-- Left: True complex -->
+  <rect x="24" y="64" width="376" height="188" rx="6" fill="#fafafa" stroke="#d1d5db"/>
+  <text x="40" y="88" class="t h">1. 실제 결합 쌍 (예: 1BRS Barnase + Barstar)</text>
+
+  <!-- Two interlocking proteins -->
+  <path d="M 60 144 Q 62 110 102 108 Q 138 110 142 132 Q 126 144 142 158 Q 138 182 100 182 Q 62 180 60 144 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="98" y="149" text-anchor="middle" class="t xs" font-weight="700">Chain A</text>
+  <text x="98" y="164" text-anchor="middle" class="m" font-size="10">Barnase</text>
+
+  <path d="M 144 132 Q 160 144 144 158 Q 152 180 186 180 Q 214 176 214 145 Q 214 114 186 110 Q 152 110 144 132 Z" fill="#ffedd5" stroke="#c2410c" stroke-width="1.6"/>
+  <text x="181" y="149" text-anchor="middle" class="t xs" font-weight="700">Chain D</text>
+  <text x="181" y="164" text-anchor="middle" class="m" font-size="10">Barstar</text>
+
+  <!-- Interface highlight -->
+  <line x1="143" y1="126" x2="143" y2="164" stroke="#111827" stroke-width="2" stroke-dasharray="3 2"/>
+  <text x="143" y="200" text-anchor="middle" class="t xs" font-weight="700">상보적 계면 (높은 접촉)</text>
+
+  <!-- Metrics summary -->
+  <text x="234" y="124" class="t s" font-weight="700">예상 지표 패턴</text>
+  <text x="234" y="146" class="t xs">• pLDDT: <tspan font-weight="700">높음 (85–95+)</tspan></text>
+  <text x="234" y="166" class="t xs">• ipTM: <tspan font-weight="700" fill="#1d4ed8">높음 (≥ 0.8)</tspan></text>
+  <text x="234" y="186" class="t xs">• ipSAE: <tspan font-weight="700" fill="#1d4ed8">높음</tspan></text>
+  <text x="234" y="206" class="m xs">→ 두 체인 간 PAE 낮음</text>
+
+  <text x="40" y="236" class="m xs">개별 구조(단량체)와 상대적 배치(계면)가 모두 일관되게 예측됨</text>
+
+  <!-- Right: Non-binding pair -->
+  <rect x="420" y="64" width="376" height="188" rx="6" fill="#fafafa" stroke="#d1d5db"/>
+  <text x="436" y="88" class="t h">2. 비결합 대조 쌍 (예: 1UBQ + Barstar)</text>
+
+  <!-- Two separated proteins -->
+  <ellipse cx="486" cy="146" rx="34" ry="30" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="486" y="149" text-anchor="middle" class="t xs" font-weight="700">1UBQ</text>
+
+  <ellipse cx="586" cy="146" rx="32" ry="28" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="586" y="149" text-anchor="middle" class="t xs" font-weight="700">Barstar</text>
+
+  <text x="536" y="149" text-anchor="middle" class="m h">?</text>
+  <text x="536" y="200" text-anchor="middle" class="m xs">배치 불확실 (우연 접촉)</text>
+
+  <!-- Metrics summary -->
+  <text x="634" y="124" class="t s" font-weight="700">예상 지표 패턴</text>
+  <text x="634" y="146" class="t xs">• pLDDT: <tspan font-weight="700">여전히 높음 (85+)</tspan></text>
+  <text x="634" y="166" class="t xs">• ipTM: <tspan font-weight="700" fill="#b91c1c">낮음 (&lt; 0.4)</tspan></text>
+  <text x="634" y="186" class="t xs">• ipSAE: <tspan font-weight="700" fill="#b91c1c">낮음</tspan></text>
+  <text x="634" y="206" class="m xs">→ 체인 간 PAE 매우 높음</text>
+
+  <text x="436" y="236" class="m xs">pLDDT만 보면 오판할 수 있어 반드시 ipTM · ipSAE를 함께 읽어야 함</text>
+</svg>

@@ -6,6 +6,7 @@
 <title>5-1 · 숨은 포켓 예측 · AI drug development practice</title>
 <meta name="description" content="5-1 · 숨은 포켓 예측 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
 <script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
 <script defer src="assets/mol.js"></script>
@@ -14,127 +15,70 @@
 <div class="wrap">
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
+  <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><h1 class="doc">5-1 · 숨은 포켓 예측</h1>
-<h2>배경</h2>
-<p>포켓은 단백질 표면이 움푹 들어간 자리입니다. 약으로 쓰는 작은 분자는 대개 이런 자리에 끼어들어 단백질의 작동을 막습니다. 포켓 탐색 프로그램은 입력한 구조의 표면을 훑어 들어간 자리를 찾고, 부피나 깊이 같은 값을 매깁니다.</p>
-<p>문제는 단백질이 굳어 있지 않다는 점입니다. 같은 단백질이라도 일부 구간은 상황에 따라 접히는 방향이 달라지고, 그에 따라 어떤 포켓은 열리고 어떤 포켓은 막힙니다. 평소에는 닫혀 있다가 특정 상태에서만 드러나는 자리를 숨은 포켓(cryptic pocket)이라고 합니다. 닫힌 상태의 구조 하나만 보고 포켓을 찾으면 이런 자리는 결과에 나오지 않습니다.</p>
-<p>이 문제의 대상인 ABL1은 kinase입니다. kinase는 다른 단백질에 인산기를 붙이는 효소로, 암에서 자주 과활성화됩니다. ABL1 구조에는 활성화 루프라는 구간이 있고, 그 끝의 세 아미노산 Asp-Phe-Gly를 머리글자로 DFG 모티프라고 부릅니다. 이 루프가 어느 쪽으로 접히느냐에 따라 효소가 켜진 상태와 꺼진 상태로 나뉘며, 백혈병 치료제 이매티닙은 꺼진 상태에서만 생기는 자리에 결합합니다.</p>
-<p>한 구조에서 숨은 포켓을 찾으려면 그 구조 하나가 아니라 여러 형태를 만들어 봐야 합니다. 여러 형태를 모아 놓은 것을 앙상블이라고 합니다. 리간드를 함께 넣고 예측해 보는 방법도 있습니다. 이 문제는 닫힌 구조에서 출발해, 어느 방법이 열린 자리를 되살리는지를 확인하는 것입니다.</p>
-<figure class="mol"><div class="mol-view" data-pdb="2HZI"><p class="mol-note">2HZI 구조를 불러오는 중</p></div><figcaption>출발 구조입니다. ATP 자리에 PD180970이 결합해 있고, 이매티닙이 들어가는 자리는 막혀 있습니다. 대조 구조 `2HYY`는 4단계에서 확인해야 하므로 여기에 두지 않았습니다. <a href="https://www.rcsb.org/structure/2HZI" target="_blank" rel="noopener">RCSB 2HZI</a></figcaption></figure>
-<h2>상황</h2>
-<p>이매티닙은 ABL1 kinase 도메인 안쪽에 결합합니다. 그 자리는 활성화 루프가 접히는 방향에 따라 열리거나 막히며, 공개된 구조는 둘 중 한 상태로 결정되어 있습니다. 포켓 탐색은 입력한 구조에 있는 포켓을 찾는 작업이므로, 막힌 상태의 구조를 입력하면 이매티닙 자리는 결과에 나오지 않습니다.</p>
-<h2>입력</h2>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 5 · 숨은 포켓</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">5-1 · 숨은 포켓 예측</h1><p class="doc-sub">닫힌 구조에서 숨은 포켓이 열리는 상태를 예측하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p><strong>포켓(pocket)</strong>은 단백질 표면이 움푹 들어간 자리입니다. 약으로 쓰는 작은 <strong>리간드(ligand)</strong> 분자는 대개 이런 자리에 끼어들어 단백질의 작동을 막습니다. 포켓 탐색 프로그램은 입력한 3D 구조의 표면을 훑어 들어간 자리를 찾고 부피나 깊이를 계산합니다.</p>
+<p>하지만 실제 단백질은 돌처럼 굳어 있지 않고 미세하게 계속 움직입니다. 일부 구간은 상황에 따라 접히는 방향이 달라지고, 그에 따라 평소에는 닫혀 있던 포켓이 특정 상태에서만 열리기도 합니다. 이런 자리를 <strong>숨은 포켓(cryptic pocket)</strong>이라고 합니다. 닫힌 상태의 3D 구조 하나만 보고 포켓을 찾으면 숨은 포켓은 아예 보이지 않습니다.</p>
+<p>이번 실습의 주인공인 <strong>ABL1</strong>은 다른 단백질에 인산기를 붙여 세포 성장 신호를 켜는 효소(<strong>키나아제, kinase</strong>)로, 만성골수성백혈병 같은 암에서 과활성화됩니다. ABL1에는 <strong>활성화 루프(activation loop)</strong>가 있고, 그 끝의 아미노산 세 개(Asp-Phe-Gly)를 머리글자로 <strong>DFG 모티프</strong>라고 부릅니다. 이 루프가 안쪽으로 접힌 상태(<strong>DFG-in</strong>, 켜짐)에서는 뒤쪽 포켓이 막혀 있고, 바깥으로 뒤집힌 상태(<strong>DFG-out</strong>, 꺼짐)에서만 깊은 포켓이 열립니다. 유명한 표적항암제 <strong>이매티닙(글리벡)</strong>은 바로 이 꺼진 상태(<code>DFG-out</code>)의 숨은 포켓에 결합합니다.</p>
+<p>닫힌 구조(<code>2HZI</code>)에서 출발해 숨은 포켓을 찾아내는 두 가지 접근 — 여러 형태를 한꺼번에 생성하는 <strong>앙상블(ensemble)</strong> 방법과, 리간드를 함께 넣어 예측하는 <strong>코폴딩(co-folding)</strong> 방법 — 중 어느 쪽이 실제 열린 포켓(<code>2HYY</code>)을 되살리는지 직접 실험해 봅니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/cryptic-pocket.svg" alt="ABL1 kinase의 활성화 루프(DFG 모티프) 전환에 따른 포켓 개폐: 막힌 상태(`2HZI`, DFG-in)에서 열린 상태(`2HYY`, DFG-out, 이매티닙 결합)로의 구조 변화." loading="lazy"></div><figcaption>ABL1 kinase의 활성화 루프(DFG 모티프) 전환에 따른 포켓 개폐: 막힌 상태(<code>2HZI</code>, DFG-in)에서 열린 상태(<code>2HYY</code>, DFG-out, 이매티닙 결합)로의 구조 변화.<div class="fig-ref">참고문헌: Schindler et al., <em>Science</em> 289, 1938–1942 (2000); Cowan-Jacob et al., <em>Acta Crystallogr. D</em> 63, 80–93 (2007) (<code>2HZI</code>·<code>2HYY</code>).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/2HZI" target="_blank" rel="noopener">RCSB 2HZI ↗</a></span></div><div class="mol-view" data-pdb="2HZI"><p class="mol-note">2HZI 3D 구조를 불러오는 중…</p></div><figcaption>출발 구조(<code>2HZI</code>, 1.70 Å)입니다. ATP 자리에 다른 저해제(PD180970)가 결합해 있고, 이매티닙이 들어가는 뒤쪽 포켓은 Phe382에 막혀 있습니다. 정답에 해당하는 열린 구조(<code>2HYY</code>)는 마지막 확인 단계에서 열어 보세요.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th class="nw">역할</th>
 <th class="nw">PDB</th>
 <th class="nw">해상도</th>
-<th class="nw">내용</th>
+<th class="nw">설명</th>
+<th class="nw">다운로드</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="nw">출발 구조</td>
+<td class="nw">출발 구조 (막힘)</td>
 <td class="nw"><code>2HZI</code></td>
 <td class="nw">1.70 Å</td>
-<td>PD180970 결합. 이매티닙 자리가 막힌 상태입니다</td>
+<td>PD180970 결합, 이매티닙 자리 닫힘 (<code>DFG-in</code>)</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="2HZI">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="2HZI">보기</button></span> · <a href="https://www.rcsb.org/structure/2HZI">RCSB</a></td>
 </tr>
 <tr>
 <td class="nw">리간드</td>
 <td class="nw"><code>STI</code></td>
 <td class="nw">—</td>
-<td>이매티닙 (C29H31N7O, MW 493.60)</td>
+<td><strong>이매티닙</strong> (<code>C29H31N7O</code>, 분자량 493.60 Da)</td>
+<td class="nw">CCD 코드 <code>STI</code></td>
 </tr>
 <tr>
-<td class="nw">대조 구조</td>
+<td class="nw">정답 대조 (열림)</td>
 <td class="nw"><code>2HYY</code></td>
 <td class="nw">2.40 Å</td>
-<td>이매티닙 결합. <strong>4단계에서 확인합니다</strong></td>
+<td>이매티닙 결합, 포켓 열림 (<code>DFG-out</code>, 마지막에 확인)</td>
+<td class="nw"><a href="https://www.rcsb.org/structure/2HYY">RCSB 2HYY</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>두 구조 모두 저해제가 결합한 상태입니다. ABL1 kinase 도메인의 X-ray 구조는 모두 ATP 자리에 리간드를 가지며, 리간드 없는 상태의 구조는 용액 NMR 앙상블(<code>6XR6</code>·<code>6XR7</code>·<code>6XRG</code>)뿐입니다.</p>
-<p><strong>잔기 번호는 1a 기준입니다</strong> — 게이트키퍼 Thr315, 활성화 루프 Asp381-Phe382-Gly383. ABL1은 전사 시작점이 다른 두 형태가 있어 같은 아미노산에 서로 다른 번호가 붙습니다. 엔트리 중 <code>1OPJ</code>·<code>1OPK</code>·<code>3K5V</code>·<code>5MO4</code>는 19가 더해진 1b 번호를 쓰므로, 이 엔트리를 참조하는 경우 환산하십시오.</p>
-<h3>대체 후보</h3>
-<p><code>2HZI</code>·<code>2HYY</code> 대신 아래를 써도 됩니다. 과제와 제출물은 같습니다.</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th class="nw"></th>
-<th class="nw">단백질</th>
-<th class="nw">막힌 구조</th>
-<th class="nw">열린 구조</th>
-<th class="nw">리간드</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw">B</td>
-<td class="nw">TEM-1 β-락타마제</td>
-<td class="nw"><code>1JWP</code> 1.75 Å</td>
-<td class="nw"><code>1PZO</code> 1.90 Å</td>
-<td class="nw"><code>CBT</code></td>
-</tr>
-<tr>
-<td class="nw">C</td>
-<td class="nw">Interleukin-2</td>
-<td class="nw"><code>1M47</code> 1.99 Å</td>
-<td class="nw"><code>1M48</code> 1.95 Å</td>
-<td class="nw"><code>FRG</code></td>
-</tr>
-<tr>
-<td class="nw">D</td>
-<td class="nw">KRAS G12C</td>
-<td class="nw"><code>4LDJ</code> 1.15 Å</td>
-<td class="nw"><code>6OIM</code> 1.65 Å</td>
-<td class="nw">소토라십 (<code>MOV</code>)</td>
-</tr>
-<tr>
-<td class="nw">E</td>
-<td class="nw">p38α MAPK</td>
-<td class="nw"><code>1WFC</code> 2.30 Å</td>
-<td class="nw"><code>2NPQ</code> 1.80 Å</td>
-<td class="nw"><code>BOG</code></td>
-</tr>
-<tr>
-<td class="nw">A′</td>
-<td class="nw">ABL1 (마우스)</td>
-<td class="nw"><code>1M52</code> 2.60 Å</td>
-<td class="nw"><code>1IEP</code> 2.10 Å</td>
-<td class="nw"><code>STI</code></td>
-</tr>
-</tbody>
-</table></div>
-<p><code>C</code>는 두 구조의 전체 Cα RMSD가 0.65 Å입니다. 전체 RMSD만으로는 두 구조의 차이를 확인하기 어렵습니다.</p>
-<h2>과제</h2>
+<aside class="callout callout-info"><div class="callout-head"><span class="callout-tag">참고</span>잔기 번호 안내</div><div class="callout-body"><p>ABL1은 시작점이 다른 두 형태(1a, 1b)가 있어 번호가 19만큼 차이 납니다. 이 실습에서는 <strong>1a 번호</strong>(포켓 입구를 문지기처럼 조절하는 <strong>게이트키퍼</strong> 잔기 <code>Thr315</code>, 활성화 루프 <code>Asp381-Phe382-Gly383</code>)를 기준으로 합니다. (<code>2HZI</code>·<code>2HYY</code> 대신 TEM-1 <code>1JWP</code>/<code>1PZO</code>, IL-2 <code>1M47</code>/<code>1M48</code>, KRAS G12C <code>4LDJ</code>/<code>6OIM</code>, p38α <code>1WFC</code>/<code>2NPQ</code> 쌍으로 확장 실습해 볼 수도 있습니다.)</p></div></aside>
+<h2 id="sec-3">실습하기</h2>
 <ol>
-<li><code>2HZI</code>에서 포켓을 탐색하고, 이매티닙이 들어갈 수 있는 포켓이 있는지 판정하십시오. 판정 기준을 수치로 정의하십시오.</li>
-<li><code>2HZI</code>에서 구조 앙상블을 생성하고, 1단계에 없던 포켓이 앙상블 안에 나타나는지 같은 기준으로 확인하십시오.</li>
-<li>이매티닙을 함께 넣어 코폴딩하고, 리간드만 빼고 같은 설정으로 돌린 결과와 구조를 비교하십시오.</li>
-<li><code>2HYY</code>의 좌표를 확인하고, 1~3단계 중 어느 것이 <code>2HYY</code>의 포켓을 재현했는지 판정하십시오.</li>
+<li><strong>막힌 구조(<code>2HZI</code>) 포켓 탐색</strong>: 출발 구조 <code>2HZI</code>에서 포켓 탐색(fpocket 등)을 돌려, 이매티닙이 들어갈 만한 포켓이 보이는지 확인합니다. ("포켓이 열렸다"고 판단할 부피나 거리 기준을 스스로 정해 둡니다.)</li>
+<li><strong>구조 앙상블 생성 (리간드 없이)</strong>: 단백질의 다양한 평형 3D 구조 분포를 생성하는 <strong>BioEmu</strong> 같은 앙상블 모델로 <code>2HZI</code> 서열의 여러 형태를 생성합니다. 샘플 수를 다르게(예: 적은 샘플 vs 많은 샘플) 두 조건으로 돌려, 1단계에 없던 열린 포켓이 나타나는 구조가 몇 개나 나오는지 확인합니다.</li>
+<li><strong>이매티닙(<code>STI</code>) 코폴딩 비교</strong>: 실습 <code>0-3</code>에서 익힌 방식대로 <strong>Boltz-2</strong>에서 ABL1 서열만 넣은 조건과 <strong>이매티닙(<code>CCD: STI</code>)을 함께 넣은 조건</strong>을 나머지 설정은 같게 두고 각각 실행해, 활성화 루프(<code>Asp381–Gly383</code>) 위치가 어떻게 달라지는지 비교합니다.</li>
+<li><strong>정답 구조(<code>2HYY</code>)와 비교 확인</strong>: 이제 <code>2HYY</code> 실험 구조를 열어 1~3단계 결과와 겹쳐 보고, 어느 방법이 <code>2HYY</code>의 열린 포켓을 가장 잘 재현했는지 확인합니다. (여기서 얻은 열린 포켓 구조는 다음 실습 <code>5-2</code>의 입력이 됩니다.)</li>
 </ol>
-<h2>제약</h2>
-<ul>
-<li>2단계 앙상블은 샘플 수를 바꾸어 최소 두 조건으로 수행하십시오.</li>
-<li>2단계에는 리간드를 넣지 않습니다.</li>
-<li>3단계의 두 실행은 리간드 유무만 다르게 하십시오.</li>
-<li><code>2HYY</code>의 좌표를 4단계 이전에 확인하지 마십시오. 확인했다면 그 시점을 제출물에 기록합니다.</li>
-<li>이 문제의 출력은 문제 5-2의 입력입니다.</li>
-</ul>
-<h2>제출</h2>
+<h2 id="sec-4">정리하기</h2>
 <ol>
-<li>포켓이 열렸는지를 판정한 기준. 수치 정의와 그 기준을 정한 근거.</li>
-<li>1단계 포켓 탐색 결과. 사용한 방법과 출력.</li>
-<li>2단계 앙상블의 조건별 결과. 샘플 수와, 각 조건에서 기준을 통과한 구조 수.</li>
-<li>3단계 두 실행의 구조 차이. 활성화 루프 구간과 그 밖 구간을 나누어 제시합니다.</li>
-<li><code>2HYY</code>와 1~3단계 결과의 비교값. 경로별로 따로 제시합니다.</li>
-<li>세 경로 중 무엇이 포켓을 재현했는지에 대한 판정과 근거.</li>
-<li><code>2HZI</code>에 실제로 결합해 있는 분자와, 그 분자의 존재가 1단계 결과에 미친 영향.</li>
-<li><code>2HYY</code>를 미리 확인하지 않았음을 보이는 기록.</li>
-</ol><div class="pager"><a href="04.html">&larr; VH 단독 도메인 안정화 설계</a><a href="05-2.html">숨은 포켓 결합 분자 설계 &rarr;</a></div>
-<footer class="site">AI drug development practice</footer>
+<li><strong>포켓 개폐 판정 기준</strong>: 포켓이 열렸다고 판단한 수치 기준(부피, 특정 잔기 간 거리, 충돌 여부 등)과 이유.</li>
+<li><strong>세 경로 비교</strong>: 단일 구조(<code>2HZI</code> 탐색) vs 리간드 없는 앙상블(샘플 수별 통과 구조 수) vs 이매티닙 코폴딩(리간드 유무 차이).</li>
+<li><strong><code>2HYY</code> 정답 대비 평가</strong>: 세 경로 중 어느 쪽이 실제 <code>2HYY</code> 포켓을 가장 잘 재현했는지와 그 근거.</li>
+<li><strong>한 걸음 더</strong>: 출발 구조 <code>2HZI</code> 안에 원래 결합해 있던 분자(<code>PD180970</code>)가 1단계 포켓 탐색 결과에 어떤 영향을 주었는지 적어 봅니다.</li>
+</ol><script type="application/json" id="fasta-data">{"2HZI": ">2HZI_1|Chains A, B|Proto-oncogene tyrosine-protein kinase ABL1|Homo sapiens (9606)\nGAMDPSPNYDKWEMERTDITMKHKLGGGQYGEVYEGVWKKYSLTVAVKTLKEDTMEVEEFLKEAAVMKEIKHPNLVQLLGVCTREPPFYIITEFMTYGNLLDYLRECNRQEVNAVVLLYMATQISSAMEYLEKKNFIHRDLAARNCLVGENHLVKVADFGLSRLMTGDTYTAHAGAKFPIKWTAPESLAYNKFSIKSDVWAFGVLLWEIATYGMSPYPGIDLSQVYELLEKDYRMERPEGCPEKVYELMRACWQWNPSDRPSFAEIHQAFETMFQES"}</script></article><div class="pager"><a href="04.html">&larr; VH 단독 도메인 안정화 설계</a><a href="05-2.html">숨은 포켓 결합 분자 설계 &rarr;</a></div>
+<footer class="site">
+  <span>AI drug development practice</span>
+  <span>Curieus 실습 워크북</span>
+</footer>
 </div>
 </body>
 </html>

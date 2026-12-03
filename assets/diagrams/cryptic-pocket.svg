@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-label="ABL1 키나아제 DFG-in 닫힌 상태와 DFG-out 열린 숨은 포켓 비교">
+  <defs>
+    <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #0f172a; }
+      .m { font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #475569; }
+      .h { font-weight: 700; font-size: 14px; }
+      .xs { font-size: 11px; }
+    </style>
+  </defs>
+
+  <rect width="820" height="260" rx="10" fill="#ffffff"/>
+  <text x="24" y="28" class="t h" font-size="15">숨은 포켓(Cryptic Pocket) 개폐 기작: ABL1 Kinase의 DFG-in vs DFG-out</text>
+  <text x="24" y="46" class="m xs">활성화 루프(DFG 모티프: Asp381-Phe382-Gly383)의 방향 전환에 따라 이매티닙 결합 포켓이 닫히거나 열립니다</text>
+
+  <!-- Left: Closed (2HZI) -->
+  <rect x="24" y="64" width="346" height="178" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="38" y="76" width="60" height="22" rx="4" fill="#475569"/>
+  <text x="68" y="91" text-anchor="middle" fill="#ffffff" class="xs" font-weight="700">2HZI</text>
+  <text x="108" y="91" class="t h">막힌 상태 (DFG-in, 출발 구조)</text>
+
+  <!-- Kinase body -->
+  <path d="M 54 114 L 180 114 L 180 144 L 130 144 L 130 184 L 180 184 L 180 212 L 54 212 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <!-- Phe382 blocking the back pocket -->
+  <path d="M 132 146 Q 158 158 134 182" fill="#fca5a5" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="92" y="166" text-anchor="middle" class="t xs" font-weight="700">ATP 자리</text>
+  <text x="155" y="167" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="700">Phe382 막힘</text>
+
+  <text x="196" y="128" class="t xs" font-weight="700">상태 특징</text>
+  <text x="196" y="148" class="m xs">• PD180970 결합 상태</text>
+  <text x="196" y="166" class="m xs">• Phe382 측쇄가 뒤쪽 포켓 점유</text>
+  <text x="196" y="184" class="m xs">• 단일 구조 포켓 탐색 시</text>
+  <text x="196" y="200" fill="#991b1b" class="xs" font-weight="700">  → 이매티닙 자리 미검출</text>
+
+  <!-- Center Transition -->
+  <line x1="376" y1="146" x2="442" y2="146" stroke="#475569" stroke-width="2" marker-end="url(#arr6)"/>
+  <text x="409" y="128" text-anchor="middle" fill="#1d4ed8" class="xs" font-weight="700">앙상블 생성</text>
+  <text x="409" y="164" text-anchor="middle" fill="#0f766e" class="xs" font-weight="700">또는 코폴딩</text>
+  <text x="409" y="180" text-anchor="middle" class="m" font-size="10">(유도 적합)</text>
+
+  <!-- Right: Open (2HYY) -->
+  <rect x="450" y="64" width="346" height="178" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="464" y="76" width="60" height="22" rx="4" fill="#0f766e"/>
+  <text x="494" y="91" text-anchor="middle" fill="#ffffff" class="xs" font-weight="700">2HYY</text>
+  <text x="534" y="91" class="t h">열린 상태 (DFG-out, 대조 구조)</text>
+
+  <!-- Kinase body with deep pocket -->
+  <path d="M 480 114 L 606 114 L 606 144 L 542 144 L 542 184 L 606 184 L 606 212 L 480 212 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+  <!-- Deep cryptic pocket open + Imatinib -->
+  <rect x="546" y="148" width="56" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="574" y="168" text-anchor="middle" fill="#92400e" font-size="10" font-weight="700">이매티닙</text>
+  <path d="M 520 186 Q 534 206 558 198" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="518" y="206" text-anchor="middle" fill="#0f766e" font-size="9" font-weight="700">DFG-out</text>
+
+  <text x="622" y="128" class="t xs" font-weight="700">상태 특징</text>
+  <text x="622" y="148" class="m xs">• 활성화 루프가 바깥으로 뒤집힘</text>
+  <text x="622" y="166" class="m xs">• 뒤쪽 소수성 포켓(Allosteric) 개방</text>
+  <text x="622" y="184" class="m xs">• 이매티닙(STI)이 깊게 결합</text>
+  <text x="622" y="200" fill="#0f766e" class="xs" font-weight="700">  → 5-2 신규 분자 설계 타깃</text>
+</svg>

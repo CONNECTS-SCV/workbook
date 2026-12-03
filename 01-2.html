@@ -6,6 +6,7 @@
 <title>1-2 · 나노바디-항원 복합체 구조 예측 · AI drug development practice</title>
 <meta name="description" content="1-2 · 나노바디-항원 복합체 구조 예측 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
 <script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
 <script defer src="assets/mol.js"></script>
@@ -14,46 +15,30 @@
 <div class="wrap">
 <header class="site">
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
+  <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
 </header>
-<nav class="crumb"><a href="index.html">목차</a> / 1 · 나노바디</nav><h1 class="doc">1-2 · 나노바디-항원 복합체 구조 예측</h1>
-<h2>배경</h2>
-<p>단백질 두 개가 결합한 상태의 구조를 복합체 구조라고 합니다. 항체 쪽에서 항원과 닿는 면을 파라토프, 항원 쪽에서 항체와 닿는 면을 에피토프라고 부릅니다. 결합을 설명하려면 두 단백질이 각각 어떻게 생겼는지만으로는 부족하고, 서로 어떤 면을 맞대고 어떤 각도로 붙어 있는지를 알아야 합니다.</p>
-<p>복합체 구조를 계산으로 만드는 방법은 크게 두 가지입니다. 도킹은 이미 가지고 있는 두 구조를 입력으로 받아, 둘을 여러 방향으로 맞춰 보고 점수가 높은 배치를 고릅니다. 코폴딩은 두 서열을 함께 넣어 복합체 상태의 좌표를 한 번에 생성합니다. 전자는 입력한 구조의 형태를 거의 유지하고, 후자는 결합한 상태에 맞춰 형태를 다시 잡을 수 있습니다.</p>
-<p>두 방법이 같은 답을 낸다는 보장은 없습니다. 실험 구조가 없는 경우에는 어느 쪽이 맞는지 직접 확인할 수 없으므로, 두 결과가 서로 얼마나 일치하는지가 판단 재료가 됩니다.</p>
-<figure class="mol"><div class="mol-view" data-pdb="5C3T"><p class="mol-note">5C3T 구조를 불러오는 중</p></div><figcaption>후보 B의 PD-L1 구조입니다. 항체·나노바디가 결합하는 쪽은 이 IgV 도메인의 바깥 면입니다. 구조를 받으면 어떤 체인이 들어 있는지, 도메인이 어디서 끊기는지부터 확인하게 됩니다. <a href="https://www.rcsb.org/structure/5C3T" target="_blank" rel="noopener">RCSB 5C3T</a></figcaption></figure>
-<h2>상황</h2>
-<p>문제 1-1의 나노바디가 결합하는 항원은 실험 구조가 여럿 공개되어 있지만, 이 나노바디와의 복합체 구조는 공개되어 있지 않습니다. 복합체를 만드는 경로는 두 가지입니다. 두 경로는 결합 부위 정보를 사람이 넣어 주는지, 모델이 결정해주는지에서 차이가 있습니다.</p>
-<h2>입력</h2>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 2 · 나노바디</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">1-2 · 나노바디-항원 복합체 구조 예측</h1><p class="doc-sub">도킹과 코폴딩 두 경로로 항체-항원 복합체 비교하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p>단백질 두 개가 결합한 상태의 구조를 <strong>복합체 구조(complex structure)</strong>라고 합니다. 항체 쪽에서 항원과 닿는 면을 <strong>파라토프(paratope)</strong>, 항원 쪽에서 항체와 닿는 면을 <strong>에피토프(epitope)</strong>라고 부릅니다. 두 단백질이 어떻게 결합하는지 이해하려면 각각의 모양만으로는 부족하고, 서로 어떤 면을 맞대고 어떤 각도로 붙는지 알아야 합니다.</p>
+<p>복합체 구조를 컴퓨터로 예측하는 방법은 크게 두 가지입니다.
+- <strong>도킹(docking)</strong>: 이미 가지고 있는 두 3D 구조를 퍼즐 조각처럼 여러 방향으로 맞춰 보고 점수가 높은 배치를 고릅니다. 입력한 구조의 모양을 거의 그대로 유지하므로, <code>1-1</code>에서 예측한 CDR3 모양에 오차가 있으면 결과가 그대로 영향을 받습니다.
+- <strong>코폴딩(co-folding)</strong>: <code>0-2</code>에서 해본 것처럼 두 서열을 함께 넣어 복합체 상태를 한 번에 예측합니다. 결합하는 상황에 맞춰 루프 모양을 유연하게 다시 잡을 수 있습니다.</p>
+<p>실험 구조가 없는 실제 연구 현장에서는 어느 쪽이 정답인지 바로 알 수 없으므로, <strong>두 경로로 만든 복합체가 서로 같은 결합 부위를 가리키는지 교차 확인</strong>하는 과정이 핵심입니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/docking-vs-cofolding.svg" alt="복합체 예측의 두 경로: 강체 기반 도킹(경로 A)과 서열 동시 접힘 코폴딩(경로 B)의 입력·유연성·검증 차이." loading="lazy"></div><figcaption>복합체 예측의 두 경로: 강체 기반 도킹(경로 A)과 서열 동시 접힘 코폴딩(경로 B)의 입력·유연성·검증 차이.<div class="fig-ref">참고문헌: Evans et al., <em>bioRxiv</em> (2021) (AlphaFold-Multimer); Abramson et al., <em>Nature</em> 630, 493–500 (2024) (AlphaFold 3).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/5C3T" target="_blank" rel="noopener">RCSB 5C3T ↗</a></span></div><div class="mol-view" data-pdb="5C3T"><p class="mol-note">5C3T 3D 구조를 불러오는 중…</p></div><figcaption>후보 B의 PD-L1 구조입니다. 항체·나노바디가 결합하는 쪽은 이 <strong>IgV 도메인</strong>(면역글로불린 가변영역과 닮은 바깥쪽 도메인)의 표면입니다. 구조를 받으면 어떤 체인이 들어 있는지, 도메인이 어디서 끊기는지부터 확인하게 됩니다.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
+<ul>
+<li><strong>나노바디</strong>: 실습 <code>1-1</code>의 서열과 대표 예측 구조</li>
+<li><strong>항원</strong>: PD-L1 / CD274 (UniProt <code>Q9NZQ7</code>) — 아래 세 실험 구조 중 하나를 골라 사용합니다.</li>
+</ul>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw"></th>
-<th class="nw"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw">항원</td>
-<td class="nw">PD-L1 / CD274</td>
-</tr>
-<tr>
-<td class="nw">UniProt</td>
-<td class="nw">Q9NZQ7</td>
-</tr>
-<tr>
-<td class="nw">나노바디</td>
-<td class="nw">문제 1-1의 서열과 예측 구조</td>
-</tr>
-</tbody>
-</table></div>
-<p>항원 구조는 아래에서 선택하십시오.</p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th class="nw"></th>
+<th class="nw">후보</th>
 <th class="nw">PDB</th>
 <th class="nw">해상도</th>
-<th class="nw">내용</th>
+<th class="nw">특징</th>
+<th class="nw">다운로드</th>
 </tr>
 </thead>
 <tbody>
@@ -61,47 +46,49 @@
 <td class="nw">A</td>
 <td class="nw"><code>4Z18</code></td>
 <td class="nw">1.95 Å</td>
-<td class="nw"></td>
+<td class="nw">PD-L1 구조</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="4Z18">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="4Z18">보기</button></span> · <a href="https://www.rcsb.org/structure/4Z18">RCSB</a></td>
 </tr>
 <tr>
 <td class="nw">B</td>
 <td class="nw"><code>5C3T</code></td>
 <td class="nw">1.80 Å</td>
 <td class="nw">IgV 도메인</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="5C3T">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="5C3T">보기</button></span> · <a href="https://www.rcsb.org/structure/5C3T">RCSB</a></td>
 </tr>
 <tr>
 <td class="nw">C</td>
 <td class="nw"><code>3FN3</code></td>
 <td class="nw">2.70 Å</td>
-<td class="nw"></td>
+<td class="nw">PD-L1 구조</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="3FN3">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="3FN3">보기</button></span> · <a href="https://www.rcsb.org/structure/3FN3">RCSB</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>해상도는 X-ray 구조에서 좌표가 얼마나 또렷한지를 나타내는 값입니다. 숫자가 작을수록 또렷합니다.</p>
-<p>구조를 받은 뒤 구성 체인, 도메인 경계, 변이 도입 여부를 확인하고 사용할 구조를 선택하십시오.</p>
-<h2>과제</h2>
-<p>나노바디-항원 복합체 구조를 <strong>두 가지 경로로 각각</strong> 생성하십시오.</p>
-<ul>
-<li><strong>경로 A</strong> — 문제 1-1에서 얻은 나노바디 구조와 선택한 항원 구조를 입력으로 하는 도킹</li>
-<li><strong>경로 B</strong> — 두 서열에서 복합체를 직접 생성하는 코폴딩</li>
-</ul>
-<p>두 경로의 결과에서 결합 부위가 같은지 판정하십시오.</p>
-<h2>제약</h2>
-<ul>
-<li>문제 1-1에서 생성한 결과는 다시 돌리지 않고 재사용할 수 있습니다.</li>
-<li>경로 A에 결합 부위 정보를 입력한 경우, 그 정보의 출처를 기록하십시오.</li>
-<li>두 경로의 비교는 같은 항원 구조를 기준으로 수행하십시오.</li>
-</ul>
-<h2>제출</h2>
+<p>RCSB에서 구조를 내려받아 <strong>체인 구성, 도메인 경계, 인공 변이 유무</strong>를 먼저 확인한 뒤 사용할 항원 구조 1개를 고릅니다.</p>
+<h2 id="sec-3">실습하기</h2>
 <ol>
-<li>선택한 항원 구조와 그 선택의 근거. 체인 구성과 도메인 경계를 포함합니다.</li>
-<li>경로 A의 설정과 결과. 결합 부위 정보를 입력했다면 그 정보를 어디서 얻었는지 포함합니다.</li>
-<li>경로 B의 설정과 결과.</li>
-<li>각 경로에서 결합 부위로 나온 항원 쪽 잔기 목록과, 두 목록의 일치 정도를 나타내는 수치.</li>
-<li>문제 1-1에서 CDR3에 대해 내린 판단이 이 문제의 입력 구조 선택에 어떻게 반영되었는지.</li>
-<li>복합체 구조 파일 각 경로 1개씩.</li>
-</ol><div class="pager"><a href="01-1.html">&larr; 나노바디 구조 예측</a><a href="02-1.html">종간 차이가 있는 표면 찾기 &rarr;</a></div>
-<footer class="site">AI drug development practice</footer>
+<li><strong>항원 구조 선택</strong>: 위 후보 A·B·C의 체인 구성과 해상도를 확인해 기준 항원 구조 1개를 고릅니다. 두 경로를 공정하게 비교하려면 <strong>항상 같은 항원 구조(또는 같은 구간 서열)</strong>를 기준으로 삼습니다.</li>
+<li><strong>경로 A (도킹)</strong>: 실습 <code>1-1</code>에서 만든 나노바디 3D 구조와 선택한 항원 3D 구조를 입력해 도킹을 수행합니다. (만약 결합 부위 힌트를 넣었다면 어디서 얻은 정보인지 메모해 둡니다.)</li>
+<li><strong>경로 B (코폴딩)</strong>: 나노바디 서열과 선택한 항원 서열을 <strong>Boltz-2</strong> 등 코폴딩 모델에 함께 넣어 복합체를 직접 예측합니다. (<code>ipTM</code> / <code>ipSAE</code>도 함께 확인합니다.)</li>
+<li><strong>결합 부위 일치도 비교</strong>: 두 경로에서 나노바디와 4~5 Å 이내로 맞닿은 <strong>항원 쪽 잔기 목록(에피토프)</strong>을 각각 뽑아, 두 목록이 얼마나 겹치는지 <strong>Jaccard 지수</strong>(교집합 크기 ÷ 합집합 크기, <code>0~1</code>)로 계산해 봅니다.</li>
+</ol>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><ul>
+<li><strong>경로 A(도킹)</strong>: 단백질-단백질 도킹 도구나 Curieus 내 복합체 도킹 모델 사용 (입력 3D 구조의 모양을 고정한 <strong>강체</strong> 도킹)</li>
+<li><strong>경로 B(코폴딩)</strong>: <code>0-2</code>에서 익힌 <strong>Boltz-2</strong> 또는 <strong>Chai</strong>로 두 서열을 함께 입력</li>
+<li><strong>접촉 잔기 추출</strong>: Curieus 결과 화면의 <code>인터페이스</code> 프리셋 또는 <code>ProAnalysis</code> / <code>structure_contacts</code> 분석 활용</li>
+</ul></div></aside>
+<h2 id="sec-4">정리하기</h2>
+<ol>
+<li><strong>선택한 항원 구조</strong>: 고른 PDB ID와 선택 이유(체인 구성, 도메인 범위, 해상도).</li>
+<li><strong>경로 A (도킹) vs 경로 B (코폴딩) 요약</strong>: 각 경로의 모델·설정 및 계면 점수.</li>
+<li><strong>결합 부위 비교</strong>: 두 경로에서 나온 항원 접촉 잔기 목록과 일치 정도 수치.</li>
+<li><strong><code>1-1</code> 판단과의 연결</strong>: <code>1-1</code>에서 CDR3 신뢰도에 대해 내린 판단이 이번 복합체 예측 결과와 어떻게 이어지는지 정리해 봅니다.</li>
+</ol><script type="application/json" id="fasta-data">{"4Z18": ">4Z18_1|Chains A, B|Programmed cell death 1 ligand 1|Homo sapiens (9606)\nMFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYNKINQRILVVDPVTSEHELTCQAEGYPKAEVIWTSSDHQVLSGKTTTTNSKREEKLFNVTSTLRINTTTNEIFYCTFRRLDPEENHTAELVIPELPLAHPPNERT", "5C3T": ">5C3T_1|Chain A|Programmed cell death 1 ligand 1|Homo sapiens (9606)\nAFTVTVPKDLYVVEYGSNMTIECKFPVEKELDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYAAALEHHHH", "3FN3": ">3FN3_1|Chains A, B|Programmed cell death 1 ligand 1|Homo sapiens (9606)\nMFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYNKINQRILVVDPVTSEHELTCQAEGYPKAEVIWTSSDHQVLSGKTTTTNSKREEKLFNVTSTLRINTTTNEIFYCTFRRLDPEENHTAELVIPELPLAHPPNER"}</script></article><div class="pager"><a href="01-1.html">&larr; 나노바디 구조 예측</a><a href="02-1.html">종간 차이가 있는 표면 찾기 &rarr;</a></div>
+<footer class="site">
+  <span>AI drug development practice</span>
+  <span>Curieus 실습 워크북</span>
+</footer>
 </div>
 </body>
 </html>
