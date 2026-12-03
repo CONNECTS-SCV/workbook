@@ -53,6 +53,28 @@
       if (cb) { cb(); }
     }
 
+    // Difficulty filter on index page
+    var filterBtns = document.querySelectorAll('.filter-btn');
+    if (filterBtns.length) {
+      Array.prototype.forEach.call(filterBtns, function (fb) {
+        fb.addEventListener('click', function () {
+          var lv = fb.getAttribute('data-level');
+          Array.prototype.forEach.call(filterBtns, function (x) {
+            x.classList.toggle('active', x === fb);
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('.toc-group'), function (grp) {
+            var visible = 0;
+            Array.prototype.forEach.call(grp.querySelectorAll('.toc-card'), function (card) {
+              var match = (lv === 'all' || card.getAttribute('data-level') === lv);
+              card.style.display = match ? '' : 'none';
+              if (match) { visible++; }
+            });
+            grp.style.display = visible > 0 ? '' : 'none';
+          });
+        });
+      });
+    }
+
     // Add copy buttons to <pre> blocks
     Array.prototype.forEach.call(document.querySelectorAll('article.doc-body pre'), function (pre) {
       var wrap = document.createElement('div');
