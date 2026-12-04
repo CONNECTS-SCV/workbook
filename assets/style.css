@@ -448,6 +448,86 @@ td code { font-size: .8125rem; white-space: nowrap; word-break: normal; }
   height: 400px;
   background: #ffffff;
 }
+
+/* Collapsible Example Result Preview */
+details.result-preview {
+  margin: 1.4rem 0 1.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+details.result-preview > summary {
+  padding: .75rem 1rem;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--fg);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+details.result-preview > summary::-webkit-details-marker { display: none; }
+details.result-preview > summary::after {
+  content: '펼쳐 보기 ▾';
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+details.result-preview[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+details.result-preview[open] > summary::after {
+  content: '접기 ▴';
+}
+details.result-preview > *:not(summary) {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+details.result-preview > .tablewrap {
+  margin: .75rem 1rem 1rem;
+}
+.compare-2d {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.compare-2d-pane {
+  background: #ffffff;
+  padding: .9rem 1rem .75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.compare-2d-pane.hidden { display: none; }
+.compare-2d-title {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .82rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: .35rem;
+}
+.compare-2d-tag {
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 600;
+  padding: .12rem .45rem;
+  border-radius: 5px;
+  background: #f3f4f6;
+  color: #475569;
+}
+.compare-2d-tag.accent { background: #ccfbf1; color: #0f766e; }
+.compare-2d-pane svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+}
 .doc-body pre {
   position: relative;
   padding-right: 4.5rem;
