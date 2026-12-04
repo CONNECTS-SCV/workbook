@@ -6,13 +6,8 @@
 
 대표적인 교과서 사례가 항히스타민제 **Terfenadine**과 **Fexofenadine**(알레그라)입니다. 두 분자는 전체 골격이 똑같고 한쪽 끝의 **메틸기(`-CH₃`) 하나가 카복실기(`-COOH`)로 바뀐 것**만 다릅니다. 그런데 Terfenadine은 심장의 **hERG 칼륨 채널**을 막아 치명적인 부정맥을 일으켜 시장에서 퇴출된 반면, 체내 활성 대사체인 Fexofenadine은 hERG 위험이 크게 줄고 **뇌혈관장벽(BBB)**도 거의 통과하지 못해 "졸리지 않고 안전한 항히스타민제"로 자리 잡았습니다.
 
-::: diagram admet-terf-fexo.jpg
-Terfenadine과 Fexofenadine의 2D 골격 비교. 말단 메틸기(-CH3)가 카복실기(-COOH)로 바뀌면서 극성이 높아져 hERG 심장독성 위험과 뇌혈관장벽(BBB) 투과가 함께 낮아집니다.
-참고문헌: Pratt et al., *Am. J. Cardiol.* 83(10), 1451–1454 (1999); Swanson et al., *Bioinformatics* 40(7), btae416 (2024).
-:::
-
 ::: compare admet
-동일한 2D 좌표로 정렬한 Terfenadine(회색)과 Fexofenadine(청록 하이라이트: -COOH)의 화학 구조입니다. 상단 버튼으로 2D 구조 비교와 3D Mol* 겹쳐 보기(RMSD 0.03 Å)를 전환하며 카복실기 하나의 차이를 확인해 보세요.
+동일한 2D 좌표로 정렬한 Terfenadine(회색)과 Fexofenadine(청록 하이라이트: `-COOH`)의 화학 구조입니다. 말단 메틸기(`-CH₃`)가 카복실기(`-COOH`)로 바뀌면서 극성이 높아져 hERG 심장독성 위험과 뇌혈관장벽(BBB) 투과가 함께 낮아집니다. 상단 버튼으로 2D 구조 비교와 3D Mol* 겹쳐 보기(RMSD 0.03 Å)를 전환해 보세요. (참고: Pratt et al., *Am. J. Cardiol.* 83(10), 1451–1454, 1999; Swanson et al., *Bioinformatics* 40(7), btae416, 2024)
 :::
 
 ## 준비물
