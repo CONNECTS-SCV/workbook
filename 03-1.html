@@ -62,7 +62,7 @@ GQGTLVTVSS
 <li><strong>구조 예측 및 모델 비교</strong>: 위 132잔기 서열을 Curieus에서 <strong>서로 다른 구조 예측 모델</strong>(예: Boltz-2, AtlasFold 등)로 예측해 봅니다.</li>
 <li><strong>CDR3 구간 찾기</strong>: 서열에서 보존된 시스테인(<code>C</code>, 보통 90번대 후반)과 보존된 <code>WGQG</code> <strong>모티프</strong>(여러 항체에서 공통으로 보존되는 짧은 서열 패턴) 사이를 확인하거나, ANARCI 같은 항체 넘버링 도구를 사용해 <strong>CDR3 잔기 번호 구간</strong>을 특정합니다.</li>
 </ol>
-<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><p>Curieus에서 <strong>Boltz-2</strong>, <strong>AtlasFold</strong>, <strong>Chai</strong> 등 서로 다른 구조 예측 모델로 같은 서열을 예측한 뒤, 결과 화면 상단의 <strong><code>정렬</code></strong> 기능으로 두 예측 구조를 포개어 보면 프레임워크는 겹치는데 CDR3 루프가 얼마나 벌어지는지 바로 눈으로 확인할 수 있습니다.</p></div></aside>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><p>Curieus에서 <strong>Boltz-2</strong>, <strong>AtlasFold</strong>, <strong>Chai-1</strong> 등 서로 다른 구조 예측 모델로 같은 서열을 예측한 뒤, 결과 화면 상단의 <strong><code>정렬</code></strong> 기능으로 두 예측 구조를 포개어 보면 프레임워크는 겹치는데 CDR3 루프가 얼마나 벌어지는지 바로 눈으로 확인할 수 있습니다.</p></div></aside>
 <ol start="3">
 <li><strong>신뢰도 및 일관성 확인</strong>: 실험 구조가 없으므로, <strong>프레임워크 대비 CDR3 구간의 pLDDT</strong>, <strong>여러 모델 또는 여러 샘플 사이에서 CDR3 모양이 얼마나 일치하는지(상호 RMSD)</strong>를 확인해 판단 근거를 만듭니다.</li>
 <li><strong>사용 가능 여부 판단</strong>: <strong>CDR3 좌표를 다음 단계(<a href="03-2.html"><code>3-2</code></a> 복합체 도킹)의 입력으로 그대로 써도 될지</strong> <code>사용 가능</code> / <code>조건부 사용 가능</code> / <code>사용 불가</code> 중 하나로 결론을 내립니다. (여기서 고른 대표 구조 파일 1개는 다음 실습 <a href="03-2.html"><code>3-2</code></a>에서 그대로 이어서 사용합니다.)</li>

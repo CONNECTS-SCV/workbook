@@ -64,7 +64,7 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 | **Terfenadine** | hERG 퇴출 | 6.45 | 0.40 | <span class="m-bad">0.976</span> | <span class="m-good">0.041</span> | <span class="m-good">0.227</span> | <span class="m-warn">0.638</span> |
 | **Fexofenadine** | 안전 대사체 | 5.51 | 0.34 | <span class="m-bad">0.682</span> | <span class="m-good">0.041</span> | <span class="m-good">0.137</span> | <span class="m-good">0.168</span> |
 | **Cisapride** | hERG 퇴출 | 3.36 | 0.44 | <span class="m-bad">0.973</span> | <span class="m-bad">0.505</span> | <span class="m-bad">0.668</span> | 0.909 |
-| **Cetirizine** | 안전 2세대 | 3.15 | <span class="m-good">0.70</span> | <span class="m-bad">0.802</span> | <span class="m-good">0.107</span> | <span class="m-warn">0.422</span> | 0.721 |
+| **Cetirizine** | 안전 2세대 | 3.15 | <span class="m-good">0.70</span> | <span class="m-bad">0.802</span> | <span class="m-good">0.107</span> | <span class="m-warn">0.422</span> | <span class="m-warn">0.721</span> |
 | **Troglitazone** | DILI 퇴출 | 4.37 | <span class="m-good">0.72</span> | <span class="m-bad">0.599</span> | <span class="m-bad">0.915</span> | <span class="m-good">0.113</span> | 0.748 |
 | **Pioglitazone** | 안전 당뇨약 | 3.16 | <span class="m-good">0.83</span> | <span class="m-good">0.214</span> | <span class="m-bad">0.938*</span> | <span class="m-warn">0.304</span> | 0.921 |
 
@@ -80,4 +80,4 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 
 1. **작용기 하나의 효과**: Terfenadine에 카복실기(`-COOH`)가 하나 추가되면서 `logP`, `hERG`, `BBB_Martins`가 각각 어떻게 변했나요? Fexofenadine이 "졸리지 않는 항히스타민제"가 된 이유를 `BBB_Martins` 수치(`0.638 → 0.168`)로 설명해 보세요.
 2. **종합 리스크 판단**: 6종 중 `hERG`, `DILI`, `ClinTox` 세 지표가 모두 0.5를 넘어 가장 위험 신호가 뚜렷한 약물은 무엇인가요?
-3. **모델 결과 비판적 읽기**: `Pioglitazone`의 `hERG(0.214)`와 `QED(0.825)`는 우수한데 `DILI(0.938)`만 높게 나온 이유를 바탕으로, AI 독성 예측 결과를 신약개발 현장에서 어떻게 해석해야 할지 정리해 봅니다.
+3. **모델 결과 비판적 읽기**: `Pioglitazone`의 `hERG(0.214)`와 `QED(0.83)`는 우수한데 `DILI(0.938)`만 높게 나온 이유를 바탕으로, AI 독성 예측 결과를 신약개발 현장에서 어떻게 해석해야 할지 정리해 봅니다.

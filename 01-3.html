@@ -29,9 +29,11 @@
 <li><strong>CCD 코드</strong>: PDB에 등록된 표준 3글자 화학물질 코드입니다. 예: 벤자미딘(<code>BEN</code>), 엘로티닙(<code>AQ4</code>), 헴(<code>HEM</code>).</li>
 <li><strong>SMILES 문자열</strong>: 아직 PDB에 없는 신규 화합물이나 변형 분자의 화학 구조를 한 줄 텍스트로 적은 표기법입니다. 예: 벤자미딘 <code>NC(=N)c1ccccc1</code>.</li>
 </ul>
-<p>단백질-소분자 예측 결과를 확인할 때는 두 가지를 함께 봅니다.
-- <strong>리간드 계면 신뢰도(<code>ligand_iptm</code> / <code>ipSAE</code>)</strong>: AI가 리간드의 결합 위치에 얼마나 자신 있는지 보여 주는 점수입니다.
-- <strong>리간드 중원자 RMSD (Å)</strong>: 예측 구조와 실험 구조의 단백질을 포갠 뒤, 수소 원자를 제외한 리간드 원자들이 실제 위치에서 평균 몇 Å 떨어져 있는지 잰 값입니다. 보통 <strong>2.0 Å 미만</strong>이면 결합 포즈를 정확히 맞췄다고 봅니다.</p>
+<p>단백질-소분자 예측 결과를 확인할 때는 두 가지를 함께 봅니다.</p>
+<ul>
+<li><strong>리간드 계면 신뢰도(<code>ligand_iptm</code> / <code>ipSAE</code>)</strong>: AI가 리간드의 결합 위치에 얼마나 자신 있는지 보여 주는 점수입니다.</li>
+<li><strong>리간드 중원자 RMSD (Å)</strong>: 예측 구조와 실험 구조의 단백질을 포갠 뒤, 수소 원자를 제외한 리간드 원자들이 실제 위치에서 평균 몇 Å 떨어져 있는지 잰 값입니다. 보통 <strong>2.0 Å 미만</strong>이면 결합 포즈를 정확히 맞췄다고 봅니다.</li>
+</ul>
 <figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/protein-ligand.jpg?v=2b518b3d" alt="Boltz-2에서 단백질 서열과 소분자(CCD 코드 또는 SMILES)를 함께 입력해 결합 포켓과 상호작용을 예측하고, ligand_iptm 및 리간드 RMSD로 검증하는 흐름." loading="lazy"></div><figcaption>Boltz-2에서 단백질 서열과 소분자(CCD 코드 또는 SMILES)를 함께 입력해 결합 포켓과 상호작용을 예측하고, ligand_iptm 및 리간드 RMSD로 검증하는 흐름.<div class="fig-ref">참고문헌: Marquart et al., <em>Acta Crystallogr. B</em> 39, 480–490 (1983) (<code>3PTB</code>); Stamos et al., <em>J. Biol. Chem.</em> 277, 46265–46272 (2002) (<code>1M17</code>); Wohlwend et al., <em>bioRxiv</em> (2024) (Boltz-1).</div></figcaption></figure>
 <figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/3PTB" target="_blank" rel="noopener">RCSB 3PTB ↗</a> · <a href="https://www.rcsb.org/structure/1M17" target="_blank" rel="noopener">RCSB 1M17 ↗</a></span></div><div class="mol-pair"><div class="mol-view" data-pdb="3PTB"><p class="mol-note">3PTB 3D 구조를 불러오는 중…</p></div><div class="mol-view" data-pdb="1M17"><p class="mol-note">1M17 3D 구조를 불러오는 중…</p></div></div><figcaption>왼쪽은 <strong>3PTB</strong>(소화효소 β-트립신 + 저해제 <strong>벤자미딘 <code>BEN</code></strong>, 1.70 Å)이고, 오른쪽은 <strong>1M17</strong>(인간 EGFR <strong>키나아제</strong> — 다른 단백질에 인산기를 붙여 성장 신호를 전달하는 효소 + 폐암 표적항암제 <strong>엘로티닙 <code>AQ4</code></strong>, 2.60 Å)입니다. 두 단백질의 포켓 깊이와 리간드 크기 차이를 비교해 보세요.</figcaption></figure>
 <h2 id="sec-2">준비물</h2>
@@ -87,7 +89,7 @@
 <h3>2단계 · 결합 부위 확대 및 포즈 정확도 확인하기</h3>
 <div class="screen-card" id="curieus-04-boltz-result"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">결합 부위 프리셋 및 지표 확인</strong></div><div class="screen-media"><img src="assets/screens/curieus-04-boltz-result.jpg" alt="결합 부위 프리셋 및 지표 확인" loading="lazy"></div><div class="screen-steps"><ol>
 <li>결과 화면 우측 <code>표시</code> 패널에서 프리셋 <strong><code>결합 부위</code></strong>를 클릭해 리간드 주변 포켓과 상호작용을 확대해 관찰합니다.</li>
-<li>좌측 <strong><code>지표 상세</code></strong>에서 <strong><code>pLDDT</code></strong>, <strong><code>pTM</code></strong>, <strong><code>ligand_iptm</code> / <code>ipSAE</code></strong>를 기록하고, 예측 구조를 실험 구조와 겹쳐 <strong>리간드 중원자 RMSD(Å)</strong>와 핵심 접촉 잔기(<code>3PTB</code>의 <strong>Asp189</strong>, <code>1M17</code>의 <strong>Met769</strong>)가 맞닿아 있는지 확인합니다.</li>
+<li>좌측 <strong><code>지표 상세</code></strong>에서 <strong><code>pLDDT</code></strong>, <strong><code>pTM</code></strong>, <strong><code>ligand_iptm</code> / <code>ipSAE</code></strong>를 기록하고, 예측 구조를 실험 구조와 겹쳐 <strong>리간드 중원자 RMSD(Å)</strong>와 핵심 접촉 잔기(<code>3PTB</code>의 <strong>Asp189</strong>, <code>1M17</code>의 <strong>Met769</strong> — 전장 EGFR 기준 <code>Met793</code>)가 맞닿아 있는지 확인합니다.</li>
 </ol></div></div>
 <h2 id="sec-4">정리하기</h2>
 <ol>
