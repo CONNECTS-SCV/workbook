@@ -31,28 +31,21 @@
     );
   }
 
-  function addSidechainSticks(plugin, structRef, chainId, resIds, hexColor) {
-    try {
-      var MS = molstar.MolScriptBuilder;
-      if (!MS || !structRef || !structRef.cell) { return Promise.resolve(); }
-      var expr = MS.struct.generator.atomGroups({
-        'chain-test': MS.core.rel.eq([MS.struct.atomProperty.macromolecular.auth_asym_id(), chainId]),
-        'residue-test': MS.core.set.has([MS.set.apply(null, resIds), MS.struct.atomProperty.macromolecular.auth_seq_id()])
-      });
-      return plugin.builders.structure.tryCreateComponentFromExpression(
-        structRef.cell, expr, 'site-' + chainId + '-' + resIds.join('_'), { label: 'Key Residues' }
-      ).then(function (comp) {
-        if (!comp) { return; }
-        return plugin.builders.structure.representation.addRepresentation(comp, {
+  function makeSiteSticks(plugin, structRef, hexColor) {
+    if (!structRef || !structRef.components || !structRef.components.length) { return Promise.resolve(); }
+    var jobs = [];
+    structRef.components.forEach(function (comp) {
+      if (!comp || !comp.cell) { return; }
+      jobs.push(
+        plugin.builders.structure.representation.addRepresentation(comp.cell, {
           type: 'ball-and-stick',
           color: 'uniform',
           colorParams: { value: hexColor },
-          typeParams: { sizeFactor: 0.24 }
-        });
-      }).catch(function () {});
-    } catch (e) {
-      return Promise.resolve();
-    }
+          typeParams: { sizeFactor: 0.30 }
+        }).catch(function () {})
+      );
+    });
+    return Promise.all(jobs);
   }
 
   function initFig(fig) {
@@ -66,28 +59,37 @@
     var cfg = null;
     if (mode === 'pd1' && data.pd1_wt_pdb) {
       cfg = {
-        fmt: 'pdb', a: data.pd1_wt_pdb, b: data.pd1_a132l_pdb,
+        fmt: 'pdb',
+        a: data.pd1_wt_pdb, b: data.pd1_a132l_pdb,
+        siteA: data.pd1_wt_site_pdb, siteB: data.pd1_a132l_site_pdb,
         la: 'WT (Ala132)', lb: 'A132L (Leu132)',
         ca: 0x94a3b8, cb: 0x2563eb,
-        sticksA: [['B', [92], 0x64748b], ['A', [38, 50], 0x94a3b8]],
-        sticksB: [['B', [92], 0x1d4ed8], ['A', [38, 50], 0x2563eb]]
+        sca: 0x475569, scb: 0x1d4ed8,
+        focus: data.pd1_focus,
+        autoFocus: true
       };
     } else if (mode === 'egfr' && data.egfr_wt_pdb) {
       cfg = {
-        fmt: 'pdb', a: data.egfr_wt_pdb, b: data.egfr_t790m_pdb,
+        fmt: 'pdb',
+        a: data.egfr_wt_pdb, b: data.egfr_t790m_pdb,
+        siteA: data.egfr_wt_site_pdb, siteB: data.egfr_t790m_site_pdb,
         la: 'WT (Thr790 + Erlotinib)', lb: 'T790M (Met790 + Erlotinib)',
         ca: 0x94a3b8, cb: 0xd97706,
-        sticksA: [['A', [95, 98, 149], 0x64748b]],
-        sticksB: [['A', [95, 98, 149], 0xd97706]]
+        sca: 0x475569, scb: 0xd97706,
+        focus: data.egfr_focus,
+        autoFocus: true
       };
     } else if (mode === 'admet' && data.terfenadine_sdf) {
       cfg = {
         fmt: 'sdf',
         a: data.terfenadine_sdf + '\n$$$$\n',
         b: data.fexofenadine_sdf + '\n$$$$\n',
+        siteA: null, siteB: null,
         la: 'Terfenadine', lb: 'Fexofenadine',
         ca: 0x94a3b8, cb: 0x0d9488,
-        sticksA: [], sticksB: []
+        sca: 0x94a3b8, scb: 0x0d9488,
+        focus: data.admet_focus,
+        autoFocus: false
       };
     }
     if (!cfg) { return; }
@@ -98,6 +100,17 @@
     var molReady = false;
     var molPlugin = null;
 
+    function focusSite(plugin, ms) {
+      if (cfg.focus && cfg.focus.center) {
+        plugin.managers.camera.focusSphere(
+          { center: cfg.focus.center, radius: cfg.focus.radius || 9 },
+          { durationMs: ms }
+        );
+      } else {
+        plugin.managers.camera.reset();
+      }
+    }
+
     function launchMol() {
       if (molReady) { return; }
       molReady = true;
@@ -107,47 +120,39 @@
         var plugin = viewer.plugin;
         molPlugin = plugin;
 
-        return viewer.loadStructureFromData(cfg.a, cfg.fmt, { dataLabel: cfg.la })
-          .then(function () {
-            return viewer.loadStructureFromData(cfg.b, cfg.fmt, { dataLabel: cfg.lb });
-          })
-          .then(function () {
-            var structs = plugin.managers.structure.hierarchy.current.structures;
-            var sA = structs[0], sB = structs[1];
-            var jobs = [
-              colorStruct(plugin, sA, cfg.ca),
-              colorStruct(plugin, sB, cfg.cb)
-            ];
-            cfg.sticksA.forEach(function (st) { jobs.push(addSidechainSticks(plugin, sA, st[0], st[1], st[2])); });
-            cfg.sticksB.forEach(function (st) { jobs.push(addSidechainSticks(plugin, sB, st[0], st[1], st[2])); });
-            return Promise.all(jobs).then(function () {
+        var p = viewer.loadStructureFromData(cfg.a, cfg.fmt, { dataLabel: cfg.la })
+          .then(function () { return viewer.loadStructureFromData(cfg.b, cfg.fmt, { dataLabel: cfg.lb }); });
+        if (cfg.siteA && cfg.siteB) {
+          p = p.then(function () { return viewer.loadStructureFromData(cfg.siteA, 'pdb', { dataLabel: cfg.la + ' site' }); })
+               .then(function () { return viewer.loadStructureFromData(cfg.siteB, 'pdb', { dataLabel: cfg.lb + ' site' }); });
+        }
+        return p.then(function () {
+          var structs = plugin.managers.structure.hierarchy.current.structures;
+          var sA = structs[0], sB = structs[1];
+          var sAs = structs[2] || null, sBs = structs[3] || null;
+          var jobs = [
+            colorStruct(plugin, sA, cfg.ca),
+            colorStruct(plugin, sB, cfg.cb)
+          ];
+          if (sAs) { jobs.push(makeSiteSticks(plugin, sAs, cfg.sca)); }
+          if (sBs) { jobs.push(makeSiteSticks(plugin, sBs, cfg.scb)); }
+          return Promise.all(jobs).then(function () {
+            if (cfg.autoFocus) {
+              setTimeout(function () { focusSite(plugin, 0); }, 150);
+            } else {
               plugin.managers.camera.reset();
-              if (cbA && !cbA.checked) { setStructVisible(plugin, sA, false); }
-              if (cbB && !cbB.checked) { setStructVisible(plugin, sB, false); }
-              var btnFocus = fig.querySelector('button[data-act="focus"]');
-              var btnAll = fig.querySelector('button[data-act="all"]');
-              if (btnAll) {
-                btnAll.addEventListener('click', function () { plugin.managers.camera.reset(); });
-              }
-              if (btnFocus) {
-                btnFocus.addEventListener('click', function () {
-                  var cur = plugin.managers.structure.hierarchy.current.structures[1];
-                  if (!cur) { return; }
-                  var target = cur.components.find(function (c) {
-                    var k = (c.key || '') + ' ' + ((c.cell && c.cell.obj && c.cell.obj.label) || '');
-                    return k.indexOf('site-') >= 0 || k.indexOf('ligand') >= 0 || k.indexOf('Ligand') >= 0;
-                  });
-                  if (target && target.cell && target.cell.obj && target.cell.obj.data) {
-                    plugin.managers.structure.focus.setFromLoci(
-                      molstar.Structure.toStructureElementLoci(target.cell.obj.data)
-                    );
-                  } else {
-                    plugin.managers.camera.reset();
-                  }
-                });
-              }
-            });
+            }
+            syncVisibility();
+            var btnFocus = fig.querySelector('button[data-act="focus"]');
+            var btnAll = fig.querySelector('button[data-act="all"]');
+            if (btnAll) {
+              btnAll.addEventListener('click', function () { plugin.managers.camera.reset(); });
+            }
+            if (btnFocus) {
+              btnFocus.addEventListener('click', function () { focusSite(plugin, 350); });
+            }
           });
+        });
       }).catch(function (err) {
         console.error(err);
         var n = host.querySelector('.mol-note');
@@ -164,8 +169,14 @@
       }
       if (molPlugin) {
         var structs = molPlugin.managers.structure.hierarchy.current.structures;
-        if (cbA) { setStructVisible(molPlugin, structs[0], cbA.checked); }
-        if (cbB) { setStructVisible(molPlugin, structs[1], cbB.checked); }
+        if (cbA) {
+          setStructVisible(molPlugin, structs[0], cbA.checked);
+          if (structs[2]) { setStructVisible(molPlugin, structs[2], cbA.checked); }
+        }
+        if (cbB) {
+          setStructVisible(molPlugin, structs[1], cbB.checked);
+          if (structs[3]) { setStructVisible(molPlugin, structs[3], cbB.checked); }
+        }
       }
     }
 
