@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5-1 · 숨은 포켓 예측 · AI drug development practice</title>
-<meta name="description" content="5-1 · 숨은 포켓 예측 — AI drug development practice">
+<title>5-1 · VH 단독 도메인 안정화 설계 · AI drug development practice</title>
+<meta name="description" content="5-1 · VH 단독 도메인 안정화 설계 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
 <script defer src="assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
@@ -20,64 +20,100 @@
     <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
   </div>
 </header>
-<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 숨은 포켓</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">5-1 · 숨은 포켓 예측</h1><p class="doc-sub">닫힌 구조에서 숨은 포켓이 열리는 상태를 예측하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 도메인 안정화</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">5-1 · VH 단독 도메인 안정화 설계</h1><p class="doc-sub">단독으로 분리한 VH 도메인의 안정성을 높이고 결합력 유지하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
-<p><strong>포켓(pocket)</strong>은 단백질 표면이 움푹 들어간 자리입니다. 약으로 쓰는 작은 <strong>리간드(ligand)</strong> 분자는 대개 이런 자리에 끼어들어 단백질의 작동을 막습니다. 포켓 탐색 프로그램은 입력한 3D 구조의 표면을 훑어 들어간 자리를 찾고 부피나 깊이를 계산합니다.</p>
-<p>하지만 실제 단백질은 돌처럼 굳어 있지 않고 미세하게 계속 움직입니다. 일부 구간은 상황에 따라 접히는 방향이 달라지고, 그에 따라 평소에는 닫혀 있던 포켓이 특정 상태에서만 열리기도 합니다. 이런 자리를 <strong>숨은 포켓(cryptic pocket)</strong>이라고 합니다. 닫힌 상태의 3D 구조 하나만 보고 포켓을 찾으면 숨은 포켓은 아예 보이지 않습니다.</p>
-<p>이번 실습의 주인공인 <strong>ABL1</strong>은 다른 단백질에 인산기를 붙여 세포 성장 신호를 켜는 효소(<strong>키나아제, kinase</strong>)로, 만성골수성백혈병 같은 암에서 과활성화됩니다. ABL1에는 <strong>활성화 루프(activation loop)</strong>가 있고, 그 끝의 아미노산 세 개(Asp-Phe-Gly)를 머리글자로 <strong>DFG 모티프</strong>라고 부릅니다. 이 루프가 안쪽으로 접힌 상태(<strong>DFG-in</strong>, 켜짐)에서는 뒤쪽 포켓이 막혀 있고, 바깥으로 뒤집힌 상태(<strong>DFG-out</strong>, 꺼짐)에서만 깊은 포켓이 열립니다. 유명한 표적항암제 <strong>이매티닙(글리벡)</strong>은 바로 이 꺼진 상태(<code>DFG-out</code>)의 숨은 포켓에 결합합니다.</p>
-<p>닫힌 구조(<code>2HZI</code>)에서 출발해 숨은 포켓을 찾아내는 두 가지 접근 — 여러 형태를 한꺼번에 생성하는 <strong>앙상블(ensemble)</strong> 방법과, 리간드를 함께 넣어 예측하는 <strong>코폴딩(co-folding)</strong> 방법 — 중 어느 쪽이 실제 열린 포켓(<code>2HYY</code>)을 되살리는지 직접 실험해 봅니다.</p>
-<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/cryptic-pocket.jpg?v=7102871a" alt="ABL1 kinase의 활성화 루프(DFG 모티프) 전환에 따른 포켓 개폐: 막힌 상태(`2HZI`, DFG-in)에서 열린 상태(`2HYY`, DFG-out, 이매티닙 결합)로의 구조 변화." loading="lazy"></div><figcaption>ABL1 kinase의 활성화 루프(DFG 모티프) 전환에 따른 포켓 개폐: 막힌 상태(<code>2HZI</code>, DFG-in)에서 열린 상태(<code>2HYY</code>, DFG-out, 이매티닙 결합)로의 구조 변화.<div class="fig-ref">참고문헌: Schindler et al., <em>Science</em> 289, 1938–1942 (2000); Cowan-Jacob et al., <em>Acta Crystallogr. D</em> 63, 80–93 (2007) (<code>2HZI</code>·<code>2HYY</code>).</div></figcaption></figure>
-<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/2HZI" target="_blank" rel="noopener">RCSB 2HZI ↗</a></span></div><div class="mol-view" data-pdb="2HZI"><p class="mol-note">2HZI 3D 구조를 불러오는 중…</p></div><figcaption>출발 구조(<code>2HZI</code>, 1.70 Å)입니다. ATP 자리에 다른 저해제(PD180970)가 결합해 있고, 이매티닙이 들어가는 뒤쪽 포켓은 Phe382에 막혀 있습니다. 정답에 해당하는 열린 구조(<code>2HYY</code>)는 마지막 확인 단계에서 열어 보세요.</figcaption></figure>
+<p>실습 <a href="01-4.html"><code>1-4</code></a>에서 다룬 <code>1VFB</code>(D1.3 Fv)처럼 일반 항체의 <strong>Fv</strong>는 중쇄 가변영역(<strong>VH</strong>)과 경쇄 가변영역(<strong>VL</strong>) 두 도메인이 짝을 이루고 있으며, <strong>Fab</strong>는 거기에 서열이 거의 변하지 않는 몸통 부분(<strong>불변영역</strong>) 한 토막씩이 더 붙은 형태입니다. 어느 쪽이든 VH와 VL은 서로 넓은 면을 맞대고 있습니다.</p>
+<p>단백질이 물속에서 접힐 때는 물을 싫어하는 <strong>소수성(hydrophobic)</strong> 아미노산은 안쪽으로 숨고, 물과 친한 <strong>친수성(hydrophilic)</strong> 아미노산이 바깥으로 나옵니다. VH와 VL이 맞닿은 계면은 소수성 아미노산으로 채워져 있으며, 둘이 서로를 덮어 줌으로써 이 면을 물로부터 가려 줍니다. 그런데 <strong>VH만 따로 떼어내면</strong> 덮어 줄 상대(VL)가 사라져 소수성 면이 물에 그대로 드러납니다. 그러면 VH 분자끼리 그 소수성 면을 맞대고 뭉치는 <strong>응집(aggregation)</strong>이 일어나기 쉽고 물에 녹는 양(<strong>용해도</strong>)도 줄어듭니다.</p>
+<p>반면 낙타과 항체의 <strong>VHH(나노바디)</strong>는 같은 자리에 친수성 아미노산을 가지고 있어 경쇄 없이 혼자서도 잘 녹고 안정적입니다. 그래서 인간 VH를 단독으로 쓰려는 설계에서는 VL과 닿던 소수성 자리들을 VHH처럼 친수성 아미노산으로 바꿔 보는 <strong>카멜화(camelization)</strong> 접근을 흔히 씁니다. 다만 그 자리를 건드리면 <strong>CDR 루프의 배치</strong>도 함께 살짝 틀어질 수 있어, <strong>안정성이 올라가도 항원 결합력이 떨어질 수 있습니다.</strong> 이번 실습에서는 안정성과 항원 결합을 동시에 확인하는 설계를 해 봅니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/vh-camelization.jpg?v=d17ee61b" alt="일반 Fv의 소수성 VH–VL 계면이 VH 단독 분리 시 용매에 노출되어 응집하는 과정과, VHH형 친수성 치환(카멜화) 및 CDR 결합 유지 검증의 필요성." loading="lazy"></div><figcaption>일반 Fv의 소수성 VH–VL 계면이 VH 단독 분리 시 용매에 노출되어 응집하는 과정과, VHH형 친수성 치환(카멜화) 및 CDR 결합 유지 검증의 필요성.<div class="fig-ref">참고문헌: Davies &amp; Riechmann, <em>FEBS Lett.</em> 339, 285–290 (1994) (Camelization); Muyldermans, <em>Annu. Rev. Biochem.</em> 82, 775–797 (2013).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/1VFB" target="_blank" rel="noopener">RCSB 1VFB ↗</a></span></div><div class="mol-view" data-pdb="1VFB"><p class="mol-note">1VFB 3D 구조를 불러오는 중…</p></div><figcaption>후보 B의 D1.3 Fv와 항원 리소자임입니다. VH와 VL이 맞물려 있고 그 위쪽 끝에서 CDR 루프들이 항원과 닿습니다. 이 실습에서는 여기서 VH 하나만 떼어내 안정화를 시도합니다.</figcaption></figure>
 <h2 id="sec-2">준비물</h2>
+<p>아래 항체-항원 복합체(X-ray) 중 <strong>하나를 선택</strong>해 실습합니다. (처음 해본다면 크기가 작고 해상도가 높은 <code>B: 1VFB</code>를 추천합니다.)</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw">역할</th>
+<th class="nw">후보</th>
 <th class="nw">PDB</th>
 <th class="nw">해상도</th>
-<th class="nw">설명</th>
+<th class="nw">항체</th>
+<th class="nw">형식</th>
+<th class="nw">항원</th>
 <th class="nw">다운로드</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="nw">출발 구조 (막힘)</td>
-<td class="nw"><code>2HZI</code></td>
+<td class="nw">A</td>
+<td class="nw"><code>1YQV</code></td>
 <td class="nw">1.70 Å</td>
-<td>PD180970 결합, 이매티닙 자리 닫힘 (<code>DFG-in</code>)</td>
-<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="2HZI">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="2HZI">보기</button></span> · <a href="https://www.rcsb.org/structure/2HZI">RCSB</a></td>
+<td class="nw">HyHEL-5</td>
+<td class="nw">Fab</td>
+<td class="nw">난백 리소자임</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1YQV">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1YQV">RCSB</a></td>
 </tr>
 <tr>
-<td class="nw">리간드</td>
-<td class="nw"><code>STI</code></td>
-<td class="nw">—</td>
-<td><strong>이매티닙</strong> (<code>C29H31N7O</code>, 분자량 493.60 Da)</td>
-<td class="nw">CCD 코드 <code>STI</code></td>
+<td class="nw">B</td>
+<td class="nw"><code>1VFB</code></td>
+<td class="nw">1.80 Å</td>
+<td class="nw">D1.3</td>
+<td class="nw">Fv</td>
+<td class="nw">난백 리소자임</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1VFB">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1VFB">RCSB</a></td>
 </tr>
 <tr>
-<td class="nw">정답 대조 (열림)</td>
-<td class="nw"><code>2HYY</code></td>
-<td class="nw">2.40 Å</td>
-<td>이매티닙 결합, 포켓 열림 (<code>DFG-out</code>, 마지막에 확인)</td>
-<td class="nw"><a href="https://www.rcsb.org/structure/2HYY">RCSB 2HYY</a></td>
+<td class="nw">C</td>
+<td class="nw"><code>1DQJ</code></td>
+<td class="nw">2.00 Å</td>
+<td class="nw">HyHEL-63</td>
+<td class="nw">Fab</td>
+<td class="nw">난백 리소자임</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1DQJ">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1DQJ">RCSB</a></td>
+</tr>
+<tr>
+<td class="nw">D</td>
+<td class="nw"><code>1P2C</code></td>
+<td class="nw">2.00 Å</td>
+<td class="nw">F10.6.6</td>
+<td class="nw">Fab</td>
+<td class="nw">난백 리소자임</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1P2C">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1P2C">RCSB</a></td>
+</tr>
+<tr>
+<td class="nw">E</td>
+<td class="nw"><code>1FDL</code></td>
+<td class="nw">2.50 Å</td>
+<td class="nw">D1.3</td>
+<td class="nw">Fab</td>
+<td class="nw">난백 리소자임</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1FDL">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1FDL">RCSB</a></td>
+</tr>
+<tr>
+<td class="nw">F</td>
+<td class="nw"><code>1N8Z</code></td>
+<td class="nw">2.52 Å</td>
+<td class="nw">트라스투주맙 (4D5)</td>
+<td class="nw">Fab</td>
+<td class="nw">HER2 (607 aa, 큼)</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1N8Z">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1N8Z">RCSB</a></td>
 </tr>
 </tbody>
 </table></div>
-<aside class="callout callout-info"><div class="callout-head"><span class="callout-tag">참고</span>잔기 번호 안내</div><div class="callout-body"><p>ABL1은 시작점이 다른 두 형태(1a, 1b)가 있어 번호가 19만큼 차이 납니다. 이 실습에서는 <strong>1a 번호</strong>(포켓 입구를 문지기처럼 조절하는 <strong>게이트키퍼</strong> 잔기 <code>Thr315</code>, 활성화 루프 <code>Asp381-Phe382-Gly383</code>)를 기준으로 합니다. (<code>2HZI</code>·<code>2HYY</code> 대신 TEM-1 <code>1JWP</code>/<code>1PZO</code>, IL-2 <code>1M47</code>/<code>1M48</code>, KRAS G12C <code>4LDJ</code>/<code>6OIM</code>, p38α <code>1WFC</code>/<code>2NPQ</code> 쌍으로 확장 실습해 볼 수도 있습니다.)</p></div></aside>
+<aside class="callout callout-info"><div class="callout-head"><span class="callout-tag">참고</span>체인 ID 확인</div><div class="callout-body"><p>PDB 파일마다 중쇄/경쇄 체인 ID가 <code>H</code>/<code>L</code>이 아니라 <code>B</code>/<code>A</code> 등으로 다를 수 있습니다. 시작하기 전에 어느 체인이 VH·VL·항원인지 먼저 확인하세요.</p></div></aside>
 <h2 id="sec-3">실습하기</h2>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><p>VH 단독 예측은 <strong>Boltz-2 / AtlasFold</strong>, 안정성·용해도·응집 같은 <strong>물성</strong>(물리화학적 성질) 평가는 Curieus의 <strong>TAP / AbDev / DeepViscosity</strong> 또는 용해도 예측 모델, 변이 설계는 <strong>ProteinMPNN / AntiFold</strong>, 항원 결합 유지 확인은 <strong>Boltz-2(<code>ipTM</code>/<code>ipSAE</code>)</strong> 또는 <strong>ProAnalysis</strong>를 조합해 활용할 수 있습니다.</p></div></aside>
 <ol>
-<li><strong>막힌 구조(<code>2HZI</code>) 포켓 탐색</strong>: 출발 구조 <code>2HZI</code>에서 포켓 탐색(fpocket 등)을 돌려, 이매티닙이 들어갈 만한 포켓이 보이는지 확인합니다. ("포켓이 열렸다"고 판단할 부피나 거리 기준을 스스로 정해 둡니다.)</li>
-<li><strong>구조 앙상블 생성 (리간드 없이)</strong>: 단백질의 다양한 평형 3D 구조 분포를 생성하는 <strong>BioEmu</strong> 같은 앙상블 모델로 <code>2HZI</code> 서열의 여러 형태를 생성합니다. 샘플 수를 다르게(예: 적은 샘플 vs 많은 샘플) 두 조건으로 돌려, 1단계에 없던 열린 포켓이 나타나는 구조가 몇 개나 나오는지 확인합니다.</li>
-<li><strong>이매티닙(<code>STI</code>) 코폴딩 비교</strong>: 실습 <a href="00-3.html"><code>0-3</code></a>에서 익힌 방식대로 <strong>Boltz-2</strong>에서 ABL1 서열만 넣은 조건과 <strong>이매티닙(<code>CCD: STI</code>)을 함께 넣은 조건</strong>을 나머지 설정은 같게 두고 각각 실행해, 활성화 루프(<code>Asp381–Gly383</code>) 위치가 어떻게 달라지는지 비교합니다.</li>
-<li><strong>정답 구조(<code>2HYY</code>)와 비교 확인</strong>: 이제 <code>2HYY</code> 실험 구조를 열어 1~3단계 결과와 겹쳐 보고, 어느 방법이 <code>2HYY</code>의 열린 포켓을 가장 잘 재현했는지 확인합니다. (여기서 얻은 열린 포켓 구조는 다음 실습 <a href="05-2.html"><code>5-2</code></a>의 입력이 됩니다.)</li>
+<li><strong>VH 분리 및 VL 접촉면 찾기</strong>: 선택한 구조에서 <strong>VH 도메인 서열</strong>을 분리하고, 원래 <strong>VL과 4~5 Å 이내로 맞닿아 있던 소수성 접촉면 잔기</strong>들을 찾아 목록으로 정리합니다.</li>
+<li><strong>VH 단독 상태 예측 및 물성 측정</strong>: VH 서열만 단독으로 구조 예측하고, VL이 없을 때 드러난 접촉면의 노출도·신뢰도와 함께 <strong>안정성·용해도·응집 경향</strong>을 측정합니다.</li>
+<li><strong>안정화 변이 설계</strong>: VL 접촉면의 소수성 잔기들을 친수성(VHH형 카멜화)으로 치환하거나 서열 설계 모델을 활용해 안정성을 높이는 변이체를 만듭니다. (CDR 잔기는 가급적 건드리지 않고, 변경했다면 이유를 메모해 둡니다.)</li>
+<li><strong>설계 전후 동시 비교</strong>: 설계한 VH 변이체를 2단계와 똑같은 방법으로 다시 평가해 <strong>안정성·용해도가 얼마나 좋아졌는지</strong>와 함께, 원래 항원 구조와의 <strong>결합력(<code>ipTM</code> / 결합 에너지 등)이 그대로 유지되는지</strong> 확인합니다.</li>
 </ol>
 <h2 id="sec-4">정리하기</h2>
 <ol>
-<li><strong>포켓 개폐 판정 기준</strong>: 포켓이 열렸다고 판단한 수치 기준(부피, 특정 잔기 간 거리, 충돌 여부 등)과 이유.</li>
-<li><strong>세 경로 비교</strong>: 단일 구조(<code>2HZI</code> 탐색) vs 리간드 없는 앙상블(샘플 수별 통과 구조 수) vs 이매티닙 코폴딩(리간드 유무 차이).</li>
-<li><strong><code>2HYY</code> 정답 대비 평가</strong>: 세 경로 중 어느 쪽이 실제 <code>2HYY</code> 포켓을 가장 잘 재현했는지와 그 근거.</li>
-<li><strong>한 걸음 더</strong>: 출발 구조 <code>2HZI</code> 안에 원래 결합해 있던 분자(<code>PD180970</code>)가 1단계 포켓 탐색 결과에 어떤 영향을 주었는지 적어 봅니다.</li>
-</ol><script type="application/json" id="fasta-data">{"2HZI": ">2HZI_1|Chains A, B|Proto-oncogene tyrosine-protein kinase ABL1|Homo sapiens (9606)\nGAMDPSPNYDKWEMERTDITMKHKLGGGQYGEVYEGVWKKYSLTVAVKTLKEDTMEVEEFLKEAAVMKEIKHPNLVQLLGVCTREPPFYIITEFMTYGNLLDYLRECNRQEVNAVVLLYMATQISSAMEYLEKKNFIHRDLAARNCLVGENHLVKVADFGLSRLMTGDTYTAHAGAKFPIKWTAPESLAYNKFSIKSDVWAFGVLLWEIATYGMSPYPGIDLSQVYELLEKDYRMERPEGCPEKVYELMRACWQWNPSDRPSFAEIHQAFETMFQES"}</script></article><div class="pager"><a href="04.html">&larr; VH 단독 도메인 안정화 설계</a><a href="05-2.html">숨은 포켓 결합 분자 설계 &rarr;</a></div>
+<li><strong>타깃 및 접촉면</strong>: 선택한 PDB ID, 체인 구성, VH에서 찾은 VL 접촉면 잔기 목록.</li>
+<li><strong>설계 전략과 변이 목록</strong>: 어떤 자리를 어떤 아미노산으로 바꿨는지와 그 근거.</li>
+<li><strong>설계 전후 비교표</strong>: 원본 VH vs 설계 VH의 <strong>안정성/용해도/응집 지표</strong>와 <strong>항원 결합 지표</strong>를 나란히 비교합니다.</li>
+<li><strong>상충 관계(트레이드오프) 판단</strong>: 안정성을 높이면 항원 결합이 살짝 약해지는 것처럼 둘을 동시에 얻기 어려운 경우, 어느 후보를 고를지와 그 이유를 적어 봅니다.</li>
+</ol><script type="application/json" id="fasta-data">{"1YQV": ">1YQV_3|Chain C[auth Y]|Hen Egg White Lysozyme|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1YQV_2|Chain B[auth H]|HyHEL-5 Antibody Heavy Chain|Mus musculus (10090)\nEVQLQQSGAELMKPGASVKISCKASGYTFSDYWIEWVKQRPGHGLEWIGEILPGSGSTNYHERFKGKATFTADTSSSTAYMQLNSLTSEDSGVYYCLHGNYDFDGWGQGTTLTVSSAKTTPPSVYPLAPGSAAQTNSMVTLGCLVKGYFPEPVTVTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVPSSTWPSETVTCNVAHPASSTKVDKKILD\n>1YQV_1|Chain A[auth L]|HyHEL-5 Antibody Light Chain|Mus musculus (10090)\nMDIVLTQSPAIMSASPGEKVTMTCSASSSVNYMYWYQQKSGTSPKRWIYDTSKLASGVPVRFSGSGSGTSYSLTISSMETEDAATYYCQQWGRNPTFGGGTKLEIKRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRN", "1VFB": ">1VFB_3|Chain C|HEN EGG WHITE LYSOZYME|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1VFB_2|Chain B|IGG1-KAPPA D1.3 FV (HEAVY CHAIN)|Mus musculus (10090)\nQVQLQESGPGLVAPSQSLSITCTVSGFSLTGYGVNWVRQPPGKGLEWLGMIWGDGNTDYNSALKSRLSISKDNSKSQVFLKMNSLHTDDTARYYCARERDYRLDYWGQGTTLTVSS\n>1VFB_1|Chain A|IGG1-KAPPA D1.3 FV (LIGHT CHAIN)|Mus musculus (10090)\nDIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK", "1DQJ": ">1DQJ_3|Chain C|LYSOZYME|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1DQJ_2|Chain B|ANTI-LYSOZYME ANTIBODY HYHEL-63 (HEAVY CHAIN)|Mus musculus (10090)\nEVQLQESGPSLVKPSQTLSLTCSVTGDSVTSDYWSWIRKFPGNKLEYMGYISYSGSTYYHPSLKSRISITRDTSKNQYYLQLNSVTTEDTATYYCASWGGDVWGAGTTVTVSSAKTTAPSVYPLAPVCGDTTGSSVTLGCLVKGYFPEPVTLTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVTSSTWPSQSITCNVAHPASSTKVDKKI\n>1DQJ_1|Chain A|ANTI-LYSOZYME ANTIBODY HYHEL-63 (LIGHT CHAIN)|Mus musculus (10090)\nDIVLTQSPATLSVTPGDSVSLSCRASQSISNNLHWYQQKSHESPRLLIKYASQSISGIPSRFSGSGSGTDFTLSINSVETEDFGMYFCQQSNSWPYTFGGGTKLEIKRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRNEC", "1P2C": ">1P2C_3|Chains C, F|Lysozyme C|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1P2C_2|Chains B, E|heavy chain VH+CH1 anti-lysozyme antibody F10.6.6|Mus musculus (10090)\nEVQLQESGAELMKPGASVKISCKATGYTFTTYWIEWIKQRPGHSLEWIGEILPGSDSTYYNEKVKGKVTFTADASSNTAYMQLSSLTSEDSAVYYCARGDGFYVYWGQGTTLTVSSASTTPPSVYPLAPGSAAQTNSMVTLGCLVKGYFPEPVTVTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVPSSPWPSETVTCNVAHPASSTKVDKKIVPRDC\n>1P2C_1|Chains A, D|light chain anti-lysozyme antibody F10.6.6|Mus musculus (10090)\nDIELTQSPATLSVTPGDSVSLSCRASQSISNNLHWYQQKSHESPRLLIKYTSQSMSGIPSRFSGSGSGTDFTLSINSVETEDFGVYFCQQSGSWPRTFGGGTKLDIKRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRN", "1FDL": ">1FDL_3|Chain C[auth Y]|HEN EGG WHITE LYSOZYME|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1FDL_2|Chain B[auth H]|IGG1-KAPPA D1.3 FAB (HEAVY CHAIN)|Mus musculus (10090)\nQVQLKESGPGLVAPSQSLSITCTVSGFSLTGYGVNWVRQPPGKGLEWLGMIWGDGNTDYNSALKSRLSISKDNSKSQVFLKMNSLHTDDTARYYCARERDYRLDYWGQGTTLTVSSASTTPPSVFPLAPGSAAQTNSMVTLGCLVKGYFPEPVTVTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVPSSPRPSETVTCNVAHPASSTKVDKKIVPRDC\n>1FDL_1|Chain A[auth L]|IGG1-KAPPA D1.3 FAB (LIGHT CHAIN)|Mus musculus (10090)\nDIQMTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIKRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRNEC", "1N8Z": ">1N8Z_1|Chain A|Herceptin Fab (antibody) - light chain|Mus musculus (10090)\nDIQMTQSPSSLSASVGDRVTITCRASQDVNTAVAWYQQKPGKAPKLLIYSASFLYSGVPSRFSGSRSGTDFTLTISSLQPEDFATYYCQQHYTTPPTFGQGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC\n>1N8Z_2|Chain B|Herceptin Fab (antibody) - heavy chain|Mus musculus (10090)\nEVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEP\n>1N8Z_3|Chain C|Receptor protein-tyrosine kinase erbB-2|Homo sapiens (9606)\nTQVCTGTDMKLRLPASPETHLDMLRHLYQGCQVVQGNLELTYLPTNASLSFLQDIQEVQGYVLIAHNQVRQVPLQRLRIVRGTQLFEDNYALAVLDNGDPLNNTTPVTGASPGGLRELQLRSLTEILKGGVLIQRNPQLCYQDTILWKDIFHKNNQLALTLIDTNRSRACHPCSPMCKGSRCWGESSEDCQSLTRTVCAGGCARCKGPLPTDCCHEQCAAGCTGPKHSDCLACLHFNHSGICELHCPALVTYNTDTFESMPNPEGRYTFGASCVTACPYNYLSTDVGSCTLVCPLHNQEVTAEDGTQRCEKCSKPCARVCYGLGMEHLREVRAVTSANIQEFAGCKKIFGSLAFLPESFDGDPASNTAPLQPEQLQVFETLEEITGYLYISAWPDSLPDLSVFQNLQVIRGRILHNGAYSLTLQGLGISWLGLRSLRELGSGLALIHHNTHLCFVHTVPWDQLFRNPHQALLHTANRPEDECVGEGLACHQLCARGHCWGPGPTQCVNCSQFLRGQECVEECRVLQGLPREYVNARHCLPCHPECQPQNGSVTCFGPEADQCVACAHYKDPPFCVARCPSGVKPDLSYMPIWKFPDEEGACQPCPIN"}</script></article><div class="pager"><a href="04-2.html">&larr; 종 선택성 바인더 설계</a><a href="06-1.html">숨은 포켓 예측 &rarr;</a></div>
 <footer class="site">
   <span>Curieus · AI drug development practice</span>
   <a href="glossary.html">용어집</a>

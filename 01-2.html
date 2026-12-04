@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0-2 · 단백질-단백질 복합체 예측 기초 · AI drug development practice</title>
-<meta name="description" content="0-2 · 단백질-단백질 복합체 예측 기초 — AI drug development practice">
+<title>1-2 · 단백질-단백질 복합체 예측 기초 · AI drug development practice</title>
+<meta name="description" content="1-2 · 단백질-단백질 복합체 예측 기초 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
 <script defer src="assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
@@ -20,9 +20,9 @@
     <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
   </div>
 </header>
-<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">0-2 · 단백질-단백질 복합체 예측 기초</h1><p class="doc-sub">두 단백질을 함께 입력해 복합체 구조와 결합 계면 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">1-2 · 단백질-단백질 복합체 예측 기초</h1><p class="doc-sub">두 단백질을 함께 입력해 복합체 구조와 결합 계면 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
-<p>세포 안에서 대부분의 단백질은 혼자 일하지 않고 다른 단백질과 서로 맞물려 <strong>복합체(protein–protein complex)</strong>를 이룹니다. <a href="00-1.html"><code>0-1</code></a>에서는 서열 하나만 넣어 단독 구조를 예측했지만, 이번에는 <strong>두 단백질의 서열을 함께 입력</strong>해 두 단백질이 <strong>어느 면을 맞대고 어떤 각도로 결합하는지</strong>까지 동시에 예측해 봅니다.</p>
+<p>세포 안에서 대부분의 단백질은 혼자 일하지 않고 다른 단백질과 서로 맞물려 <strong>복합체(protein–protein complex)</strong>를 이룹니다. <a href="01-1.html"><code>1-1</code></a>에서는 서열 하나만 넣어 단독 구조를 예측했지만, 이번에는 <strong>두 단백질의 서열을 함께 입력</strong>해 두 단백질이 <strong>어느 면을 맞대고 어떤 각도로 결합하는지</strong>까지 동시에 예측해 봅니다.</p>
 <p>복합체 예측 결과를 읽을 때는 <strong>각 단백질이 혼자 잘 접혔는가(<code>pLDDT</code>)</strong>와 <strong>두 단백질이 실제로 잘 붙었는가(<code>ipTM</code>, <code>ipSAE</code>)</strong>를 반드시 나누어 봐야 합니다.</p>
 <ul>
 <li><strong>pLDDT (0–100)</strong>: 각 단백질 사슬 <strong>내부</strong>의 접힘 신뢰도입니다. 서로 전혀 결합하지 않는 단백질 두 개를 같이 넣어도 각자 모양은 멀쩡하므로 <strong>pLDDT는 여전히 높게 나올 수 있습니다.</strong></li>
@@ -92,7 +92,7 @@
 <li><strong>지표 비교표</strong>: <code>4G0N</code> (Boltz-2 MSA On / AtlasFold / Boltz-2 MSA Off)와 비결합 대조(<code>1UBQ</code> + RAF1 RBD)의 <code>pLDDT</code>, <code>pTM</code>, <code>ipTM</code>, <code>ipSAE</code>, 실험 구조 대비 Cα RMSD를 정리해 봅니다.</li>
 <li><strong>핵심 깨달음</strong>: 비결합 대조(<code>1UBQ</code> + RAF1 RBD)에서 <strong>pLDDT는 높은데 <code>ipTM</code>·<code>ipSAE</code>만 크게 떨어지는 이유</strong>를 자신의 말로 정리해 봅니다.</li>
 <li><strong>계면 관찰</strong>: <code>4G0N</code> 예측 구조에서 HRAS와 RAF1 RBD가 맞닿은 대표 계면 잔기를 각 사슬당 5개 이상 찾아, 실험 구조의 결합 면과 같은 위치인지 확인합니다.</li>
-</ol><script type="application/json" id="fasta-data">{"4G0N": ">4G0N_1|Chain A|GTPase HRas|Homo sapiens (9606)\nMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHQYREQIKRVKDSDDVPMVLVGNKCDLAARTVESRQAQDLARSYGIPYIETSAKTRQGVEDAFYTLVREIRQH\n>4G0N_2|Chain B|RAF proto-oncogene serine/threonine-protein kinase|Homo sapiens (9606)\nTSNTIRVFLPNKQRTVVNVRNGMSLHDCLMKALKVRGLQPECCAVFRLLHEHKGKKARLDWNTDAASLIGEELQVDFL", "1UBQ": ">1UBQ_1|Chain A|UBIQUITIN|Homo sapiens (9606)\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"}</script></article><div class="pager"><a href="00-1.html">&larr; 단백질 구조 예측 기초</a><a href="00-3.html">단백질-소분자 복합체 예측 기초 &rarr;</a></div>
+</ol><script type="application/json" id="fasta-data">{"4G0N": ">4G0N_1|Chain A|GTPase HRas|Homo sapiens (9606)\nMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHQYREQIKRVKDSDDVPMVLVGNKCDLAARTVESRQAQDLARSYGIPYIETSAKTRQGVEDAFYTLVREIRQH\n>4G0N_2|Chain B|RAF proto-oncogene serine/threonine-protein kinase|Homo sapiens (9606)\nTSNTIRVFLPNKQRTVVNVRNGMSLHDCLMKALKVRGLQPECCAVFRLLHEHKGKKARLDWNTDAASLIGEELQVDFL", "1UBQ": ">1UBQ_1|Chain A|UBIQUITIN|Homo sapiens (9606)\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"}</script></article><div class="pager"><a href="01-1.html">&larr; 단백질 구조 예측 기초</a><a href="01-3.html">단백질-소분자 복합체 예측 기초 &rarr;</a></div>
 <footer class="site">
   <span>Curieus · AI drug development practice</span>
   <a href="glossary.html">용어집</a>

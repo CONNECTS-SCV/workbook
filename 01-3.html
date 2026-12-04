@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0-3 · 단백질-소분자 복합체 예측 기초 · AI drug development practice</title>
-<meta name="description" content="0-3 · 단백질-소분자 복합체 예측 기초 — AI drug development practice">
+<title>1-3 · 단백질-소분자 복합체 예측 기초 · AI drug development practice</title>
+<meta name="description" content="1-3 · 단백질-소분자 복합체 예측 기초 — AI drug development practice">
 <link rel="stylesheet" href="assets/style.css">
 <script defer src="assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
@@ -20,7 +20,7 @@
     <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
   </div>
 </header>
-<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">0-3 · 단백질-소분자 복합체 예측 기초</h1><p class="doc-sub">단백질과 소분자 리간드를 함께 넣어 결합 포켓 예측하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">1-3 · 단백질-소분자 복합체 예측 기초</h1><p class="doc-sub">단백질과 소분자 리간드를 함께 넣어 결합 포켓 예측하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p>우리가 먹는 대부분의 합성의약품은 단백질의 움푹 들어간 <strong>결합 포켓(binding pocket)</strong>에 작은 <strong>소분자 리간드(small molecule ligand)</strong>가 끼어들어 효소나 수용체의 작동을 조절하는 방식으로 작용합니다. 기존에는 단백질 구조를 먼저 구한 뒤 그 위에 약물을 끼워 맞추는 <strong>도킹(docking)</strong> 방식을 썼지만, <strong>Boltz-2</strong> 같은 최신 <strong>코폴딩(co-folding)</strong> 모델은 <strong>단백질 서열과 소분자 구조를 함께 입력</strong>받아 단백질의 접힘과 리간드의 결합 위치(포즈, pose)를 한 번에 예측합니다.</p>
 <p>Curieus의 Boltz-2에서는 소분자를 두 가지 형식으로 입력할 수 있습니다.</p>
@@ -93,7 +93,7 @@
 <li><strong>조건별 요약표</strong>: <code>3PTB + BEN</code> (<code>CCD</code> / <code>SMILES</code>), <code>1M17 + AQ4</code>, 그리고 교차 대조 조건의 <code>pLDDT</code>, <code>pTM</code>, <code>ligand_iptm</code> / <code>ipSAE</code>, 리간드 중원자 RMSD(Å)를 정리해 봅니다.</li>
 <li><strong>핵심 상호작용 확인</strong>: 리간드 주변 4 Å 이내의 주요 접촉 잔기 목록을 적고, 실험 구조의 핵심 결합(예: <code>3PTB</code>의 189번 아스파트산 <code>Asp189</code>과 이루는 양전하·음전하 정전기 결합인 <strong>염다리</strong>, <code>1M17</code>의 <code>Met769</code> 수소결합)이 재현되었는지 확인합니다.</li>
 <li><strong>교차 대조 관찰</strong>: 원래 짝이 아닌 리간드를 넣었을 때 계면 점수와 결합 위치가 어떻게 달라졌는지 2–3문장으로 정리합니다.</li>
-</ol><script type="application/json" id="fasta-data">{"3PTB": ">3PTB_1|Chain A|BETA-TRYPSIN|Bos taurus (9913)\nIVGGYTCGANTVPYQVSLNSGYHFCGGSLINSQWVVSAAHCYKSGIQVRLGEDNINVVEGNEQFISASKSIVHPSYNSNTLNNDIMLIKLKSAASLNSRVASISLPTSCASAGTQCLISGWGNTKSSGTSYPDVLKCLKAPILSDSSCKSAYPGQITSNMFCAGYLEGGKDSCQGDSGGPVVCSGKLQGIVSWGSGCAQKNKPGVYTKVCNYVSWIKQTIASN", "1M17": ">1M17_1|Chain A|epidermal growth factor receptor|Homo sapiens (9606)\nGSHMASGEAPNQALLRILKETEFKKIKVLGSGAFGTVYKGLWIPEGEKVKIPVAIKELREATSPKANKEILDEAYVMASVDNPHVCRLLGICLTSTVQLITQLMPFGCLLDYVREHKDNIGSQYLLNWCVQIAKGMNYLEDRRLVHRDLAARNVLVKTPQHVKITDFGLAKLLGAEEKEYHAEGGKVPIKWMALESILHRIYTHQSDVWSYGVTVWELMTFGSKPYDGIPASEISSILEKGERLPQPPICTIDVYMIMVKCWMIDADSRPKFRELIIEFSKMARDPQRYLVIQGDERMHLPSPTDSNFYRALMDEEDMDDVVDADEYLIPQQG"}</script></article><div class="pager"><a href="00-2.html">&larr; 단백질-단백질 복합체 예측 기초</a><a href="00-4.html">항체 구조 이해와 CDR 서열 설계 기초 &rarr;</a></div>
+</ol><script type="application/json" id="fasta-data">{"3PTB": ">3PTB_1|Chain A|BETA-TRYPSIN|Bos taurus (9913)\nIVGGYTCGANTVPYQVSLNSGYHFCGGSLINSQWVVSAAHCYKSGIQVRLGEDNINVVEGNEQFISASKSIVHPSYNSNTLNNDIMLIKLKSAASLNSRVASISLPTSCASAGTQCLISGWGNTKSSGTSYPDVLKCLKAPILSDSSCKSAYPGQITSNMFCAGYLEGGKDSCQGDSGGPVVCSGKLQGIVSWGSGCAQKNKPGVYTKVCNYVSWIKQTIASN", "1M17": ">1M17_1|Chain A|epidermal growth factor receptor|Homo sapiens (9606)\nGSHMASGEAPNQALLRILKETEFKKIKVLGSGAFGTVYKGLWIPEGEKVKIPVAIKELREATSPKANKEILDEAYVMASVDNPHVCRLLGICLTSTVQLITQLMPFGCLLDYVREHKDNIGSQYLLNWCVQIAKGMNYLEDRRLVHRDLAARNVLVKTPQHVKITDFGLAKLLGAEEKEYHAEGGKVPIKWMALESILHRIYTHQSDVWSYGVTVWELMTFGSKPYDGIPASEISSILEKGERLPQPPICTIDVYMIMVKCWMIDADSRPKFRELIIEFSKMARDPQRYLVIQGDERMHLPSPTDSNFYRALMDEEDMDDVVDADEYLIPQQG"}</script></article><div class="pager"><a href="01-2.html">&larr; 단백질-단백질 복합체 예측 기초</a><a href="01-4.html">항체 구조 이해와 CDR 서열 설계 기초 &rarr;</a></div>
 <footer class="site">
   <span>Curieus · AI drug development practice</span>
   <a href="glossary.html">용어집</a>
