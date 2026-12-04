@@ -57,14 +57,21 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 
 **파이프라인**: `admet_drug_pairs.csv` 업로드 → `ADMET-AI` (`inputType=file`, `smiles_column_name=smiles`) → `preds.csv`
 
-| 약물 | 임상 배경 | logP | QED | hERG (↓) | DILI (↓) | ClinTox (↓) | BBB |
+<div class="score-legend">
+<span>색상 기준 (Curieus ADMET-AI):</span>
+<span class="m-good">안전 / 우수</span> (독성 ≤ 0.3 · QED ≥ 0.67 · 말초약 BBB ≤ 0.3)
+<span class="m-warn">주의</span> (독성 0.3–0.5)
+<span class="m-bad">고위험</span> (독성 &gt; 0.5)
+</div>
+
+| 약물 | 임상 배경 | logP | QED (↑) | hERG (↓) | DILI (↓) | ClinTox (↓) | BBB |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Terfenadine** | hERG 퇴출 | 6.45 | 0.40 | **0.976** | 0.041 | 0.227 | **0.638** |
-| **Fexofenadine** | 안전 대사체 | 5.51 | 0.34 | **0.682** | 0.041 | 0.137 | **0.168** |
-| **Cisapride** | hERG 퇴출 | 3.36 | 0.44 | **0.973** | **0.505** | **0.668** | 0.909 |
-| **Cetirizine** | 안전 2세대 | 3.15 | **0.70** | 0.802 | 0.107 | 0.422 | 0.721 |
-| **Troglitazone** | DILI 퇴출 | 4.37 | 0.72 | 0.599 | **0.915** | 0.113 | 0.748 |
-| **Pioglitazone** | 안전 당뇨약 | 3.16 | **0.83** | **0.214** | **0.938\*** | 0.304 | 0.921 |
+| **Terfenadine** | hERG 퇴출 | 6.45 | 0.40 | <span class="m-bad">0.976</span> | <span class="m-good">0.041</span> | <span class="m-good">0.227</span> | <span class="m-warn">0.638</span> |
+| **Fexofenadine** | 안전 대사체 | 5.51 | 0.34 | <span class="m-bad">0.682</span> | <span class="m-good">0.041</span> | <span class="m-good">0.137</span> | <span class="m-good">0.168</span> |
+| **Cisapride** | hERG 퇴출 | 3.36 | 0.44 | <span class="m-bad">0.973</span> | <span class="m-bad">0.505</span> | <span class="m-bad">0.668</span> | 0.909 |
+| **Cetirizine** | 안전 2세대 | 3.15 | <span class="m-good">0.70</span> | <span class="m-bad">0.802</span> | <span class="m-good">0.107</span> | <span class="m-warn">0.422</span> | 0.721 |
+| **Troglitazone** | DILI 퇴출 | 4.37 | <span class="m-good">0.72</span> | <span class="m-bad">0.599</span> | <span class="m-bad">0.915</span> | <span class="m-good">0.113</span> | 0.748 |
+| **Pioglitazone** | 안전 당뇨약 | 3.16 | <span class="m-good">0.83</span> | <span class="m-good">0.214</span> | <span class="m-bad">0.938*</span> | <span class="m-warn">0.304</span> | 0.921 |
 
 *\*Pioglitazone은 실제 임상에서 안전한 약물이지만 Troglitazone과 골격이 유사해 모델이 DILI를 높게 예측(오탐 사례).*
 

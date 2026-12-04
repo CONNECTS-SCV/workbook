@@ -115,13 +115,19 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 <details class="result-preview">
 <summary>예시 실행 결과 미리보기 — Curieus ADMET-AI 실측값 (6종 비교표)</summary>
 <p><strong>파이프라인</strong>: <code>admet_drug_pairs.csv</code> 업로드 → <code>ADMET-AI</code> (<code>inputType=file</code>, <code>smiles_column_name=smiles</code>) → <code>preds.csv</code></p>
+<div class="score-legend">
+<span>색상 기준 (Curieus ADMET-AI):</span>
+<span class="m-good">안전 / 우수</span> (독성 ≤ 0.3 · QED ≥ 0.67 · 말초약 BBB ≤ 0.3)
+<span class="m-warn">주의</span> (독성 0.3–0.5)
+<span class="m-bad">고위험</span> (독성 &gt; 0.5)
+</div>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th class="nw">약물</th>
 <th class="nw">임상 배경</th>
 <th style="text-align: right;">logP</th>
-<th style="text-align: right;">QED</th>
+<th style="text-align: right;">QED (↑)</th>
 <th style="text-align: right;">hERG (↓)</th>
 <th style="text-align: right;">DILI (↓)</th>
 <th style="text-align: right;">ClinTox (↓)</th>
@@ -134,59 +140,59 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 <td class="nw">hERG 퇴출</td>
 <td style="text-align: right;">6.45</td>
 <td style="text-align: right;">0.40</td>
-<td style="text-align: right;"><strong>0.976</strong></td>
-<td style="text-align: right;">0.041</td>
-<td style="text-align: right;">0.227</td>
-<td style="text-align: right;"><strong>0.638</strong></td>
+<td style="text-align: right;"><span class="m-bad">0.976</span></td>
+<td style="text-align: right;"><span class="m-good">0.041</span></td>
+<td style="text-align: right;"><span class="m-good">0.227</span></td>
+<td style="text-align: right;"><span class="m-warn">0.638</span></td>
 </tr>
 <tr>
 <td class="nw"><strong>Fexofenadine</strong></td>
 <td class="nw">안전 대사체</td>
 <td style="text-align: right;">5.51</td>
 <td style="text-align: right;">0.34</td>
-<td style="text-align: right;"><strong>0.682</strong></td>
-<td style="text-align: right;">0.041</td>
-<td style="text-align: right;">0.137</td>
-<td style="text-align: right;"><strong>0.168</strong></td>
+<td style="text-align: right;"><span class="m-bad">0.682</span></td>
+<td style="text-align: right;"><span class="m-good">0.041</span></td>
+<td style="text-align: right;"><span class="m-good">0.137</span></td>
+<td style="text-align: right;"><span class="m-good">0.168</span></td>
 </tr>
 <tr>
 <td class="nw"><strong>Cisapride</strong></td>
 <td class="nw">hERG 퇴출</td>
 <td style="text-align: right;">3.36</td>
 <td style="text-align: right;">0.44</td>
-<td style="text-align: right;"><strong>0.973</strong></td>
-<td style="text-align: right;"><strong>0.505</strong></td>
-<td style="text-align: right;"><strong>0.668</strong></td>
+<td style="text-align: right;"><span class="m-bad">0.973</span></td>
+<td style="text-align: right;"><span class="m-bad">0.505</span></td>
+<td style="text-align: right;"><span class="m-bad">0.668</span></td>
 <td style="text-align: right;">0.909</td>
 </tr>
 <tr>
 <td class="nw"><strong>Cetirizine</strong></td>
 <td class="nw">안전 2세대</td>
 <td style="text-align: right;">3.15</td>
-<td style="text-align: right;"><strong>0.70</strong></td>
-<td style="text-align: right;">0.802</td>
-<td style="text-align: right;">0.107</td>
-<td style="text-align: right;">0.422</td>
+<td style="text-align: right;"><span class="m-good">0.70</span></td>
+<td style="text-align: right;"><span class="m-bad">0.802</span></td>
+<td style="text-align: right;"><span class="m-good">0.107</span></td>
+<td style="text-align: right;"><span class="m-warn">0.422</span></td>
 <td style="text-align: right;">0.721</td>
 </tr>
 <tr>
 <td class="nw"><strong>Troglitazone</strong></td>
 <td class="nw">DILI 퇴출</td>
 <td style="text-align: right;">4.37</td>
-<td style="text-align: right;">0.72</td>
-<td style="text-align: right;">0.599</td>
-<td style="text-align: right;"><strong>0.915</strong></td>
-<td style="text-align: right;">0.113</td>
+<td style="text-align: right;"><span class="m-good">0.72</span></td>
+<td style="text-align: right;"><span class="m-bad">0.599</span></td>
+<td style="text-align: right;"><span class="m-bad">0.915</span></td>
+<td style="text-align: right;"><span class="m-good">0.113</span></td>
 <td style="text-align: right;">0.748</td>
 </tr>
 <tr>
 <td class="nw"><strong>Pioglitazone</strong></td>
 <td class="nw">안전 당뇨약</td>
 <td style="text-align: right;">3.16</td>
-<td style="text-align: right;"><strong>0.83</strong></td>
-<td style="text-align: right;"><strong>0.214</strong></td>
-<td style="text-align: right;"><strong>0.938*</strong></td>
-<td style="text-align: right;">0.304</td>
+<td style="text-align: right;"><span class="m-good">0.83</span></td>
+<td style="text-align: right;"><span class="m-good">0.214</span></td>
+<td style="text-align: right;"><span class="m-bad">0.938*</span></td>
+<td style="text-align: right;"><span class="m-warn">0.304</span></td>
 <td style="text-align: right;">0.921</td>
 </tr>
 </tbody>
