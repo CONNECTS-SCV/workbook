@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-2 · 단백질-단백질 복합체 예측 기초 · AI drug development practice</title>
+<meta name="description" content="1-2 · 단백질-단백질 복합체 예측 기초 — AI drug development practice">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><img class="brand-logo-img" src="assets/logo.png" alt="Curieus"><span class="brand-sep">|</span><span class="brand">AI drug development practice</span></a>
+  <div class="header-acts">
+    <a class="nav-btn" href="index.html">전체 목록</a>
+    <a class="nav-btn" href="glossary.html">용어집</a>
+    <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
+  </div>
+</header>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">1-2 · 단백질-단백질 복합체 예측 기초</h1><p class="doc-sub">두 단백질을 함께 입력해 복합체 구조와 결합 계면 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p>세포 안에서 대부분의 단백질은 혼자 일하지 않고 다른 단백질과 서로 맞물려 <strong>복합체(protein–protein complex)</strong>를 이룹니다. <a href="01-1.html"><code>1-1</code></a>에서는 서열 하나만 넣어 단독 구조를 예측했지만, 이번에는 <strong>두 단백질의 서열을 함께 입력</strong>해 두 단백질이 <strong>어느 면을 맞대고 어떤 각도로 결합하는지</strong>까지 동시에 예측해 봅니다.</p>
+<p>복합체 예측 결과를 읽을 때는 <strong>각 단백질이 혼자 잘 접혔는가(<code>pLDDT</code>)</strong>와 <strong>두 단백질이 실제로 잘 붙었는가(<code>ipTM</code>, <code>ipSAE</code>)</strong>를 반드시 나누어 봐야 합니다.</p>
+<ul>
+<li><strong>pLDDT (0–100)</strong>: 각 단백질 사슬 <strong>내부</strong>의 접힘 신뢰도입니다. 서로 전혀 결합하지 않는 단백질 두 개를 같이 넣어도 각자 모양은 멀쩡하므로 <strong>pLDDT는 여전히 높게 나올 수 있습니다.</strong></li>
+<li><strong>ipTM (0–1)과 ipSAE</strong>: 두 사슬이 맞닿은 <strong>계면(interface)</strong>의 배치 신뢰도입니다(<code>ipSAE</code>는 계면 잔기 쌍의 정렬 오차로 계산한 결합 신뢰도입니다). 실제로 결합하는 단백질 쌍에서는 높게 나오지만, 결합하지 않는 쌍에서는 pLDDT가 높아도 계면 점수가 크게 떨어집니다.</li>
+<li><strong>PAE (Predicted Aligned Error)</strong>: "한쪽 사슬의 위치를 고정했을 때 다른 사슬의 위치 오차가 몇 Å 정도 될까"를 예측한 값입니다. 두 사슬 사이의 PAE가 작을수록 결합 위치에 대한 확신이 높습니다.</li>
+</ul>
+<p>이 실습에서는 인간 세포 성장과 암 신호전달의 핵심 경로인 <strong>HRAS–RAF1 복합체(<code>4G0N</code>)</strong>를 사용합니다. 세포 성장 스위치 단백질인 <strong>HRAS</strong>(Chain A)가 신호 전달 효소 <strong>RAF1의 결합 도메인(RBD)</strong>(Chain B)과 맞물리는 대표적인 단백질-단백질 복합체입니다. 여기에 <strong>서로 결합하지 않는 대조 쌍(<code>1UBQ</code> + RAF1 RBD)</strong>을 함께 돌려 비교해 보면, 왜 복합체에서 <code>ipTM</code>·<code>ipSAE</code>를 봐야 하는지 단번에 이해할 수 있습니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/ppi-complex.jpg?v=776f357d" alt="단백질-단백질 복합체 예측에서 실제 결합 쌍(`4G0N` HRAS + RAF1 RBD)과 비결합 대조 쌍(`1UBQ` + RAF1 RBD)의 pLDDT 대 ipTM·ipSAE 지표 패턴 비교." loading="lazy"></div><figcaption>단백질-단백질 복합체 예측에서 실제 결합 쌍(<code>4G0N</code> HRAS + RAF1 RBD)과 비결합 대조 쌍(<code>1UBQ</code> + RAF1 RBD)의 pLDDT 대 ipTM·ipSAE 지표 패턴 비교.<div class="fig-ref">참고문헌: Fetics et al., <em>Structure</em> 23, 505–516 (2015) (<code>4G0N</code>); Evans et al., <em>bioRxiv</em> (2021) (AlphaFold-Multimer, ipTM); Dunbrack, <em>bioRxiv</em> (2025) (ipSAE).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/4G0N" target="_blank" rel="noopener">RCSB 4G0N ↗</a></span></div><div class="mol-view" data-pdb="4G0N"><p class="mol-note">4G0N 3D 구조를 불러오는 중…</p></div><figcaption><strong>4G0N</strong>(인간 HRAS + RAF1 RBD 복합체, 2.45 Å)의 결정 구조입니다. Chain A(HRAS)와 Chain B(RAF1 RBD) 두 사슬이 β-시트를 나란히 맞대며 결합한 계면을 마우스로 돌려 확인해 보세요.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">역할</th>
+<th class="nw">PDB / 체인</th>
+<th class="nw">단백질</th>
+<th class="nw">길이</th>
+<th class="nw">다운로드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">실제 결합 파트너 1</td>
+<td class="nw"><code>4G0N</code> Chain A</td>
+<td class="nw"><strong>HRAS</strong> (<em>H. sapiens</em>)</td>
+<td class="nw">166 aa</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="4G0N">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/4G0N">RCSB</a></td>
+</tr>
+<tr>
+<td class="nw">실제 결합 파트너 2</td>
+<td class="nw"><code>4G0N</code> Chain B</td>
+<td><strong>RAF1 RBD</strong> (<em>H. sapiens</em>)</td>
+<td class="nw">78 aa</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="4G0N">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/4G0N">RCSB</a></td>
+</tr>
+<tr>
+<td class="nw">비결합 대조</td>
+<td class="nw"><code>1UBQ</code> Chain A</td>
+<td class="nw"><strong>유비퀴틴</strong> (<em>H. sapiens</em>)</td>
+<td class="nw">76 aa</td>
+<td class="nw"><span class="fasta-acts"><button type="button" class="fasta-copy-btn" data-pdb="1UBQ">서열 복사</button><button type="button" class="fasta-view-btn" data-pdb="1UBQ">보기</button></span> · <a href="https://www.rcsb.org/structure/1UBQ">RCSB</a></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout callout-info"><div class="callout-head"><span class="callout-tag">참고</span>체인 구성 확인</div><div class="callout-body"><p><code>4G0N</code>의 <strong>서열 보기/복사</strong> 버튼을 누르면 <code>Chain A</code>(HRAS)와 <code>Chain B</code>(RAF1 RBD) 서열이 각각 나뉘어 표시됩니다. 두 서열을 순서대로 복사해 입력하면 됩니다.</p></div></aside>
+<h2 id="sec-3">실습하기</h2>
+<h3>1단계 · 실제 결합 쌍(<code>4G0N</code>: HRAS + RAF1 RBD) 예측하기</h3>
+<div class="screen-card" id="curieus-03-boltz-input"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">Boltz-2에서 단백질 서열 두 개 입력 (`+` 버튼)</strong></div><div class="screen-media"><img src="assets/screens/curieus-03-boltz-input.jpg" alt="Boltz-2에서 단백질 서열 두 개 입력 (`+` 버튼)" loading="lazy"></div><div class="screen-steps"><ol>
+<li>빠른 검색(<code>Ctrl+K</code> / <code>Alt</code> 두 번)으로 <strong>Boltz-2</strong>를 엽니다.</li>
+<li>첫 번째 <code>Protein</code> 칸에 <strong>HRAS(Chain A)</strong> 서열을 넣고, 우측 <strong><code>+</code></strong> 버튼을 눌러 두 번째 <code>Protein</code> 칸을 추가한 뒤 <strong>RAF1 RBD(Chain B)</strong> 서열을 넣습니다.</li>
+<li>같은 두 서열을 <strong>AtlasFold</strong>에도 입력해 결과를 비교해 봅니다. (AtlasFold는 2개 이상의 서열을 넣으면 기본적으로 하나의 복합체로 예측합니다.)</li>
+</ol></div></div>
+<div class="screen-card" id="curieus-03b-boltz-params"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">파라미터 확인 (`MSA 사용` · `구조 template 사용 = Off`)</strong></div><div class="screen-media"><img src="assets/screens/curieus-03b-boltz-params.png" alt="파라미터 확인 (`MSA 사용` · `구조 template 사용 = Off`)" loading="lazy"></div><div class="screen-steps"><ol>
+<li><strong><code>MSA 사용 = On</code></strong>, <strong><code>구조 template 사용 = Off</code></strong>로 두고 <strong><code>분석 시작</code></strong>을 클릭합니다.</li>
+<li>여유가 있다면 <strong><code>MSA 사용</code> 아래 <code>+ 다른 값으로도 실행</code></strong>으로 <code>MSA Off</code> 조건도 함께 돌려, 복합체 계면에서 MSA가 미치는 영향을 확인해 보세요.</li>
+</ol></div></div>
+<h3>2단계 · 비결합 대조 쌍(<code>1UBQ</code> + RAF1 RBD)으로 계면 지표 차이 확인하기</h3>
+<p>실제 결합 쌍과 완전히 같은 설정(<code>MSA On</code>, <code>구조 template 사용 = Off</code>)으로 <strong>유비퀴틴(<code>1UBQ</code>) + RAF1 RBD(<code>4G0N</code> Chain B)</strong> 두 서열을 Boltz-2에 넣고 실행합니다.</p>
+<h3>3단계 · <code>pLDDT</code>와 <code>ipTM</code> / <code>ipSAE</code> 비교 및 계면 관찰하기</h3>
+<div class="screen-card" id="curieus-04-boltz-result"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">복합체 결과 및 계면 지표(`ipSAE` · `ipTM` · `pLDDT`) 확인</strong></div><div class="screen-media"><img src="assets/screens/curieus-04-boltz-result.jpg" alt="복합체 결과 및 계면 지표(`ipSAE` · `ipTM` · `pLDDT`) 확인" loading="lazy"></div><div class="screen-steps"><ol>
+<li>좌측 <strong><code>결과</code></strong> 탭의 산점도와 <strong><code>지표 상세</code></strong>에서 <strong><code>pLDDT</code></strong>와 <strong><code>ipSAE</code> / <code>ipTM</code></strong>을 나란히 확인합니다.</li>
+<li>우측 표시 패널의 프리셋 <strong><code>인터페이스</code></strong>를 누르면 두 단백질이 맞닿은 계면 잔기를 바로 확대해 볼 수 있습니다.</li>
+<li>중앙 상단 <strong><code>정렬</code></strong> 기능(또는 내려받은 파일)으로 <code>4G0N</code> 실험 구조와 겹쳐 복합체 Cα RMSD를 확인합니다.</li>
+</ol></div></div>
+<h2 id="sec-4">정리하기</h2>
+<ol>
+<li><strong>지표 비교표</strong>: <code>4G0N</code> (Boltz-2 MSA On / AtlasFold / Boltz-2 MSA Off)와 비결합 대조(<code>1UBQ</code> + RAF1 RBD)의 <code>pLDDT</code>, <code>pTM</code>, <code>ipTM</code>, <code>ipSAE</code>, 실험 구조 대비 Cα RMSD를 정리해 봅니다.</li>
+<li><strong>핵심 깨달음</strong>: 비결합 대조(<code>1UBQ</code> + RAF1 RBD)에서 <strong>pLDDT는 높은데 <code>ipTM</code>·<code>ipSAE</code>만 크게 떨어지는 이유</strong>를 자신의 말로 정리해 봅니다.</li>
+<li><strong>계면 관찰</strong>: <code>4G0N</code> 예측 구조에서 HRAS와 RAF1 RBD가 맞닿은 대표 계면 잔기를 각 사슬당 5개 이상 찾아, 실험 구조의 결합 면과 같은 위치인지 확인합니다.</li>
+</ol><script type="application/json" id="fasta-data">{"4G0N": ">4G0N_1|Chain A|GTPase HRas|Homo sapiens (9606)\nMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHQYREQIKRVKDSDDVPMVLVGNKCDLAARTVESRQAQDLARSYGIPYIETSAKTRQGVEDAFYTLVREIRQH\n>4G0N_2|Chain B|RAF proto-oncogene serine/threonine-protein kinase|Homo sapiens (9606)\nTSNTIRVFLPNKQRTVVNVRNGMSLHDCLMKALKVRGLQPECCAVFRLLHEHKGKKARLDWNTDAASLIGEELQVDFL", "1UBQ": ">1UBQ_1|Chain A|UBIQUITIN|Homo sapiens (9606)\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG"}</script></article><div class="pager"><a href="01-1.html">&larr; 단백질 구조 예측 기초</a><a href="index.html">전체 목록</a><a href="01-3.html">단백질-소분자 복합체 예측 기초 &rarr;</a></div>
+<footer class="site">
+  <span>Curieus · AI drug development practice</span>
+  <a href="glossary.html">용어집</a>
+</footer>
+</div>
+</body>
+</html>

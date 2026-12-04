@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-1 · 나노바디 구조 예측 · AI drug development practice</title>
+<meta name="description" content="3-1 · 나노바디 구조 예측 — AI drug development practice">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><img class="brand-logo-img" src="assets/logo.png" alt="Curieus"><span class="brand-sep">|</span><span class="brand">AI drug development practice</span></a>
+  <div class="header-acts">
+    <a class="nav-btn" href="index.html">전체 목록</a>
+    <a class="nav-btn" href="glossary.html">용어집</a>
+    <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
+  </div>
+</header>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 나노바디</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">3-1 · 나노바디 구조 예측</h1><p class="doc-sub">실험 구조가 없는 나노바디의 CDR3 신뢰도 판단하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p>실습 <a href="01-4.html"><code>1-4</code></a>에서 살펴본 일반 항체(IgG)는 중쇄 두 개와 경쇄 두 개로 이루어진 약 150 kDa(<strong>kDa(킬로달톤)</strong>은 단백질 분자량 단위)의 큰 단백질입니다. 반면 낙타·알파카 같은 낙타과 동물은 경쇄 없이 중쇄만으로 된 항체를 함께 가지고 있으며, 이 항체의 가변영역 하나만 떼어낸 것이 <strong>나노바디(nanobody, VHH)</strong>입니다. 약 <strong>15 kDa</strong>으로 일반 항체의 10분의 1 크기이고 사슬이 하나뿐이라 구조 예측과 설계에서 다루기 쉽습니다.</p>
+<p>CDR 중에서도 <strong>CDR3</strong>는 길이와 형태가 항체마다 크게 다릅니다. 루프는 프레임워크보다 유연해서, 예측 구조에서도 프레임워크 쪽 좌표보다 신뢰하기 어려운 경우가 많습니다. 이번 실습에서는 <strong>실제 실험 구조가 아직 공개되지 않은 특허 나노바디 서열</strong>을 예측한 뒤, 정답 구조가 없을 때 <strong>CDR3 좌표를 다음 단계(도킹)에 써도 될지 스스로 근거를 세워 판단</strong>해 봅니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/nanobody-cdr3.jpg?v=830a913f" alt="보존된 β-샌드위치 프레임워크(높은 pLDDT) 위쪽에 위치한 유연한 CDR3 루프의 모델 간 변이(CDR3 RMSD) 비교 개념." loading="lazy"></div><figcaption>보존된 β-샌드위치 프레임워크(높은 pLDDT) 위쪽에 위치한 유연한 CDR3 루프의 모델 간 변이(CDR3 RMSD) 비교 개념.<div class="fig-ref">참고문헌: Muyldermans, <em>Annu. Rev. Biochem.</em> 82, 775–797 (2013); Desmyter et al., <em>Curr. Opin. Struct. Biol.</em> 32, 1–8 (2015).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/1N8Z" target="_blank" rel="noopener">RCSB 1N8Z ↗</a></span></div><div class="mol-view" data-pdb="1N8Z"><p class="mol-note">1N8Z 3D 구조를 불러오는 중…</p></div><figcaption>일반 항체의 Fab 조각(트라스투주맙)과 항원 HER2입니다. 중쇄와 경쇄가 짝을 이루고 있는 모습을 볼 수 있습니다. 나노바디는 이 중 중쇄 가변영역 하나에 해당하는 크기입니다.</figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/3EAK" target="_blank" rel="noopener">RCSB 3EAK ↗</a></span></div><div class="mol-view" data-pdb="3EAK"><p class="mol-note">3EAK 3D 구조를 불러오는 중…</p></div><figcaption>단봉낙타에서 온 나노바디 NbBCII10의 구조입니다. 사슬 하나에 137잔기(정제용 꼬리 태그 포함)뿐이며, 위 Fab와 비교해 보면 크기 차이가 확연히 드러납니다. β-가닥이 두 겹으로 쌓인 골격 위쪽 끝에 CDR 루프가 모여 있고, 이 실습에서 판단해야 하는 부분이 바로 그 자리입니다.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
+<p>아래 서열은 특허에 공개된 항-PD-L1 나노바디 서열(132잔기)이지만, 실험으로 밝힌 3D 구조는 아직 없습니다.</p>
+<pre><code>QVQLQESGGGLVQPGGSLRLSCAASAYTISRNSMGWFRQAPGKGLEGVAAIESDGSTSYSD
+SVKGRFTISLDNSKNTLYLEMNSLRAEDTAVYYCAAPKVGLGPRTALGHLAFMTLPALNYW
+GQGTLVTVSS
+</code></pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">항목</th>
+<th class="nw">내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">출처</td>
+<td>US 2022/0112284 A1 (Innovent Biologics), SEQ ID NO: 6</td>
+</tr>
+<tr>
+<td class="nw">표적 단백질</td>
+<td><strong>PD-L1 / CD274</strong> (UniProt <code>Q9NZQ7</code> — UniProt은 단백질 서열·기능 데이터베이스입니다)</td>
+</tr>
+<tr>
+<td class="nw">실험 구조</td>
+<td>없음 (정답 구조와 RMSD를 직접 비교할 수 없음)</td>
+</tr>
+</tbody>
+</table></div>
+<p>표적인 <strong>PD-L1</strong>은 암세포 표면에 있는 단백질로, 면역세포의 PD-1과 결합해 면역 공격을 브레이크처럼 멈추게 합니다. 이 결합을 막아 면역세포가 암세포를 다시 공격하게 만드는 것이 <strong>면역항암제</strong>의 원리이며, 여기 나오는 나노바디도 그 목적으로 설계된 분자입니다.</p>
+<h2 id="sec-3">실습하기</h2>
+<ol>
+<li><strong>구조 예측 및 모델 비교</strong>: 위 132잔기 서열을 Curieus에서 <strong>서로 다른 구조 예측 모델</strong>(예: Boltz-2, AtlasFold 등)로 예측해 봅니다.</li>
+<li><strong>CDR3 구간 찾기</strong>: 서열에서 보존된 시스테인(<code>C</code>, 보통 90번대 후반)과 보존된 <code>WGQG</code> <strong>모티프</strong>(여러 항체에서 공통으로 보존되는 짧은 서열 패턴) 사이를 확인하거나, ANARCI 같은 항체 넘버링 도구를 사용해 <strong>CDR3 잔기 번호 구간</strong>을 특정합니다.</li>
+</ol>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><p>Curieus에서 <strong>Boltz-2</strong>, <strong>AtlasFold</strong>, <strong>Chai</strong> 등 서로 다른 구조 예측 모델로 같은 서열을 예측한 뒤, 결과 화면 상단의 <strong><code>정렬</code></strong> 기능으로 두 예측 구조를 포개어 보면 프레임워크는 겹치는데 CDR3 루프가 얼마나 벌어지는지 바로 눈으로 확인할 수 있습니다.</p></div></aside>
+<ol start="3">
+<li><strong>신뢰도 및 일관성 확인</strong>: 실험 구조가 없으므로, <strong>프레임워크 대비 CDR3 구간의 pLDDT</strong>, <strong>여러 모델 또는 여러 샘플 사이에서 CDR3 모양이 얼마나 일치하는지(상호 RMSD)</strong>를 확인해 판단 근거를 만듭니다.</li>
+<li><strong>사용 가능 여부 판단</strong>: <strong>CDR3 좌표를 다음 단계(<a href="03-2.html"><code>3-2</code></a> 복합체 도킹)의 입력으로 그대로 써도 될지</strong> <code>사용 가능</code> / <code>조건부 사용 가능</code> / <code>사용 불가</code> 중 하나로 결론을 내립니다. (여기서 고른 대표 구조 파일 1개는 다음 실습 <a href="03-2.html"><code>3-2</code></a>에서 그대로 이어서 사용합니다.)</li>
+</ol>
+<h2 id="sec-4">정리하기</h2>
+<ol>
+<li><strong>판단 결과</strong>: <code>사용 가능</code> / <code>조건부 사용 가능</code> / <code>사용 불가</code> 중 선택과, 조건부라면 어떤 조건에서 쓸 수 있는지 정리합니다.</li>
+<li><strong>CDR3 구간</strong>: CDR3로 본 잔기 번호 구간과 그 구간을 찾은 방법.</li>
+<li><strong>판단 근거 수치</strong>: 근거로 삼은 측정값(pLDDT, 모델 간 CDR3 RMSD 등), 단위, 사용한 모델과 설정.</li>
+<li><strong>지표의 한계</strong>: 내가 근거로 고른 지표가 어떤 상황에서 틀릴 수 있는지 한두 문장으로 생각해 봅니다.</li>
+<li><strong>대표 구조 파일</strong>: 다음 실습(<a href="03-2.html"><code>3-2</code></a>)에 가져갈 예측 구조 파일 1개와 그 파일을 고른 이유.</li>
+</ol></article><div class="pager"><a href="02-1.html">&larr; 구조 예측 벤치마크 세트 구성</a><a href="index.html">전체 목록</a><a href="03-2.html">나노바디-항원 복합체 구조 예측 &rarr;</a></div>
+<footer class="site">
+  <span>Curieus · AI drug development practice</span>
+  <a href="glossary.html">용어집</a>
+</footer>
+</div>
+</body>
+</html>

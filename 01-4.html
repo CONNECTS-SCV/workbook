@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-4 · 항체 구조 이해와 CDR 서열 설계 기초 · AI drug development practice</title>
+<meta name="description" content="1-4 · 항체 구조 이해와 CDR 서열 설계 기초 — AI drug development practice">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/mol.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><img class="brand-logo-img" src="assets/logo.png" alt="Curieus"><span class="brand-sep">|</span><span class="brand">AI drug development practice</span></a>
+  <div class="header-acts">
+    <a class="nav-btn" href="index.html">전체 목록</a>
+    <a class="nav-btn" href="glossary.html">용어집</a>
+    <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
+  </div>
+</header>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 기초 입문</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">1-4 · 항체 구조 이해와 CDR 서열 설계 기초</h1><p class="doc-sub">항체의 구조를 이해하고 CDR 서열을 직접 설계해보기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p>우리 몸의 면역계에서 바이러스나 암세포를 인식해 붙잡는 <strong>항체(antibody, IgG)</strong>는 <strong>중쇄(heavy chain, H)</strong> 두 개와 <strong>경쇄(light chain, L)</strong> 두 개가 Y자 모양을 이루는 단백질입니다. 항원과 직접 닿는 팔 끝부분을 <strong>Fab</strong> 조각이라 하며, 그중에서도 실제 결합을 담당하는 중쇄 가변영역(<strong>VH</strong>)과 경쇄 가변영역(<strong>VL</strong>) 두 도메인만 남긴 단위를 <strong>Fv</strong>라고 합니다.</p>
+<p>가변영역(VH·VL)은 역할에 따라 두 부분으로 나뉩니다.</p>
+<ul>
+<li><strong>프레임워크(framework, FR)</strong>: 항체마다 서열과 β-시트 골격이 거의 비슷하게 보존되어 전체 모양을 지탱하는 뼈대입니다.</li>
+<li><strong>CDR (상보성 결정 부위)</strong>: 뼈대 끝에 매달린 <strong>여섯 개의 루프(CDR-H1/H2/H3, CDR-L1/L2/L3)</strong>로, 항체마다 서열과 길이가 크게 다르며 항원 표면(<strong>에피토프, epitope</strong>)과 직접 맞닿는 결합면(<strong>파라토프, paratope</strong>)을 이룹니다.</li>
+</ul>
+<p>여섯 개의 루프 중에서도 <strong>CDR-H3</strong>는 길이와 모양 변이가 가장 커서 구조 예측 신뢰도(<strong>pLDDT</strong>)가 다른 구간보다 낮게 나오는 것이 자연스럽습니다. 항체 서열을 새로 <strong>역설계(inverse folding)</strong>할 때는 뼈대인 <strong>프레임워크는 고정</strong>하고 <strong>CDR 루프 위치만 선별해 변이를 탐색</strong>합니다. 설계한 서열이 실제로 원래 모양으로 접히는지 다시 구조 예측(<strong>자기일관성, self-consistency</strong>)으로 확인하고, 결합력뿐 아니라 응집·점도·<strong>인간화</strong>(동물 유래 항체를 사람 서열에 가깝게 바꿔 면역 거부 반응을 줄이는 작업) 같은 <strong>개발성(developability)</strong>까지 함께 살펴야 의약품 후보로 쓸 수 있습니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/antibody-anatomy.jpg?v=09c66a42" alt="일반 항체(IgG), Fab, Fv 및 낙타과 나노바디(VHH)의 도메인 구성과 CDR 루프(파라토프)–항원(에피토프) 결합 계면 구조." loading="lazy"></div><figcaption>일반 항체(IgG), Fab, Fv 및 낙타과 나노바디(VHH)의 도메인 구성과 CDR 루프(파라토프)–항원(에피토프) 결합 계면 구조.<div class="fig-ref">참고문헌: Chothia &amp; Lesk, <em>J. Mol. Biol.</em> 196, 901–917 (1987); Lefranc et al., <em>Dev. Comp. Immunol.</em> 27, 55–77 (2003) (IMGT 넘버링); Muyldermans, <em>Annu. Rev. Biochem.</em> 82, 775–797 (2013).</div></figcaption></figure>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/antibody-design-loop.jpg?v=6cb5f5cb" alt="항체 구조 예측 → CDR 역설계 → 재접힘(자기일관성)·결합 검증 → 개발성 평가로 이어지는 기본 설계 파이프라인." loading="lazy"></div><figcaption>항체 구조 예측 → CDR 역설계 → 재접힘(자기일관성)·결합 검증 → 개발성 평가로 이어지는 기본 설계 파이프라인.<div class="fig-ref">참고문헌: Abanades et al., <em>Commun. Biol.</em> 6, 575 (2023) (ABodyBuilder); Høie et al., <em>bioRxiv</em> (2024) (AntiFold); Raybould et al., <em>PNAS</em> 116, 4025–4030 (2019) (TAP).</div></figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/1VFB" target="_blank" rel="noopener">RCSB 1VFB ↗</a></span></div><div class="mol-view" data-pdb="1VFB"><p class="mol-note">1VFB 3D 구조를 불러오는 중…</p></div><figcaption>항-리소자임 항체 <strong>D1.3의 Fv</strong>와 항원(<strong>난백 리소자임</strong>) 복합체(<code>1VFB</code>, 1.80 Å)입니다. <strong>경쇄(Chain A, VL)</strong>와 <strong>중쇄(Chain B, VH)</strong>가 짝을 이루고, 그 위쪽 끝의 CDR 루프들이 <strong>항원(Chain C)</strong>과 맞닿아 있는 모습을 회전해 보세요.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">항목</th>
+<th class="nw">값</th>
+<th class="nw">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw">기준 구조</td>
+<td><strong><code>1VFB</code></strong> (X-ray, 1.80 Å)</td>
+<td>D1.3 Fv + 난백 리소자임 (<span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1VFB">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1VFB">RCSB</a>)</td>
+</tr>
+<tr>
+<td class="nw">체인 구성</td>
+<td><strong>Chain A</strong> = VL (107 aa) / <strong>Chain B</strong> = VH (116 aa) / <strong>Chain C</strong> = 항원 리소자임 (129 aa)</td>
+<td>체인 ID가 <code>H</code>/<code>L</code>이 아니라 <code>B</code>/<code>A</code>입니다</td>
+</tr>
+<tr>
+<td class="nw">설계 구간</td>
+<td><strong>CDR-H3</strong> (Chain B의 CDR3 루프)</td>
+<td><strong>IMGT</strong> 또는 <strong>Chothia</strong>(항체 아미노산 번호와 CDR 경계를 정하는 국제 표준 규칙) 기준으로 확인</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>항체 실습에서 가장 흔한 실수: 체인 ID 확인</div><div class="callout-body"><p>RCSB에서 내려받은 PDB 파일은 중쇄/경쇄 체인 ID가 <code>H</code>/<code>L</code>이 아니라 <strong><code>A</code>/<code>B</code></strong>인 경우가 많습니다(<code>1VFB</code>도 Chain A=VL, Chain B=VH). 실행 전 반드시 어느 체인이 중쇄(VH)이고 경쇄(VL)인지 확인하세요.</p></div></aside>
+<h2 id="sec-3">실습하기</h2>
+<h3>1단계 · ABodyBuilder3로 항체 Fv 구조 예측하기</h3>
+<div class="screen-card" id="curieus-05-abb3-input"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">ABodyBuilder3에서 VH · VL 서열 입력 및 예측</strong></div><div class="screen-media"><img src="assets/screens/curieus-05-abb3-input.png" alt="ABodyBuilder3에서 VH · VL 서열 입력 및 예측" loading="lazy"></div><div class="screen-steps"><ol>
+<li>빠른 검색(<code>Ctrl+K</code> / <code>Alt</code> 두 번)으로 <strong><code>ABodyBuilder3</code></strong>를 엽니다.</li>
+<li><strong><code>Heavy Chain 서열 (VH)</code></strong> 칸에 <code>1VFB</code>의 <strong>Chain B</strong> 서열을, <strong><code>Light Chain 서열 (VL)</code></strong> 칸에 <strong>Chain A</strong> 서열을 입력합니다.</li>
+<li>모델 변형에서 <strong><code>언어 모델 포함 (ProtT5, 더 정확)</code></strong>을 선택하고 우하단 <strong><code>분석 시작</code></strong>을 클릭합니다.</li>
+<li>완료 후 <strong>프레임워크 구간 평균 pLDDT</strong>와 <strong>CDR-H3 구간 평균 pLDDT</strong>를 따로 비교하고, 실험 구조(<code>1VFB</code>)와 겹쳐 전체 Fv RMSD와 CDR-H3 국소 RMSD를 확인합니다. (원하면 <strong>Boltz-2</strong>에서도 두 서열을 함께 넣어 비교해 볼 수 있습니다.)</li>
+</ol></div></div>
+<h3>2단계 · AntiFold로 CDR-H3 서열 역설계하기</h3>
+<div class="screen-card" id="curieus-06a-antifold-input"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">AntiFold에서 PDB 불러오기 및 전처리</strong></div><div class="screen-media"><img src="assets/screens/curieus-06a-antifold-input.jpg" alt="AntiFold에서 PDB 불러오기 및 전처리" loading="lazy"></div><div class="screen-steps"><ol>
+<li>빠른 검색으로 <strong><code>AntiFold</code></strong>를 열고, <code>PDB 파일 업로드</code> 칸에 <strong><code>1VFB</code></strong>를 입력해 <strong><code>불러오기</code></strong>를 누른 뒤 <strong><code>전처리 실행</code></strong>을 클릭합니다.</li>
+<li>우측 3D 뷰어와 하단 서열 바에서 <strong>Heavy(<code>B</code>) / Light(<code>A</code>) 체인 구성</strong>을 확인하고, 다음 단계에서 <strong>프레임워크는 고정한 채 CDR-H3 구간만</strong> 설계 대상으로 지정해 후보 서열 5개 이상을 생성합니다.</li>
+</ol></div></div>
+<div class="screen-card" id="curieus-06-ab-design"><div class="screen-head"><span class="fig-badge fig-badge-ui">Curieus 화면 가이드</span><strong class="screen-title">AntiFold CDR 변이 표 확인 및 재접힘 검증</strong></div><div class="screen-media"><img src="assets/screens/curieus-06-ab-design.png" alt="AntiFold CDR 변이 표 확인 및 재접힘 검증" loading="lazy"></div><div class="screen-steps"><ol>
+<li>결과 화면의 <strong><code>Antifold Heavy CDR 변이 표</code></strong>에서 원본(<code>Origin</code>) 대비 각 후보(<code>Seq 1</code>~<code>Seq 10</code>)의 <strong>CDR-H1(파랑) · H2(노랑) · H3(보라)</strong> 위치별 치환 잔기와 점수(<strong><code>perplexity</code></strong> — 숫자가 낮을수록 구조에 자연스럽게 맞는 서열, <strong>서열 복원율</strong> — 원본과 같은 아미노산 비율 %)를 확인합니다.</li>
+<li>가장 점수가 좋은 상위 후보 <strong>2개</strong>의 서열을 다시 <strong>ABodyBuilder3</strong> 또는 <strong>Boltz-2</strong>(<code>구조 template 사용 = Off</code>)에 넣어 재예측하고, 원래 <code>1VFB</code> Fv 골격(백본) 모양이 유지되는지(<strong>Cα RMSD</strong>) 확인합니다.</li>
+</ol></div></div>
+<h2 id="sec-4">정리하기</h2>
+<ol>
+<li><strong>체인·CDR 정의</strong>: <code>1VFB</code>의 체인 구성(VL/VH/항원), 사용한 넘버링 체계(IMGT 또는 Chothia), CDR-H3 잔기 번호 구간과 원본 서열을 기록합니다.</li>
+<li><strong>영역별 신뢰도 비교</strong>: Fv 예측 결과에서 <strong>프레임워크 평균 pLDDT</strong>와 <strong>CDR-H3 평균 pLDDT</strong>가 얼마나 다른지, 실험 구조 대비 전체 RMSD와 CDR-H3 국소 RMSD가 어떻게 다른지 비교합니다.</li>
+<li><strong>CDR-H3 역설계 결과</strong>: 생성된 후보 5개의 CDR-H3 서열을 원본과 나란히 적어 보고, 서열 복원율(%)과 모델 점수를 정리합니다.</li>
+<li><strong>재접힘 검증</strong>: 상위 후보 2개를 재예측했을 때 백본 RMSD와 CDR-H3 pLDDT가 잘 유지되는지 확인하고, 가장 유망한 후보 1개와 그 이유를 적어 봅니다.</li>
+</ol><script type="application/json" id="fasta-data">{"1VFB": ">1VFB_3|Chain C|HEN EGG WHITE LYSOZYME|Gallus gallus (9031)\nKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL\n>1VFB_2|Chain B|IGG1-KAPPA D1.3 FV (HEAVY CHAIN)|Mus musculus (10090)\nQVQLQESGPGLVAPSQSLSITCTVSGFSLTGYGVNWVRQPPGKGLEWLGMIWGDGNTDYNSALKSRLSISKDNSKSQVFLKMNSLHTDDTARYYCARERDYRLDYWGQGTTLTVSS\n>1VFB_1|Chain A|IGG1-KAPPA D1.3 FV (LIGHT CHAIN)|Mus musculus (10090)\nDIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSGSGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK"}</script></article><div class="pager"><a href="01-3.html">&larr; 단백질-소분자 복합체 예측 기초</a><a href="index.html">전체 목록</a><a href="02-1.html">구조 예측 벤치마크 세트 구성 &rarr;</a></div>
+<footer class="site">
+  <span>Curieus · AI drug development practice</span>
+  <a href="glossary.html">용어집</a>
+</footer>
+</div>
+</body>
+</html>

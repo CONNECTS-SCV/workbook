@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-1 · 작용기 변화와 ADMET 안전성 비교 · AI drug development practice</title>
+<meta name="description" content="8-1 · 작용기 변화와 ADMET 안전성 비교 — AI drug development practice">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css">
+<script defer src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js"></script>
+<script defer src="assets/aligned_structures.js"></script>
+<script defer src="assets/compare.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <a class="home" href="index.html"><img class="brand-logo-img" src="assets/logo.png" alt="Curieus"><span class="brand-sep">|</span><span class="brand">AI drug development practice</span></a>
+  <div class="header-acts">
+    <a class="nav-btn" href="index.html">전체 목록</a>
+    <a class="nav-btn" href="glossary.html">용어집</a>
+    <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
+  </div>
+</header>
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 약물 안전성</nav><span class="badge lv-basic">기초</span></div><h1 class="doc">8-1 · 작용기 변화와 ADMET 안전성 비교</h1><p class="doc-sub">Terfenadine과 Fexofenadine의 hERG·BBB 안전성 차이 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<h2 id="sec-1">개념 이해</h2>
+<p>신약 후보 분자가 표적 단백질에 아무리 강하게 결합해도, 사람 몸에 들어갔을 때 <strong>심장 독성</strong>을 일으키거나 원치 않는 장기에 쌓이면 의약품이 될 수 없습니다. 신약개발에서는 약물의 체내 거동과 독성을 통틀어 <strong>ADMET</strong>(흡수 Absorption · 분포 Distribution · 대사 Metabolism · 배설 Excretion · 독성 Toxicity)라고 부릅니다.</p>
+<p>대표적인 교과서 사례가 항히스타민제 <strong>Terfenadine</strong>과 <strong>Fexofenadine</strong>(알레그라)입니다. 두 분자는 전체 골격이 똑같고 한쪽 끝의 <strong>메틸기(<code>-CH₃</code>) 하나가 카복실기(<code>-COOH</code>)로 바뀐 것</strong>만 다릅니다. 그런데 Terfenadine은 심장의 <strong>hERG 칼륨 채널</strong>을 막아 치명적인 부정맥을 일으켜 시장에서 퇴출된 반면, 체내 활성 대사체인 Fexofenadine은 hERG 위험이 크게 줄고 <strong>뇌혈관장벽(BBB)</strong>도 거의 통과하지 못해 "졸리지 않고 안전한 항히스타민제"로 자리 잡았습니다.</p>
+<figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/admet-terf-fexo.jpg?v=96f000ff" alt="Terfenadine과 Fexofenadine의 2D 골격 비교. 말단 메틸기(-CH3)가 카복실기(-COOH)로 바뀌면서 극성이 높아져 hERG 심장독성 위험과 뇌혈관장벽(BBB) 투과가 함께 낮아집니다." loading="lazy"></div><figcaption>Terfenadine과 Fexofenadine의 2D 골격 비교. 말단 메틸기(-CH3)가 카복실기(-COOH)로 바뀌면서 극성이 높아져 hERG 심장독성 위험과 뇌혈관장벽(BBB) 투과가 함께 낮아집니다.<div class="fig-ref">참고문헌: Pratt et al., <em>Am. J. Cardiol.</em> 83(10), 1451–1454 (1999); Swanson et al., <em>Bioinformatics</em> 40(7), btae416 (2024).</div></figcaption></figure>
+<figure class="mol compare-fig" data-compare="admet"><div class="fig-head"><span class="fig-badge fig-badge-3d">2D · 3D 구조 비교</span><span class="fig-links">정렬된 2D 골격 · 3D Mol* 전환</span></div><div class="compare-bar"><div class="compare-togs"><label class="compare-tog"><input type="checkbox" data-slot="a" checked><span class="compare-swatch" style="background:#94a3b8"></span>Terfenadine (hERG 0.976)</label><label class="compare-tog"><input type="checkbox" data-slot="b" checked><span class="compare-swatch" style="background:#0d9488"></span>Fexofenadine (BBB 0.168)</label></div><div class="compare-acts"><button type="button" class="compare-btn primary" data-mode-btn="2d">2D 구조</button><button type="button" class="compare-btn" data-mode-btn="3d">3D Mol*</button></div></div><div class="compare-2d"></div><div class="compare-canvas" style="display:none"><p class="mol-note">3D 비교 구조를 불러오는 중…</p></div><figcaption>동일한 2D 좌표로 정렬한 Terfenadine(회색)과 Fexofenadine(청록 하이라이트: -COOH)의 화학 구조입니다. 상단 버튼으로 2D 구조 비교와 3D Mol* 겹쳐 보기(RMSD 0.03 Å)를 전환하며 카복실기 하나의 차이를 확인해 보세요.</figcaption></figure>
+<h2 id="sec-2">준비물</h2>
+<p>비교 실험에 사용할 실제 의약품 6종의 <strong>SMILES</strong> 목록입니다. 아래 표를 CSV 파일(<code>admet_drug_pairs.csv</code>)로 저장해 한 번에 업로드합니다.</p>
+<pre><code class="language-csv">name,smiles
+Terfenadine,CC(C)(C)C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O
+Fexofenadine,CC(C)(C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O)C(=O)O
+Cisapride,COC1CN(CCC1NC(=O)C2=CC(=C(C=C2OC)N)Cl)CCCOC3=CC=C(C=C3)F
+Cetirizine,C1CN(CCN1CCOCC(=O)O)C(C2=CC=CC=C2)C3=CC=C(C=C3)Cl
+Troglitazone,CC1=C(C2=C(CCC(O2)(C)COC3=CC=C(C=C3)CC4C(=O)NC(=O)S4)C(=C1O)C)C
+Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
+</code></pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">약물 쌍</th>
+<th class="nw">비교 목적</th>
+<th class="nw">실제 임상 배경</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terfenadine</strong> vs <strong>Fexofenadine</strong></td>
+<td class="nw">hERG · BBB 변화</td>
+<td>심장독성 퇴출 vs 안전한 활성 대사체(알레그라)</td>
+</tr>
+<tr>
+<td><strong>Cisapride</strong> vs <strong>Cetirizine</strong></td>
+<td class="nw">다중 독성 경보 비교</td>
+<td>hERG 퇴출 위장관약 vs 안전한 2세대 항히스타민제</td>
+</tr>
+<tr>
+<td><strong>Troglitazone</strong> vs <strong>Pioglitazone</strong></td>
+<td class="nw">AI 모델의 오탐 한계 확인</td>
+<td>간독성(DILI) 퇴출 vs 같은 계열의 안전한 당뇨약</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec-3">실습하기</h2>
+<ol>
+<li><strong>ADMET-AI 일괄 실행</strong>: Curieus에서 <strong>ADMET-AI</strong>를 열고, 위 6종이 담긴 <code>admet_drug_pairs.csv</code>를 업로드합니다(<code>smiles_column_name = smiles</code>).</li>
+<li><strong>핵심 지표 뜻과 판단 기준 이해하기</strong>: 결과 파일(<code>preds.csv</code>)에는 수십 개 열이 나오는데, 아래 6개 핵심 지표부터 먼저 읽습니다.</li>
+</ol>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">지표</th>
+<th class="nw">무엇을 뜻하나</th>
+<th class="nw">읽는 기준 (Curieus 기준)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw"><strong><code>logP</code></strong></td>
+<td class="nw">기름(지질)에 녹는 정도(지용성)</td>
+<td>너무 크면(&gt; 5) 물에 안 녹고 hERG·비특이 독성 위험이 커짐</td>
+</tr>
+<tr>
+<td class="nw"><strong><code>QED</code></strong></td>
+<td class="nw">약물다움 종합 점수 (0–1)</td>
+<td><strong>0.67 이상</strong> 우수 · 0.5–0.67 보통 · 0.5 미만 주의</td>
+</tr>
+<tr>
+<td class="nw"><strong><code>hERG</code></strong></td>
+<td>심장 칼륨 채널 차단 확률 (심장독성)</td>
+<td><strong>0.3 이하 안전</strong> · 0.3–0.5 주의 · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong><code>DILI</code></strong></td>
+<td class="nw">약물 유발 간독성 확률</td>
+<td><strong>0.3 이하 안전</strong> · 0.3–0.5 주의 · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong><code>ClinTox</code></strong></td>
+<td class="nw">임상 독성 실패 확률</td>
+<td><strong>0.3 이하 안전</strong> · 0.3–0.5 주의 · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong><code>BBB_Martins</code></strong></td>
+<td class="nw">뇌혈관장벽(BBB) 투과 확률</td>
+<td>뇌 질환 약물은 높아야 유리, 항히스타민제처럼 뇌 부작용(졸음)을 피해야 하면 <strong>0.3 이하</strong>가 유리</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li><strong>Curieus 실행 결과 확인 및 대조</strong>: 직접 실행한 <code>preds.csv</code>가 아래 기준 결과와 일치하는지 확인하면서 약물 쌍을 비교합니다.</li>
+</ol>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">약물</th>
+<th class="nw">임상 배경</th>
+<th style="text-align: right;">logP</th>
+<th style="text-align: right;">QED</th>
+<th style="text-align: right;">hERG (↓)</th>
+<th style="text-align: right;">DILI (↓)</th>
+<th style="text-align: right;">ClinTox (↓)</th>
+<th style="text-align: right;">BBB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw"><strong>Terfenadine</strong></td>
+<td class="nw">hERG 심장독성 퇴출</td>
+<td style="text-align: right;">6.45</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;"><strong>0.976</strong></td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.227</td>
+<td style="text-align: right;"><strong>0.638</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>Fexofenadine</strong></td>
+<td class="nw">안전 대사체(알레그라)</td>
+<td style="text-align: right;">5.51</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;"><strong>0.682</strong></td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;"><strong>0.168</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>Cisapride</strong></td>
+<td class="nw">hERG 심장독성 퇴출</td>
+<td style="text-align: right;">3.36</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;"><strong>0.973</strong></td>
+<td style="text-align: right;"><strong>0.505</strong></td>
+<td style="text-align: right;"><strong>0.668</strong></td>
+<td style="text-align: right;">0.909</td>
+</tr>
+<tr>
+<td class="nw"><strong>Cetirizine</strong></td>
+<td class="nw">안전한 2세대 항히스타민</td>
+<td style="text-align: right;">3.15</td>
+<td style="text-align: right;"><strong>0.70</strong></td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.422</td>
+<td style="text-align: right;">0.721</td>
+</tr>
+<tr>
+<td class="nw"><strong>Troglitazone</strong></td>
+<td class="nw">간독성(DILI) 퇴출</td>
+<td style="text-align: right;">4.37</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;"><strong>0.915</strong></td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">0.748</td>
+</tr>
+<tr>
+<td class="nw"><strong>Pioglitazone</strong></td>
+<td class="nw">동일 계열 안전 당뇨약</td>
+<td style="text-align: right;">3.16</td>
+<td style="text-align: right;"><strong>0.83</strong></td>
+<td style="text-align: right;"><strong>0.214</strong></td>
+<td style="text-align: right;"><strong>0.938</strong></td>
+<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.921</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>ADMET 모델의 한계: 유사 골격 오탐 (False Positive)</div><div class="callout-body"><p>실제 실행해 보면 같은 티아졸리딘디온 계열인 <strong>Troglitazone(0.915)</strong>과 <strong>Pioglitazone(0.938)</strong> 모두 DILI 위험이 매우 높게 나옵니다. 딥러닝 ADMET 모델은 구조 골격 패턴에 민감해서, 비슷한 계열의 안전한 약물에도 보수적으로 높은 독성 확률을 줄 수 있습니다. 따라서 ADMET 점수는 <strong>절대적인 합격·불합격 판정이 아니라 우선순위와 위험 신호를 잡는 스크리닝 도구</strong>로 써야 합니다.</p></div></aside>
+<h3>결과 지표 읽는 법 (ADMET-AI 기준)</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">지표</th>
+<th class="nw">의미</th>
+<th class="nw">읽는 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw"><strong>logP</strong></td>
+<td class="nw">지용성(기름에 녹는 정도)</td>
+<td>너무 높으면(&gt; 5) 용해도가 떨어지고 hERG·비특이 결합 위험 증가</td>
+</tr>
+<tr>
+<td class="nw"><strong>QED</strong></td>
+<td class="nw">약물 유사성 종합 점수 (0–1)</td>
+<td><strong>0.67 이상</strong> 우수 · 0.5–0.67 보통 · 0.5 미만 주의</td>
+</tr>
+<tr>
+<td class="nw"><strong>hERG</strong></td>
+<td>심장 칼륨 채널 억제(부정맥·심장독성) 확률 (0–1)</td>
+<td><strong>0.3 이하 안전</strong> · 0.3–0.5 주의 · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>DILI</strong></td>
+<td>약물 유발 간독성(Drug-Induced Liver Injury) 확률 (0–1)</td>
+<td><strong>0.3 이하 안전</strong> · 0.3–0.5 주의 · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>ClinTox</strong></td>
+<td>임상시험 독성 탈락 확률 (0–1)</td>
+<td><strong>0.3 이하 안전</strong> · <strong>0.5 초과 고위험</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>BBB_Martins</strong></td>
+<td>뇌혈관장벽(Blood-Brain Barrier) 투과 확률 (0–1)</td>
+<td>뇌 질환 약은 <strong>0.7 이상</strong> 유리 · 항히스타민제처럼 말초 약은 <strong>0.3 이하</strong>여야 졸음 부작용 감소</td>
+</tr>
+</tbody>
+</table></div>
+<details class="result-preview">
+<summary>예시 실행 결과 미리보기 — Curieus ADMET-AI 실측값 (6종 비교표)</summary>
+<p><strong>파이프라인 연결</strong>: <code>admet_drug_pairs.csv</code> 업로드 → <code>ADMET-AI</code> (<code>inputType=file</code>, <code>smiles_column_name=smiles</code>) → <code>preds.csv</code></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th class="nw">약물</th>
+<th class="nw">임상 배경</th>
+<th style="text-align: right;">logP</th>
+<th style="text-align: right;">QED</th>
+<th style="text-align: right;">hERG (↓)</th>
+<th style="text-align: right;">DILI (↓)</th>
+<th style="text-align: right;">ClinTox (↓)</th>
+<th style="text-align: right;">BBB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nw"><strong>Terfenadine</strong></td>
+<td class="nw">hERG 심장독성 퇴출</td>
+<td style="text-align: right;">6.45</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;"><strong>0.976</strong></td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.227</td>
+<td style="text-align: right;"><strong>0.638</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>Fexofenadine</strong></td>
+<td class="nw">안전 대사체 (알레그라)</td>
+<td style="text-align: right;">5.51</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;"><strong>0.682 (↓0.29)</strong></td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.137</td>
+<td style="text-align: right;"><strong>0.168 (↓0.47)</strong></td>
+</tr>
+<tr>
+<td class="nw"><strong>Cisapride</strong></td>
+<td class="nw">hERG 심장독성 퇴출</td>
+<td style="text-align: right;">3.36</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;"><strong>0.973</strong></td>
+<td style="text-align: right;"><strong>0.505</strong></td>
+<td style="text-align: right;"><strong>0.668</strong></td>
+<td style="text-align: right;">0.909</td>
+</tr>
+<tr>
+<td class="nw"><strong>Cetirizine</strong></td>
+<td class="nw">안전 2세대 항히스타민</td>
+<td style="text-align: right;">3.15</td>
+<td style="text-align: right;"><strong>0.70</strong></td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">0.107</td>
+<td style="text-align: right;">0.422</td>
+<td style="text-align: right;">0.721</td>
+</tr>
+<tr>
+<td class="nw"><strong>Troglitazone</strong></td>
+<td class="nw">간독성(DILI) 퇴출</td>
+<td style="text-align: right;">4.37</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;"><strong>0.915</strong></td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">0.748</td>
+</tr>
+<tr>
+<td class="nw"><strong>Pioglitazone</strong></td>
+<td class="nw">안전 당뇨약</td>
+<td style="text-align: right;">3.16</td>
+<td style="text-align: right;"><strong>0.83</strong></td>
+<td style="text-align: right;"><strong>0.214</strong></td>
+<td style="text-align: right;"><strong>0.938*</strong></td>
+<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.921</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>*Pioglitazone은 실제 임상에서 안전하게 쓰인 약물이지만 Troglitazone과 골격이 유사해 모델이 DILI를 높게 예측(오탐 사례).</em></p>
+</details>
+<h2 id="sec-4">정리하기</h2>
+<ol>
+<li><strong>작용기 하나의 효과</strong>: Terfenadine에 카복실기(<code>-COOH</code>)가 하나 추가되면서 <code>logP</code>, <code>hERG</code>, <code>BBB_Martins</code>가 각각 어떻게 변했나요? Fexofenadine이 "졸리지 않는 항히스타민제"가 된 이유를 <code>BBB_Martins</code> 수치(<code>0.638 → 0.168</code>)로 설명해 보세요.</li>
+<li><strong>종합 리스크 판단</strong>: 6종 중 <code>hERG</code>, <code>DILI</code>, <code>ClinTox</code> 세 지표가 모두 0.5를 넘어 가장 위험 신호가 뚜렷한 약물은 무엇인가요?</li>
+<li><strong>모델 결과 비판적 읽기</strong>: <code>Pioglitazone</code>의 <code>hERG(0.214)</code>와 <code>QED(0.825)</code>는 우수한데 <code>DILI(0.938)</code>만 높게 나온 이유를 바탕으로, AI 독성 예측 결과를 신약개발 현장에서 어떻게 해석해야 할지 정리해 봅니다.</li>
+</ol></article><div class="pager"><a href="07-2.html">&larr; 소분자 약물 내성 변이 분석</a><a href="index.html">전체 목록</a><span>마지막 문제</span></div>
+<footer class="site">
+  <span>Curieus · AI drug development practice</span>
+  <a href="glossary.html">용어집</a>
+</footer>
+</div>
+</body>
+</html>
