@@ -348,6 +348,9 @@ td code { font-size: .8125rem; white-space: nowrap; word-break: normal; }
   object-fit: contain;
   display: block;
 }
+.toc-body {
+  padding: .1rem .45rem .25rem;
+}
 .toc-meta-row {
   display: flex;
   align-items: center;
