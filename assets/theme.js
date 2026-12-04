@@ -77,6 +77,51 @@
 
     // Glossary live search
     var gSearch = document.getElementById('glossary-search');
+
+    // Collapsible right sidebar TOC: hover to peek, click to pin, keep active group open
+    var sideGrps = document.querySelectorAll('details.side-toc-grp');
+    if (sideGrps.length) {
+      Array.prototype.forEach.call(sideGrps, function (det) {
+        var timer = null;
+        var sum = det.querySelector('summary');
+        if (sum) {
+          sum.addEventListener('click', function () {
+            if (det.getAttribute('data-pinned') === '1' && det.open) {
+              det.removeAttribute('data-pinned');
+            } else {
+              det.setAttribute('data-pinned', '1');
+            }
+          });
+        }
+        det.addEventListener('mouseenter', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { det.open = true; }, 110);
+        });
+        det.addEventListener('mouseleave', function () {
+          clearTimeout(timer);
+          if (det.getAttribute('data-pinned') !== '1') {
+            timer = setTimeout(function () { det.open = false; }, 180);
+          }
+        });
+      });
+      var allBtn = document.querySelector('.side-toc-all');
+      if (allBtn) {
+        allBtn.addEventListener('click', function () {
+          var expand = allBtn.getAttribute('data-all') !== '1';
+          allBtn.setAttribute('data-all', expand ? '1' : '0');
+          allBtn.textContent = expand ? '접기' : '전체 펼치기';
+          Array.prototype.forEach.call(sideGrps, function (det) {
+            if (expand) {
+              det.open = true;
+              det.setAttribute('data-pinned', '1');
+            } else if (!det.classList.contains('is-current')) {
+              det.open = false;
+              det.removeAttribute('data-pinned');
+            }
+          });
+        });
+      }
+    }
     if (gSearch) {
       gSearch.addEventListener('input', function () {
         var q = gSearch.value.trim().toLowerCase();
