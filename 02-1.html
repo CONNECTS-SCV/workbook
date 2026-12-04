@@ -17,7 +17,7 @@
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
   <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
 </header>
-<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 2 · 나노바디</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">2-1 · 나노바디 구조 예측</h1><p class="doc-sub">실험 구조가 없는 나노바디의 CDR3 신뢰도 판단하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 나노바디</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">2-1 · 나노바디 구조 예측</h1><p class="doc-sub">실험 구조가 없는 나노바디의 CDR3 신뢰도 판단하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p>실습 <code>0-4</code>에서 살펴본 일반 항체(IgG)는 중쇄 두 개와 경쇄 두 개로 이루어진 약 150 kDa(<strong>kDa(킬로달톤)</strong>은 단백질 분자량 단위)의 큰 단백질입니다. 반면 낙타·알파카 같은 낙타과 동물은 경쇄 없이 중쇄만으로 된 항체를 함께 가지고 있으며, 이 항체의 가변영역 하나만 떼어낸 것이 <strong>나노바디(nanobody, VHH)</strong>입니다. 약 <strong>15 kDa</strong>으로 일반 항체의 10분의 1 크기이고 사슬이 하나뿐이라 구조 예측과 설계에서 다루기 쉽습니다.</p>
 <p>CDR 중에서도 <strong>CDR3</strong>는 길이와 형태가 항체마다 크게 다릅니다. 루프는 프레임워크보다 유연해서, 예측 구조에서도 프레임워크 쪽 좌표보다 신뢰하기 어려운 경우가 많습니다. 이번 실습에서는 <strong>실제 실험 구조가 아직 공개되지 않은 특허 나노바디 서열</strong>을 예측한 뒤, 정답 구조가 없을 때 <strong>CDR3 좌표를 다음 단계(도킹)에 써도 될지 스스로 근거를 세워 판단</strong>해 봅니다.</p>

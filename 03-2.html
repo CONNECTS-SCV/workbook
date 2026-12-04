@@ -14,7 +14,7 @@
   <a class="home" href="index.html"><span class="brand">AI drug development practice</span></a>
   <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
 </header>
-<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 3 · 종간 선택성</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">3-2 · 종 선택성 바인더 설계</h1><p class="doc-sub">특정 종에만 결합하는 바인더를 설계하고 선택성 평가하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 종간 선택성</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">3-2 · 종 선택성 바인더 설계</h1><p class="doc-sub">특정 종에만 결합하는 바인더를 설계하고 선택성 평가하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p><strong>바인더(binder)</strong>는 목표 표적 단백질에 딱 달라붙도록 만든 단백질 분자입니다. 항체나 나노바디처럼 자연에 있는 형태를 쓸 수도 있고, 자연에 없던 작은 단백질을 AI로 처음부터 새로 만들어 쓸 수도 있습니다. 후자를 <strong>de novo(신규) 설계</strong>라고 합니다.</p>
 <p>바인더 설계 AI에는 표적 3D 구조와 함께 "표면의 이 자리에 붙는 분자를 만들어 줘"라는 지정이 들어갑니다. 이때 지정하는 표적 표면의 핵심 잔기를 <strong>핫스팟(hotspot)</strong>이라고 합니다. 설계 모델은 보통 한 번에 수십~수백 개의 후보를 생성하며, 그중 실제로 잘 접히고 결합할 만한 후보만 추리는 <strong>필터링</strong> 단계가 반드시 필요합니다.</p>
