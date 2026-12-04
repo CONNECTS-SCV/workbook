@@ -20,7 +20,7 @@
 <div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 벤치마크</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">1 · 구조 예측 벤치마크 세트 구성</h1><p class="doc-sub">조건에 따라 예측 모델의 차이를 구분하는 벤치마크 세트 만들기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p><strong>벤치마크 세트(benchmark set)</strong>는 여러 AI 구조 예측 모델의 실력을 공정하게 비교하기 위해 미리 골라 둔 시험지 같은 단백질 묶음입니다. 정답에 해당하는 <strong>실험 구조(native structure)</strong>가 이미 알려진 단백질들을 고른 뒤, AI에는 서열만 주고 예측하게 해 실험 구조와 얼마나 비슷한지 점수로 비교합니다.</p>
-<p>실습 <code>0-1</code>에서 경험했듯, 구조 예측의 정확도는 모델 종류뿐 아니라 <strong>입력 조건</strong>에도 크게 달라집니다.
+<p>실습 <a href="00-1.html"><code>0-1</code></a>에서 경험했듯, 구조 예측의 정확도는 모델 종류뿐 아니라 <strong>입력 조건</strong>에도 크게 달라집니다.
 - <strong>MSA(다중 서열 정렬)</strong>: 자연계 여러 생물에 비슷한 친척 서열(<strong>호몰로그</strong>)이 많으면 MSA가 두껍고, 적으면 얇습니다. 진화 과정에서 함께 변해 온 <strong>공진화(co-evolution)</strong> 자리들이 드러나기 때문에 접힘을 맞히는 데 큰 도움이 됩니다. 반면 사람이 컴퓨터로 처음부터 만든 <strong>설계 단백질(de novo protein)</strong>은 자연에 친척이 없어 MSA가 거의 비어 있지만, 접힘 구조 자체는 단순한 경우가 많습니다.
 - <strong>템플릿(template)</strong>: 비슷한 기존 3D 구조를 참고 자료로 넣어 주는 기능입니다. 순수 예측력을 보려면 템플릿을 끄고 비교합니다.</p>
 <p>예측 구조와 실험 구조를 비교할 때는 <strong>RMSD(Å)</strong> 외에도 단백질 크기와 무관하게 <code>0~1</code> 사이로 전체 모양 일치도를 재는 <strong>TM-score</strong>(보통 <code>0.5</code> 이상이면 같은 접힘, <code>0.9</code> 이상이면 거의 일치)나 <strong>GDT-TS</strong> 같은 <strong>정확도 지표</strong>를 씁니다. 모델이 정답을 모른 채 스스로 매기는 <strong>pLDDT(신뢰도)</strong>와는 전혀 다른 값입니다. 또한 같은 조건으로 여러 번 돌려도 미세하게 결과가 달라지므로, 반복 실행에서 생기는 <strong>측정 오차(흔들림의 폭)</strong>를 먼저 재 두어야 점수 차이가 진짜 차이인지 판단할 수 있습니다.</p>

@@ -17,13 +17,13 @@
 <div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 숨은 포켓</nav><span class="badge lv-adv">심화</span></div><h1 class="doc">5-2 · 숨은 포켓 결합 분자 설계</h1><p class="doc-sub">예측된 숨은 포켓에 결합하는 새로운 분자 설계하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p>단백질의 3D 포켓 모양과 안쪽 벽을 이루는 아미노산의 성질을 보고, 그 자리에 딱 들어맞는 약물 분자를 만드는 방식을 <strong>구조 기반 설계(structure-based drug design, SBDD)</strong>라고 합니다.</p>
-<p>하지만 실습 <code>5-1</code>에서 찾은 <strong>숨은 포켓</strong>에는 까다로운 점이 하나 더 있습니다. 그 열린 포켓은 실험 구조가 아니라 <strong>AI 예측으로 만들어 낸 좌표</strong>에만 존재합니다. 따라서 그 포켓에 맞춰 새 분자를 설계했더라도, 실제 단백질에 그 분자가 다가갔을 때 정말로 포켓을 열면서 결합할지는 따로 확인해야 합니다. 이렇게 리간드가 결합하면서 단백질의 모양이 함께 바뀌는 현상을 <strong>유도 적합(induced fit)</strong>이라고 합니다.</p>
+<p>하지만 실습 <a href="05-1.html"><code>5-1</code></a>에서 찾은 <strong>숨은 포켓</strong>에는 까다로운 점이 하나 더 있습니다. 그 열린 포켓은 실험 구조가 아니라 <strong>AI 예측으로 만들어 낸 좌표</strong>에만 존재합니다. 따라서 그 포켓에 맞춰 새 분자를 설계했더라도, 실제 단백질에 그 분자가 다가갔을 때 정말로 포켓을 열면서 결합할지는 따로 확인해야 합니다. 이렇게 리간드가 결합하면서 단백질의 모양이 함께 바뀌는 현상을 <strong>유도 적합(induced fit)</strong>이라고 합니다.</p>
 <p>이번 실습에서는 설계한 신규 분자를 두 가지 방법으로 교차 검증합니다.
 - <strong>코폴딩(Boltz-2 등)</strong>: 설계한 분자를 닫힌 단백질 서열과 함께 넣어, 포켓이 실제로 열린 형태로 접히는지 확인합니다.
 - <strong>도킹</strong>: 보통 단백질 구조를 고정해 두고 분자만 움직여 결합 점수를 계산합니다. 닫힌 구조에 도킹하면 포켓이 열리는 현상을 반영하지 못하므로 <strong>코폴딩 결과와 도킹 결과가 서로 어긋날 수 있습니다.</strong> 두 결과의 차이를 해석하는 것이 이 실습의 핵심입니다.</p>
 <figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/induced-fit-design.jpg" alt="닫힌 키나아제 포켓에 신규 설계 분자가 결합하면서 활성화 루프가 열리고 숨은 포켓에 안착하는 유도 적합(induced fit) 검증 개념." loading="lazy"></div><figcaption>닫힌 키나아제 포켓에 신규 설계 분자가 결합하면서 활성화 루프가 열리고 숨은 포켓에 안착하는 유도 적합(induced fit) 검증 개념.<div class="fig-ref">참고문헌: Koshland, <em>PNAS</em> 44, 98–104 (1958) (Induced fit); Wohlwend et al., <em>bioRxiv</em> (2024) (Boltz-1).</div></figcaption></figure>
 <h2 id="sec-2">준비물</h2>
-<p>실습 <code>5-1</code>의 결과를 그대로 이어서 사용합니다.</p>
+<p>실습 <a href="05-1.html"><code>5-1</code></a>의 결과를 그대로 이어서 사용합니다.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -34,15 +34,15 @@
 <tbody>
 <tr>
 <td class="nw">포켓이 열린 타깃 구조</td>
-<td><code>5-1</code> 앙상블에서 열린 포켓 기준을 통과한 구조</td>
+<td><a href="05-1.html"><code>5-1</code></a> 앙상블에서 열린 포켓 기준을 통과한 구조</td>
 </tr>
 <tr>
 <td class="nw">포켓 정의</td>
-<td><code>5-1</code>에서 정한 포켓 판정 기준과 구성 잔기 목록</td>
+<td><a href="05-1.html"><code>5-1</code></a>에서 정한 포켓 판정 기준과 구성 잔기 목록</td>
 </tr>
 <tr>
 <td class="nw">닫힌 기준 구조</td>
-<td><code>2HZI</code> (또는 <code>5-1</code>에서 선택한 막힌 구조)</td>
+<td><code>2HZI</code> (또는 <a href="05-1.html"><code>5-1</code></a>에서 선택한 막힌 구조)</td>
 </tr>
 </tbody>
 </table></div>
@@ -50,9 +50,9 @@
 <h2 id="sec-3">실습하기</h2>
 <aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>활용할 수 있는 도구 팁</div><div class="callout-body"><p>신규 분자 생성은 Curieus의 소분자·펩타이드 생성 모델, 유도 적합 확인은 <strong>Boltz-2</strong> 코폴딩, 도킹 비교는 <strong>GNINA / DiffDock</strong> 등을 활용해 볼 수 있습니다.</p></div></aside>
 <ol>
-<li><strong>설계 타깃 구조 선정</strong>: <code>5-1</code> 앙상블에서 포켓이 잘 열린 구조 1개를 고르고, 전체 앙상블 중 얼마나 드문 상태인지와 고른 이유를 메모합니다.</li>
+<li><strong>설계 타깃 구조 선정</strong>: <a href="05-1.html"><code>5-1</code></a> 앙상블에서 포켓이 잘 열린 구조 1개를 고르고, 전체 앙상블 중 얼마나 드문 상태인지와 고른 이유를 메모합니다.</li>
 <li><strong>신규 결합 분자 설계</strong>: 고른 열린 포켓을 대상으로 새로운 분자(소분자 또는 펩타이드)를 생성하고, 물성·결합 기준으로 상위 후보를 추립니다.</li>
-<li><strong>코폴딩으로 유도 적합 확인</strong>: 설계한 분자를 <strong>ABL1 서열</strong>과 함께 <code>5-1</code>과 같은 코폴딩 설정으로 예측해, 리간드 없을 때와 달리 <strong>숨은 포켓이 실제로 열리는지</strong> 확인합니다.</li>
+<li><strong>코폴딩으로 유도 적합 확인</strong>: 설계한 분자를 <strong>ABL1 서열</strong>과 함께 <a href="05-1.html"><code>5-1</code></a>과 같은 코폴딩 설정으로 예측해, 리간드 없을 때와 달리 <strong>숨은 포켓이 실제로 열리는지</strong> 확인합니다.</li>
 <li><strong>도킹 평가 및 결과 비교</strong>: 같은 분자를 도킹으로도 평가해 보고, 3단계 코폴딩 결과와 일치하는지 또는 어긋나는지 비교합니다.</li>
 <li><strong>이매티닙과의 결합 양식 비교</strong>: 설계한 분자와 기존 약물 이매티닙(<code>2HYY</code>)이 포켓 안에서 어떤 잔기와 닿는지, 활성화 루프 위치가 비슷한지 3D 뷰어에서 비교합니다.</li>
 </ol>
