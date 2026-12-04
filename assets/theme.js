@@ -75,6 +75,23 @@
       });
     }
 
+    // Glossary live search
+    var gSearch = document.getElementById('glossary-search');
+    if (gSearch) {
+      gSearch.addEventListener('input', function () {
+        var q = gSearch.value.trim().toLowerCase();
+        Array.prototype.forEach.call(document.querySelectorAll('.gloss-sec'), function (sec) {
+          var visible = 0;
+          Array.prototype.forEach.call(sec.querySelectorAll('.gloss-item'), function (item) {
+            var match = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+            item.style.display = match ? '' : 'none';
+            if (match) { visible++; }
+          });
+          sec.style.display = visible > 0 ? '' : 'none';
+        });
+      });
+    }
+
     // Add copy buttons to <pre> blocks
     Array.prototype.forEach.call(document.querySelectorAll('article.doc-body pre'), function (pre) {
       var wrap = document.createElement('div');
