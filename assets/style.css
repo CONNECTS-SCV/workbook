@@ -491,6 +491,9 @@ details.result-preview > .tablewrap {
 td[style*="right"], th[style*="right"] {
   white-space: nowrap;
 }
+p code, li code {
+  white-space: nowrap;
+}
 .compare-2d {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

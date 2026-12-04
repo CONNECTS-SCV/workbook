@@ -42,118 +42,65 @@
 <aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>PDB 번호 함정 주의 (Thr790 = 1M17의 Thr766)</div><div class="callout-body"><p><code>1M17</code> PDB 파일은 신호 펩타이드(24 aa)가 잘린 성숙 서열 번호를 쓰기 때문에, 논문에서 부르는 <strong>Thr790</strong>이 <code>1M17</code>에서는 <strong>Thr766</strong>(위 314 aa 서열 기준 <strong>95번째</strong>), 핵심 힌지 잔기 <strong>Met793</strong>은 <strong>Met769</strong>(서열 <strong>98번째</strong>)에 해당합니다. PDB 번호만 보고 790번을 바꾸면 엉뚱한 자리가 변이되니 반드시 모티프(<code>QLITQLMP</code>)를 확인하세요.</p></div></aside>
 <h2 id="sec-3">실습하기</h2>
 <ol>
-<li><strong>WT / T790M + Erlotinib 코폴딩</strong>: Curieus에서 <strong>Boltz</strong>를 열고, 단백질 서열(WT 또는 T790M)과 소분자 리간드(<code>CCD: AQ4</code>)를 함께 입력합니다.
-   - 옵션에서 <strong>Binding Affinity Calculation = ON</strong> (리간드 체인 <code>B</code>)을 켜고 두 작업을 실행합니다.</li>
-<li><strong>친화도 및 정렬 신뢰도 비교</strong>: 두 결과의 <code>affinity_Boltz2.csv</code>와 <code>confidence_Boltz2_model.csv</code>에서 <code>affinity_pred_value</code>(낮을수록 강결합), <code>affinity_probability_binary</code>, <code>complex_iPAE</code>를 비교 기록합니다.</li>
-<li><strong>PLIP 비공유 상호작용 분석</strong>: 두 예측 구조(<code>Boltz2_model_0_plddt_colored.pdb</code>)를 각각 <strong>PLIP</strong>에 넣고 <code>ligandDefinition = none</code>(HETATM 리간드 자동 탐지)으로 실행합니다.
-   - <code>hydrogen_bonds.csv</code>에서 핵심 힌지 잔기(<code>A_MET98</code> = Met793)와의 수소결합이 유지되는지 확인합니다.
-   - <code>hydrophobic_interactions.csv</code>에서 WT와 T790M의 소수성 접촉 개수, 95번 게이트키퍼 잔기(<code>THR95</code> vs <code>MET95</code>)와의 거리 변화, 그리고 사라진 접촉 잔기를 찾아냅니다.</li>
+<li><strong>WT / T790M + Erlotinib 코폴딩</strong>: Curieus에서 <strong>Boltz</strong>를 열고, 단백질 서열(WT 또는 T790M)과 리간드(<code>CCD: AQ4</code>)를 입력한 뒤 <strong>Binding Affinity Calculation = ON</strong>(체인 <code>B</code>)으로 두 작업을 실행합니다.</li>
+<li><strong>친화도 및 정렬 신뢰도 비교</strong>: 결과 <code>affinity_Boltz2.csv</code>와 <code>confidence_Boltz2_model.csv</code>에서 <code>affinity_pred_value</code>, <code>affinity_probability_binary</code>, <code>complex_iPAE</code>를 기록합니다.</li>
+<li><strong>PLIP 비공유 상호작용 분석</strong>: 두 예측 구조(<code>Boltz2_model_0_plddt_colored.pdb</code>)를 각각 <strong>PLIP</strong>(<code>ligandDefinition = none</code>)에 넣고, <code>hydrogen_bonds.csv</code>(힌지 잔기 <code>A_MET98</code> = Met793)와 <code>hydrophobic_interactions.csv</code>(게이트키퍼 <code>THR95</code> vs <code>MET95</code> 거리 및 접촉 개수)를 비교합니다.</li>
 </ol>
-<h3>단계별 지표 뜻과 Curieus 실행 결과 예시</h3>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th class="nw">사용 모델 · 지표</th>
-<th class="nw">무엇을 뜻하나</th>
-<th style="text-align: right;">WT (Thr790)</th>
-<th style="text-align: right;">T790M (Met790)</th>
-<th class="nw">해석</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Boltz</strong> <code>affinity_pred_value</code></td>
-<td>예측 결합 세기 (<code>log10(IC50 µM)</code>, 낮을수록 강결합)</td>
-<td style="text-align: right;"><strong>-0.659</strong></td>
-<td style="text-align: right;">-0.576</td>
-<td class="nw">T790M에서 결합 약화 방향</td>
-</tr>
-<tr>
-<td><strong>Boltz</strong> <code>affinity_probability_binary</code></td>
-<td>실제 결합할 확률 (0–1, 높을수록 강결합)</td>
-<td style="text-align: right;"><strong>0.779</strong></td>
-<td style="text-align: right;">0.743</td>
-<td class="nw">결합 확률 하락</td>
-</tr>
-<tr>
-<td class="nw"><strong>Boltz</strong> <code>complex_iPAE</code></td>
-<td>단백질-리간드 상대 위치 오차 (Å, 낮을수록 안정)</td>
-<td style="text-align: right;"><strong>3.152 Å</strong></td>
-<td style="text-align: right;">3.304 Å</td>
-<td class="nw">포켓-리간드 정렬 불확실성 증가</td>
-</tr>
-<tr>
-<td><strong>PLIP</strong> 힌지 수소결합 (<code>Met793</code>)</td>
-<td>약물을 포켓에 고정하는 핵심 수소결합</td>
-<td style="text-align: right;">1개 (2.02 Å)</td>
-<td style="text-align: right;">1개 (1.97 Å)</td>
-<td class="nw">힌지 수소결합 자체는 유지</td>
-</tr>
-<tr>
-<td class="nw"><strong>PLIP</strong> 소수성 상호작용</td>
-<td>비극성 접촉 개수 및 게이트키퍼 거리</td>
-<td style="text-align: right;"><strong>6개</strong> (Thr95 3.51 Å)</td>
-<td style="text-align: right;"><strong>5개</strong> (Met95 4.00 Å, Leu149 소실)</td>
-<td>게이트키퍼 거리 밀림 + 접촉 소실</td>
-</tr>
-</tbody>
-</table></div>
-<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>소분자 복합체에서는 왜 OpenMM을 바로 못 쓸까?</div><div class="callout-body"><p>Curieus의 <strong>OpenMM</strong>은 단백질·핵산 역장 기반 최소화 도구라 소분자 리간드(<code>HETATM</code>) 파라미터화를 지원하지 않습니다. 소분자 복합체의 점변이 효과를 볼 때는 <strong>Boltz-2 코폴딩(물리 보정 potential ON) → PLIP 상호작용 분석</strong> 경로를 쓰거나, 단백질(apo)만 OpenMM으로 최소화한 뒤 <strong>GNINA</strong>로 도킹하는 경로를 사용합니다.</p></div></aside>
 <h3>결과 지표 읽는 법</h3>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw">지표 (출처 모델)</th>
+<th class="nw">지표 (모델)</th>
 <th class="nw">의미</th>
 <th class="nw">읽는 기준</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>affinity_pred_value</strong> (Boltz)</td>
-<td>소분자 결합 친화도 예측값 (<code>log10(IC50 µM)</code> 계열)</td>
-<td><strong>값이 낮을수록(더 음수일수록)</strong> 강한 결합</td>
+<td><code>affinity_pred_value</code> (Boltz)</td>
+<td>예측 결합 친화도 (<code>log10(IC50 µM)</code> 계열)</td>
+<td><strong>값이 낮을수록(더 음수일수록)</strong> 강결합</td>
 </tr>
 <tr>
-<td><strong>affinity_probability_binary</strong> (Boltz)</td>
-<td>해당 리간드가 실제 바인더일 확률 (0–1)</td>
-<td class="nw"><strong>높을수록</strong> 결합 가능성이 큼</td>
+<td><code>affinity_probability_binary</code> (Boltz)</td>
+<td class="nw">실제 바인더일 확률 (0–1)</td>
+<td class="nw"><strong>높을수록</strong> 결합 가능성 큼</td>
 </tr>
 <tr>
-<td><strong>complex_iPAE</strong> (Boltz)</td>
-<td>단백질 포켓과 리간드 사이의 상대 배치 오차 (Å)</td>
-<td><strong>낮을수록</strong> 결합 포즈의 정렬 확신이 높음</td>
+<td><code>complex_iPAE</code> (Boltz)</td>
+<td>단백질 포켓과 리간드 간 배치 오차 (Å)</td>
+<td class="nw"><strong>낮을수록</strong> 포즈 정렬 확신 높음</td>
 </tr>
 <tr>
-<td><strong>hydrogen_bonds</strong> (PLIP)</td>
-<td>단백질–리간드 간 수소결합 목록 및 거리 (Å)</td>
-<td>힌지 수소결합(<code>Met793</code>)은 보통 <strong>2.0–3.2 Å</strong> 범위에서 유지</td>
+<td><code>hydrogen_bonds</code> (PLIP)</td>
+<td>단백질–리간드 수소결합 거리 (Å)</td>
+<td>핵심 힌지 결합(<code>Met793</code>) 유지 여부 확인</td>
 </tr>
 <tr>
-<td><strong>hydrophobic_interactions</strong> (PLIP)</td>
-<td>비극성 원자 간 소수성 접촉 목록 및 거리 (Å)</td>
-<td>접촉 개수가 줄거나 거리가 <strong>4.0 Å</strong> 쪽으로 멀어지면 패킹 약화 신호</td>
+<td><code>hydrophobic_interactions</code> (PLIP)</td>
+<td>비극성 원자 간 소수성 접촉 목록 (Å)</td>
+<td>접촉 감소·거리 증가(<code>→ 4.0 Å</code>)는 패킹 약화 신호</td>
 </tr>
 </tbody>
 </table></div>
 <details class="result-preview">
 <summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz → PLIP)</summary>
-<p><strong>파이프라인 연결</strong>: <code>Boltz</code> (<code>affinity=True</code>, <code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>PLIP</code> (<code>ligandDefinition=none</code>, <code>hydrogen_bonds.csv</code>, <code>hydrophobic_interactions.csv</code>)</p>
+<p><strong>파이프라인</strong>: <code>Boltz</code> (<code>affinity=True</code>, <code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>PLIP</code> (<code>ligandDefinition=none</code>, <code>hydrogen_bonds.csv</code>, <code>hydrophobic_interactions.csv</code>)</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw">단계 · 지표</th>
+<th class="nw">항목</th>
 <th style="text-align: right;">WT (Thr790)</th>
 <th style="text-align: right;">T790M (Met790)</th>
-<th class="nw">해석</th>
+<th class="nw">변화 요약</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Boltz <code>affinity_pred_value</code> (↓강결합)</td>
+<td>Boltz <code>affinity_pred_value</code></td>
 <td style="text-align: right;"><strong>-0.659</strong></td>
 <td style="text-align: right;">-0.576</td>
-<td class="nw">변이 후 결합 친화도 약화 방향</td>
+<td class="nw">결합 친화도 약화 방향</td>
 </tr>
 <tr>
 <td>Boltz <code>affinity_probability_binary</code></td>
@@ -165,23 +112,24 @@
 <td class="nw">Boltz <code>complex_iPAE</code></td>
 <td style="text-align: right;"><strong>3.152 Å</strong></td>
 <td style="text-align: right;">3.304 Å</td>
-<td class="nw">포켓–리간드 정렬 불확실성 증가</td>
+<td class="nw">포켓 정렬 불확실성 증가</td>
 </tr>
 <tr>
-<td>PLIP 힌지 수소결합 (<code>Met793</code> / <code>A:MET98</code>)</td>
+<td>PLIP 힌지 수소결합 (<code>Met793</code>)</td>
 <td style="text-align: right;">1개 (2.02 Å)</td>
 <td style="text-align: right;">1개 (1.97 Å)</td>
-<td class="nw">퀴나졸린–힌지 핵심 수소결합 유지</td>
+<td class="nw">핵심 수소결합 유지</td>
 </tr>
 <tr>
-<td class="nw">PLIP 소수성 상호작용</td>
-<td style="text-align: right;"><strong>6개</strong> (<code>Leu23, Lys50×2, Leu93, Thr95 3.51 Å, Leu149 3.95 Å</code>)</td>
-<td style="text-align: right;"><strong>5개</strong> (<code>Met95 4.00 Å ↑</code>, <code>Leu149</code> 소실)</td>
-<td>게이트키퍼 거리 밀림 및 소수성 접촉 감소</td>
+<td class="nw">PLIP 소수성 접촉 수</td>
+<td style="text-align: right;"><strong>6개</strong></td>
+<td style="text-align: right;"><strong>5개</strong></td>
+<td><code>Thr95→Met95</code> 밀림(3.51→4.00 Å) · <code>Leu149</code> 소실</td>
 </tr>
 </tbody>
 </table></div>
 </details>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>소분자 복합체에서는 왜 OpenMM을 바로 못 쓸까?</div><div class="callout-body"><p>Curieus의 <strong>OpenMM</strong>은 단백질·핵산 역장 기반 최소화 도구라 소분자 리간드(<code>HETATM</code>) 파라미터화를 지원하지 않습니다. 소분자 복합체의 점변이 효과를 볼 때는 <strong>Boltz-2 코폴딩(물리 보정 potential ON) → PLIP 상호작용 분석</strong> 경로를 쓰거나, 단백질(apo)만 OpenMM으로 최소화한 뒤 <strong>GNINA</strong>로 도킹하는 경로를 사용합니다.</p></div></aside>
 <h2 id="sec-4">정리하기</h2>
 <ol>
 <li><strong>친화도 변화 방향</strong>: WT 대비 T790M에서 <code>affinity_pred_value</code>, 결합 확률, <code>complex_iPAE</code>는 각각 어느 방향으로 변했나요?</li>

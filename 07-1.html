@@ -45,129 +45,62 @@
 <aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>PDB 번호와 서열 번호가 다른 이유</div><div class="callout-body"><p><code>4ZQK</code> 결정 구조에는 N-말단 앞쪽 잔기가 빠져 있어 PDB 파일의 <strong>132번(Ala132)</strong>이 위 106 aa 서열의 <strong>92번째 자리</strong>에 해당합니다. <code>LAPKAQIK</code> → <code>LAPKLQIK</code>으로 바뀐 위치를 기준으로 확인하면 헷갈리지 않습니다.</p></div></aside>
 <h2 id="sec-3">실습하기</h2>
 <ol>
-<li><strong>WT / A132L 복합체 구조 예측</strong>: Curieus에서 <strong>Boltz</strong>를 열고, <code>PD-L1 + PD-1 WT</code>와 <code>PD-L1 + PD-1 A132L</code> 두 작업을 각각 실행합니다. 결과에서 <code>ipTM</code>, <code>ipSAE</code>, <code>complex_iPAE</code>를 기록합니다.</li>
-<li><strong>OpenMM 에너지 최소화</strong>: 두 예측 결과 파일(<code>Boltz2_model_0_plddt_colored.pdb</code>)을 각각 <strong>OpenMM</strong>에 넣고 기본 구속 최소화(<code>restrain = true</code>, <code>run_md = false</code>)를 실행합니다.
-   - <code>structure_quality.csv</code>에서 최소화 전·후의 <strong>계면 충돌(<code>interchain_serious_clashes</code>)</strong>, <strong>Clashscore</strong>, <strong>MolProbity Score</strong>, <strong>접촉 유지율(<code>contact_retention_pct</code>)</strong>이 어떻게 개선되었는지 비교합니다.</li>
-<li><strong>계면 접촉 변화 분석</strong>: 최소화된 구조(<code>minimized.pdb</code>) 두 개를 <strong>Prodigy</strong>(체인 <code>A</code>, <code>B</code>)에 넣어 실행합니다.
-   - <code>contacts.tsv</code>에서 PD-1 92번 잔기(<code>B_ALA92</code> vs <code>B_LEU92</code>)와 맞닿은 PD-L1 잔기 목록이 몇 개에서 몇 개로 늘었는지, 어떤 잔기가 새로 생겼는지 확인합니다.
-   - <code>summary.csv</code>의 전체 결합 자유에너지(<code>Binding Affinity</code>)가 두 구조에서 어떻게 나오는지도 함께 기록합니다.</li>
+<li><strong>WT / A132L 복합체 구조 예측</strong>: Curieus에서 <strong>Boltz</strong>를 열고, <code>PD-L1 + PD-1 WT</code>와 <code>PD-L1 + PD-1 A132L</code> 두 작업을 각각 실행한 뒤 <code>ipTM</code>, <code>ipSAE</code>, <code>complex_iPAE</code>를 기록합니다.</li>
+<li><strong>OpenMM 에너지 최소화</strong>: 두 예측 파일(<code>Boltz2_model_0_plddt_colored.pdb</code>)을 각각 <strong>OpenMM</strong>에 넣고 기본 구속 최소화(<code>restrain = true</code>, <code>run_md = false</code>)를 실행합니다. 결과 <code>structure_quality.csv</code>에서 계면 충돌, <code>Clashscore</code>, <code>MolProbity</code>, 접촉 유지율 변화를 확인합니다.</li>
+<li><strong>계면 접촉 변화 분석</strong>: 최소화된 <code>minimized.pdb</code> 두 개를 <strong>Prodigy</strong>(체인 <code>A</code>, <code>B</code>)에 넣고, <code>contacts.tsv</code>에서 PD-1 92번(<code>B_ALA92</code> vs <code>B_LEU92</code>)과 맞닿은 PD-L1 잔기 변화와 <code>summary.csv</code>의 전역 ΔG를 비교합니다.</li>
 </ol>
-<h3>단계별 지표 뜻과 Curieus 실행 결과 예시</h3>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th class="nw">사용 모델 · 지표</th>
-<th class="nw">무엇을 뜻하나</th>
-<th style="text-align: right;">WT (Ala132)</th>
-<th style="text-align: right;">A132L (Leu132)</th>
-<th class="nw">해석</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="nw"><strong>Boltz</strong> <code>ipTM</code> / <code>ipSAE</code></td>
-<td>두 단백질 계면 배치 신뢰도 (0–1, 높을수록 좋음)</td>
-<td style="text-align: right;">0.932 / 0.878</td>
-<td style="text-align: right;"><strong>0.945 / 0.901</strong></td>
-<td class="nw">변이 후 계면 신뢰도 상승</td>
-</tr>
-<tr>
-<td class="nw"><strong>Boltz</strong> <code>complex_iPAE</code></td>
-<td>체인 간 상대 위치 오차 추정 (Å, 낮을수록 좋음)</td>
-<td style="text-align: right;">1.343 Å</td>
-<td style="text-align: right;"><strong>1.160 Å</strong></td>
-<td class="nw">계면 정렬이 더 또렷함</td>
-</tr>
-<tr>
-<td class="nw"><strong>OpenMM</strong> 계면 심각 충돌</td>
-<td>체인 사이 원자 겹침 개수 (0이 이상적)</td>
-<td style="text-align: right;">10 → <strong>0</strong></td>
-<td style="text-align: right;">8 → <strong>0</strong></td>
-<td>최소화 후 계면 충돌 100% 해소</td>
-</tr>
-<tr>
-<td class="nw"><strong>OpenMM</strong> <code>Clashscore</code></td>
-<td>1,000원자당 심각 충돌 수 (낮을수록 고품질)</td>
-<td style="text-align: right;">12.87 → <strong>0.29</strong></td>
-<td style="text-align: right;">11.41 → <strong>0.57</strong></td>
-<td class="nw">결정 구조 수준으로 물리 이완</td>
-</tr>
-<tr>
-<td class="nw"><strong>OpenMM</strong> <code>MolProbity</code></td>
-<td>결합각·충돌 종합 구조 품질 (1.0 미만 최상급)</td>
-<td style="text-align: right;">1.867 → <strong>0.906</strong></td>
-<td style="text-align: right;">1.639 → <strong>0.834</strong></td>
-<td>계면 유지율 90.0% vs <strong>93.2%</strong></td>
-</tr>
-<tr>
-<td class="nw"><strong>Prodigy</strong> <code>B:92</code> 접촉 수</td>
-<td>PD-1 132번 잔기와 맞닿은 PD-L1 잔기 수</td>
-<td style="text-align: right;">6개</td>
-<td style="text-align: right;"><strong>8개 (+Val38, Phe50)</strong></td>
-<td class="nw">소수성 패킹 2개 신규 형성</td>
-</tr>
-<tr>
-<td class="nw"><strong>Prodigy</strong> 전역 <code>ΔG</code></td>
-<td>전체 접촉 수 기반 결합 자유에너지 (kcal/mol, 낮을수록 강결합)</td>
-<td style="text-align: right;">-8.7</td>
-<td style="text-align: right;">-8.7</td>
-<td class="nw">단일 점변이 ΔΔG 구분 한계</td>
-</tr>
-</tbody>
-</table></div>
-<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>전역 ΔG 모델(Prodigy)과 점변이 전용 ΔΔG 모델(GearBind)의 차이</div><div class="callout-body"><p>실제 테스트에서 Prodigy는 국소 접촉이 6개에서 8개(<code>Val38</code>, <code>Phe50</code> 신규 추가)로 늘어난 것은 정확히 잡아내지만, 전체 접촉 수 기반 회귀식이라 전역 ΔG는 WT와 A132L 모두 <code>-8.7 kcal/mol</code>로 같게 나옵니다. 단일 점변이의 정량적 결합력 변화(ΔΔG)를 보려면 <strong>GearBind</strong>처럼 WT·변이체 구조 쌍의 원자 그래프 차이를 직접 학습한 전용 모델을 함께 써야 합니다.</p></div></aside>
 <h3>결과 지표 읽는 법</h3>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw">지표 (출처 모델)</th>
+<th class="nw">지표 (모델)</th>
 <th class="nw">의미</th>
 <th class="nw">읽는 기준</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>ipTM / ipSAE</strong> (Boltz)</td>
-<td>두 단백질이 맞닿는 결합 계면의 신뢰도 (0–1)</td>
-<td><strong>0.8 이상</strong> 매우 높음 · 변이 후 올라가면 계면 정렬이 더 안정적</td>
+<td><code>ipTM</code> / <code>ipSAE</code> (Boltz)</td>
+<td>두 단백질 결합 계면의 신뢰도 (0–1)</td>
+<td><strong>0.8 이상</strong> 높음 · 변이 후 상승하면 계면 정렬 개선</td>
 </tr>
 <tr>
-<td><strong>complex_iPAE</strong> (Boltz)</td>
-<td>두 체인 사이의 상대 위치 예측 오차 (Å)</td>
-<td><strong>낮을수록 좋음</strong> (보통 2 Å 미만이면 매우 견고한 계면)</td>
+<td><code>complex_iPAE</code> (Boltz)</td>
+<td>체인 간 상대 위치 오차 추정 (Å)</td>
+<td><strong>낮을수록 좋음</strong> (2 Å 미만 매우 안정)</td>
 </tr>
 <tr>
-<td><strong>interchain_serious_clashes</strong> (OpenMM)</td>
-<td>서로 다른 체인 원자들이 비정상적으로 겹친 충돌 수</td>
-<td><strong>0개</strong>가 이상적 · 최소화 전후로 0으로 떨어지는지 확인</td>
+<td class="nw">계면 심각 충돌 (OpenMM)</td>
+<td class="nw">서로 다른 체인 원자 간 겹침 수</td>
+<td class="nw">최소화 후 <strong>0개</strong>로 줄어드는지 확인</td>
 </tr>
 <tr>
-<td><strong>Clashscore / MolProbity Score</strong> (OpenMM)</td>
-<td>1,000원자당 충돌 수 / 종합 물리 구조 품질 점수</td>
-<td><strong>낮을수록 좋음</strong> · MolProbity <strong>1.0 미만</strong>이면 고해상도 결정 구조 수준</td>
+<td><code>Clashscore</code> / <code>MolProbity</code> (OpenMM)</td>
+<td>충돌 밀도 / 종합 물리 구조 품질</td>
+<td><strong>낮을수록 좋음</strong> (<code>MolProbity &lt; 1.0</code> 최상급)</td>
 </tr>
 <tr>
-<td><strong>contact_retention_pct</strong> (OpenMM)</td>
-<td>최소화 과정에서 원래 계면 접촉이 유지된 비율 (%)</td>
-<td><strong>90% 이상</strong>이면 결합 포즈를 유지한 채 충돌만 깔끔히 해소</td>
+<td><code>contact_retention_pct</code> (OpenMM)</td>
+<td>최소화 후 원래 계면 접촉 유지율 (%)</td>
+<td><strong>90% 이상</strong>이면 포즈 유지 + 충돌만 해소</td>
 </tr>
 <tr>
-<td><strong>Binding Affinity (ΔG)</strong> (Prodigy)</td>
-<td>계면 접촉 수 기반 전역 결합 자유에너지 추정 (kcal/mol)</td>
-<td><strong>음수가 클수록</strong> 강결합 (단, 단일 점변이 ΔΔG 분해능은 낮음)</td>
+<td class="nw">전역 <code>ΔG</code> (Prodigy)</td>
+<td>전체 접촉 수 기반 결합 자유에너지 (kcal/mol)</td>
+<td><strong>음수가 클수록</strong> 강결합 (단, 단일 점변이 ΔΔG 분해능 한계)</td>
 </tr>
 </tbody>
 </table></div>
 <details class="result-preview">
 <summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz → OpenMM → Prodigy)</summary>
-<p><strong>파이프라인 연결</strong>: <code>Boltz</code> (<code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>OpenMM</code> (<code>minimized.pdb</code>, <code>structure_quality.csv</code>) → <code>Prodigy</code> (<code>summary.csv</code>, <code>contacts.tsv</code>)</p>
+<p><strong>파이프라인</strong>: <code>Boltz</code> (<code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>OpenMM</code> (<code>minimized.pdb</code>, <code>structure_quality.csv</code>) → <code>Prodigy</code> (<code>summary.csv</code>, <code>contacts.tsv</code>)</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th class="nw">단계 · 지표</th>
+<th class="nw">항목</th>
 <th style="text-align: right;">WT (Ala132)</th>
 <th style="text-align: right;">A132L (Leu132)</th>
-<th class="nw">해석</th>
+<th class="nw">변화 요약</th>
 </tr>
 </thead>
 <tbody>
@@ -175,47 +108,48 @@
 <td class="nw">Boltz <code>ipTM</code> / <code>ipSAE</code></td>
 <td style="text-align: right;">0.932 / 0.878</td>
 <td style="text-align: right;"><strong>0.945 / 0.901</strong></td>
-<td class="nw">변이 후 계면 신뢰도 상승</td>
+<td class="nw">계면 신뢰도 상승</td>
 </tr>
 <tr>
 <td class="nw">Boltz <code>complex_iPAE</code></td>
 <td style="text-align: right;">1.343 Å</td>
 <td style="text-align: right;"><strong>1.160 Å</strong></td>
-<td class="nw">계면 정렬 오차 감소</td>
+<td class="nw">정렬 오차 감소</td>
 </tr>
 <tr>
 <td>OpenMM 계면 충돌 (전 → 후)</td>
 <td style="text-align: right;">10 → <strong>0</strong></td>
 <td style="text-align: right;">8 → <strong>0</strong></td>
-<td>계면 steric clash 100% 해소</td>
+<td class="nw">계면 충돌 100% 해소</td>
 </tr>
 <tr>
-<td>OpenMM Clashscore (전 → 후)</td>
+<td>OpenMM <code>Clashscore</code> (전 → 후)</td>
 <td style="text-align: right;">12.87 → <strong>0.29</strong></td>
 <td style="text-align: right;">11.41 → <strong>0.57</strong></td>
-<td>물리 역장(AMBER14/OBC2) 이완 완료</td>
+<td class="nw">물리 역장 이완 완료</td>
 </tr>
 <tr>
-<td>OpenMM MolProbity / 접촉 유지율</td>
-<td style="text-align: right;">0.906 / 90.0%</td>
-<td style="text-align: right;"><strong>0.834 / 93.2%</strong></td>
-<td>A132L 계면이 더 단단히 유지됨</td>
+<td>OpenMM <code>MolProbity</code> (전 → 후)</td>
+<td style="text-align: right;">1.867 → <strong>0.906</strong></td>
+<td style="text-align: right;">1.639 → <strong>0.834</strong></td>
+<td>접촉 유지율 90.0% vs <strong>93.2%</strong></td>
 </tr>
 <tr>
-<td>Prodigy <code>B:92</code> (PDB 132) 접촉 잔기</td>
-<td style="text-align: right;">6개 (<code>Ile37, Tyr39, Asn46, Gln49, Val51, Met98</code>)</td>
-<td style="text-align: right;"><strong>8개 (+2)</strong> (<code>Val38</code>, <code>Phe50</code> 신규 추가)</td>
-<td class="nw">류신 곁사슬이 소수성 틈새 패킹</td>
+<td class="nw">Prodigy <code>B:92</code> 접촉 수</td>
+<td style="text-align: right;">6개</td>
+<td style="text-align: right;"><strong>8개 (+2)</strong></td>
+<td><code>Val38</code> · <code>Phe50</code> 소수성 접촉 신규 추가</td>
 </tr>
 <tr>
-<td class="nw">Prodigy 전역 ΔG</td>
+<td class="nw">Prodigy 전역 <code>ΔG</code></td>
 <td style="text-align: right;">-8.7 kcal/mol</td>
 <td style="text-align: right;">-8.7 kcal/mol</td>
-<td>전역 회귀 모델의 점변이 해상도 한계</td>
+<td class="nw">전역 회귀식의 점변이 분해능 한계</td>
 </tr>
 </tbody>
 </table></div>
 </details>
+<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>전역 ΔG 모델(Prodigy)과 점변이 전용 모델(GearBind)의 차이</div><div class="callout-body"><p>Prodigy는 국소 접촉이 6개에서 8개(<code>Val38</code>, <code>Phe50</code> 추가)로 늘어난 것은 정확히 잡아내지만, 전체 접촉 수 기반 회귀식이라 전역 ΔG는 둘 다 <code>-8.7 kcal/mol</code>로 같게 나옵니다. 단일 점변이의 정량적 ΔΔG를 비교할 때는 <strong>GearBind</strong>처럼 WT·변이체 구조 쌍의 원자 그래프 차이를 직접 학습한 전용 모델을 함께 써야 합니다.</p></div></aside>
 <h2 id="sec-4">정리하기</h2>
 <ol>
 <li><strong>구조 예측 지표 비교</strong>: WT와 A132L의 <code>ipTM</code>, <code>ipSAE</code>, <code>complex_iPAE</code>는 어느 쪽이 더 유리하게 나왔나요?</li>
