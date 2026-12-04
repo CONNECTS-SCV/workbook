@@ -9,9 +9,9 @@
   --line-strong: #d1d5db;
   --link: #111318;
   --code-bg: #f4f4f5;
-  --head: "Pretendard", "Noto Sans KR", ui-sans-serif, system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --body: "Pretendard", "Noto Sans KR", ui-sans-serif, system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --head: "IBM Plex Sans", "Pretendard", "Noto Sans KR", ui-sans-serif, system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "IBM Plex Sans", "Pretendard", "Noto Sans KR", ui-sans-serif, system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -561,6 +561,11 @@ p code, li code {
   color: var(--muted);
   margin: 0 0 .65rem;
 }
+.side-toc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
 .side-toc-all {
   appearance: none;
   border: none;
@@ -572,6 +577,7 @@ p code, li code {
   cursor: pointer;
 }
 .side-toc-all:hover { color: var(--fg); text-decoration: underline; }
+.side-toc-sep { color: var(--line-strong); font-size: .68rem; }
 details.side-toc-grp {
   margin-bottom: .38rem;
 }
@@ -589,6 +595,8 @@ summary.side-toc-gtitle {
   user-select: none;
   transition: background .12s, color .12s;
 }
+summary.side-toc-gtitle:focus { outline: none; }
+summary.side-toc-gtitle:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
 summary.side-toc-gtitle::-webkit-details-marker { display: none; }
 summary.side-toc-gtitle > span:first-child::before {
   content: '▸';

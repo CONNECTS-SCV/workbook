@@ -78,20 +78,17 @@
     // Glossary live search
     var gSearch = document.getElementById('glossary-search');
 
-    // Collapsible right sidebar TOC: click to toggle, expand-all button
+    // Collapsible right sidebar TOC: click to toggle, separate expand/collapse buttons
     var sideGrps = document.querySelectorAll('details.side-toc-grp');
     if (sideGrps.length) {
-      var allBtn = document.querySelector('.side-toc-all');
-      if (allBtn) {
-        allBtn.addEventListener('click', function () {
-          var expand = allBtn.getAttribute('data-all') !== '1';
-          allBtn.setAttribute('data-all', expand ? '1' : '0');
-          allBtn.textContent = expand ? '접기' : '전체 펼치기';
+      Array.prototype.forEach.call(document.querySelectorAll('.side-toc-all'), function (btn) {
+        btn.addEventListener('click', function () {
+          var expand = btn.getAttribute('data-act') === 'open';
           Array.prototype.forEach.call(sideGrps, function (det) {
             det.open = expand || det.classList.contains('is-current');
           });
         });
-      }
+      });
     }
     if (gSearch) {
       gSearch.addEventListener('input', function () {
