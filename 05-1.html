@@ -30,7 +30,7 @@
 <p>단백질이 물속에서 접힐 때는 물을 싫어하는 <strong>소수성(hydrophobic)</strong> 아미노산은 안쪽으로 숨고, 물과 친한 <strong>친수성(hydrophilic)</strong> 아미노산이 바깥으로 나옵니다. VH와 VL이 맞닿은 계면은 소수성 아미노산으로 채워져 있으며, 둘이 서로를 덮어 줌으로써 이 면을 물로부터 가려 줍니다. 그런데 <strong>VH만 따로 떼어내면</strong> 덮어 줄 상대(VL)가 사라져 소수성 면이 물에 그대로 드러납니다. 그러면 VH 분자끼리 그 소수성 면을 맞대고 뭉치는 <strong>응집(aggregation)</strong>이 일어나기 쉽고 물에 녹는 양(<strong>용해도</strong>)도 줄어듭니다.</p>
 <p>반면 낙타과 항체의 <strong>VHH(나노바디)</strong>는 같은 자리에 친수성 아미노산을 가지고 있어 경쇄 없이 혼자서도 잘 녹고 안정적입니다. 그래서 인간 VH를 단독으로 쓰려는 설계에서는 VL과 닿던 소수성 자리들을 VHH처럼 친수성 아미노산으로 바꿔 보는 <strong>카멜화(camelization)</strong> 접근을 흔히 씁니다. 다만 그 자리를 건드리면 <strong>CDR 루프의 배치</strong>도 함께 살짝 틀어질 수 있어, <strong>안정성이 올라가도 항원 결합력이 떨어질 수 있습니다.</strong> 이번 실습에서는 안정성과 항원 결합을 동시에 확인하는 설계를 해 봅니다.</p>
 <figure class="diagram"><div class="fig-head"><span class="fig-badge fig-badge-diag">개념 도식</span><span class="fig-file">Diagram</span></div><div class="diagram-canvas"><img src="assets/diagrams/vh-camelization.jpg?v=d17ee61b" alt="일반 Fv의 소수성 VH–VL 계면이 VH 단독 분리 시 용매에 노출되어 응집하는 과정과, VHH형 친수성 치환(카멜화) 및 CDR 결합 유지 검증의 필요성." loading="lazy"></div><figcaption>일반 Fv의 소수성 VH–VL 계면이 VH 단독 분리 시 용매에 노출되어 응집하는 과정과, VHH형 친수성 치환(카멜화) 및 CDR 결합 유지 검증의 필요성.<div class="fig-ref">참고문헌: Davies &amp; Riechmann, <em>FEBS Lett.</em> 339, 285–290 (1994) (Camelization); Muyldermans, <em>Annu. Rev. Biochem.</em> 82, 775–797 (2013).</div></figcaption></figure>
-<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/1VFB" target="_blank" rel="noopener">RCSB 1VFB ↗</a></span></div><div class="mol-view" data-pdb="1VFB"><p class="mol-note">1VFB 3D 구조를 불러오는 중…</p></div><figcaption>후보 B의 D1.3 Fv와 항원 리소자임입니다. VH와 VL이 맞물려 있고 그 위쪽 끝에서 CDR 루프들이 항원과 닿습니다. 이 실습에서는 여기서 VH 하나만 떼어내 안정화를 시도합니다.</figcaption></figure>
+<figure class="mol"><div class="fig-head"><span class="fig-badge fig-badge-3d">3D 구조 뷰어</span><span class="fig-links"><a href="https://www.rcsb.org/structure/1VFB" target="_blank" rel="noopener">RCSB 1VFB ↗</a></span></div><div class="mol-view" data-pdb="1VFB"><p class="mol-note">1VFB 3D 구조를 불러오는 중…</p></div><figcaption>후보 B의 D1.3 Fv와 항원 라이소자임입니다. VH와 VL이 맞물려 있고 그 위쪽 끝에서 CDR 루프들이 항원과 닿습니다. 이 실습에서는 여기서 VH 하나만 떼어내 안정화를 시도합니다.</figcaption></figure>
 <h2 id="sec-2">준비물</h2>
 <p>아래 항체-항원 복합체(X-ray) 중 <strong>하나를 선택</strong>해 실습합니다. (처음 해본다면 크기가 작고 해상도가 높은 <code>B: 1VFB</code>를 추천합니다.)</p>
 <div class="tablewrap"><table>
@@ -52,7 +52,7 @@
 <td class="nw">1.70 Å</td>
 <td class="nw">HyHEL-5</td>
 <td class="nw">Fab</td>
-<td class="nw">난백 리소자임</td>
+<td class="nw">난백 라이소자임</td>
 <td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1YQV">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1YQV">RCSB</a></td>
 </tr>
 <tr>
@@ -61,7 +61,7 @@
 <td class="nw">1.80 Å</td>
 <td class="nw">D1.3</td>
 <td class="nw">Fv</td>
-<td class="nw">난백 리소자임</td>
+<td class="nw">난백 라이소자임</td>
 <td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1VFB">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1VFB">RCSB</a></td>
 </tr>
 <tr>
@@ -70,7 +70,7 @@
 <td class="nw">2.00 Å</td>
 <td class="nw">HyHEL-63</td>
 <td class="nw">Fab</td>
-<td class="nw">난백 리소자임</td>
+<td class="nw">난백 라이소자임</td>
 <td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1DQJ">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1DQJ">RCSB</a></td>
 </tr>
 <tr>
@@ -79,7 +79,7 @@
 <td class="nw">2.00 Å</td>
 <td class="nw">F10.6.6</td>
 <td class="nw">Fab</td>
-<td class="nw">난백 리소자임</td>
+<td class="nw">난백 라이소자임</td>
 <td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1P2C">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1P2C">RCSB</a></td>
 </tr>
 <tr>
@@ -88,7 +88,7 @@
 <td class="nw">2.50 Å</td>
 <td class="nw">D1.3</td>
 <td class="nw">Fab</td>
-<td class="nw">난백 리소자임</td>
+<td class="nw">난백 라이소자임</td>
 <td class="nw"><span class="fasta-acts"><button type="button" class="fasta-view-btn" data-pdb="1FDL">서열 보기/복사</button></span> · <a href="https://www.rcsb.org/structure/1FDL">RCSB</a></td>
 </tr>
 <tr>
