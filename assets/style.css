@@ -1007,21 +1007,37 @@ dialog.fasta-dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
   padding-bottom: .45rem;
   border-bottom: 1px solid var(--line);
 }
+.admet-explorer-fig {
+  margin: 1.5rem 0 1.8rem;
+}
+.admet-explorer-frame {
+  display: block;
+  width: 100%;
+  height: 760px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f6f7f8;
+}
 .gloss-fig {
   margin: 0 0 1.25rem;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--bg);
   padding: .5rem;
 }
-.gloss-fig img { display: block; width: 100%; height: auto; }
+.gloss-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 6px;
+}
 .gloss-fig figcaption {
   margin-top: .45rem;
   padding-top: .4rem;
   border-top: 1px solid var(--line);
   font-size: .82rem;
   color: var(--muted);
-  background: var(--bg);
 }
 .gloss-list { margin: 0; padding: 0; }
 .gloss-item {

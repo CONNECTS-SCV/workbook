@@ -12,7 +12,7 @@
 
 ## 준비물
 
-비교 실험에 사용할 실제 의약품 6종의 **SMILES** 목록입니다. 아래 표를 CSV 파일(`admet_drug_pairs.csv`)로 저장해 한 번에 업로드합니다.
+비교 실험에 사용할 실제 의약품 6종의 **SMILES** 목록입니다. 아래 CSV 내용을 복사해 `admet_drug_pairs.csv` 파일로 저장한 뒤 한 번에 업로드합니다.
 
 ```csv
 name,smiles
@@ -68,9 +68,17 @@ Pioglitazone,CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3
 | **Troglitazone** | DILI 퇴출 | 4.37 | <span class="m-good">0.72</span> | <span class="m-bad">0.599</span> | <span class="m-bad">0.915</span> | <span class="m-good">0.113</span> | 0.748 |
 | **Pioglitazone** | 안전 당뇨약 | 3.16 | <span class="m-good">0.83</span> | <span class="m-good">0.214</span> | <span class="m-bad">0.938*</span> | <span class="m-warn">0.304</span> | 0.921 |
 
-*\*Pioglitazone은 실제 임상에서 안전한 약물이지만 Troglitazone과 골격이 유사해 모델이 DILI를 높게 예측(오탐 사례).*
+*\*Pioglitazone은 실제 임상에서 안전한 약물이지만 Troglitazone과 골격이 유사해 모델이 DILI를 높게 예측(오탐 사례). Fexofenadine(`hERG 0.682`)·Cetirizine(`hERG 0.802`)처럼 동일 계열 비교에서는 절대 확률보다 **상대적 감소 폭(`0.976 → 0.682`)과 승인약물 백분위(DrugBank percentile)**를 함께 보는 것이 핵심입니다. BBB 색 배지는 졸음 부작용이 핵심인 항히스타민제 3종에 적용했습니다.*
 
 </details>
+
+### 인터랙티브 ADMET-AI 탐색기로 깊이 살펴보기
+
+아래 탐색기에는 위 6종 약물의 **Curieus ADMET-AI 실측 전체 결과(99개 지표 · DrugBank 승인약물 백분위 포함)**가 미리 로드되어 있습니다. 좌측 목록에서 임의의 두 약물을 `A`·`B`로 지정해 **Lipinski 적정 범위, 종합 레이더, 2D 트레이드오프 맵(`BBB×hERG`, `HIA×BBB`, `LogD×용해도`, `BOILED-Egg`), 임상/Tox21 독성 시프트, CYP450 대사·클리어런스**를 직접 비교하거나, 본인이 Curieus에서 내려받은 **`preds.csv`를 업로드**해 바로 시각화해 볼 수 있습니다.
+
+::: admet-explorer
+실습 6종 약물의 Curieus ADMET-AI 실측 프로파일 탐색기. 상단 토글로 말초/중추 약물 기준과 승인약물 백분위·예측값을 전환하고, `CSV 불러오기`로 직접 실행한 `preds.csv`도 확인할 수 있습니다.
+:::
 
 ::: callout warn | ADMET 모델의 한계: 유사 골격 오탐 (False Positive)
 실제 실행해 보면 같은 티아졸리딘디온 계열인 **Troglitazone(0.915)**과 **Pioglitazone(0.938)** 모두 DILI 위험이 매우 높게 나옵니다. 딥러닝 ADMET 모델은 구조 골격 패턴에 민감해서 비슷한 계열의 안전한 약물에도 보수적으로 높은 독성 확률을 줄 수 있으므로, 절대 합격·불합격 기준이 아니라 우선순위 스크리닝 도구로 써야 합니다.

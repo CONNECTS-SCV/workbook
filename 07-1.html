@@ -25,7 +25,7 @@
     <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
   </div>
 </header>
-<div class="doc-layout"><div class="doc-main"><div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 포인트 뮤테이션</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">7-1 · PD-1/PD-L1 점변이와 에너지 최소화</h1><p class="doc-sub">PD-1 A132L 변이 구조를 최소화하고 소수성 패킹 변화 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-layout"><div class="doc-main"><div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 점변이</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">7-1 · PD-1/PD-L1 점변이와 에너지 최소화</h1><p class="doc-sub">PD-1 A132L 변이 구조를 최소화하고 소수성 패킹 변화 확인하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p>우리 몸의 면역세포(T세포) 표면에는 과도한 면역 반응을 막는 브레이크 역할을 하는 수용체 <strong>PD-1</strong>이 있습니다. 정상 세포는 표면에 <strong>PD-L1</strong>을 달아 T세포의 PD-1과 결합함으로써 "공격하지 말라"는 정지 신호를 보냅니다. 문제는 <strong>암세포가 이 장치를 악용해 표면에 PD-L1을 잔뜩 발현</strong>시켜 T세포의 공격을 피해 간다는 점입니다. 이 브레이크를 끊어 T세포가 다시 암세포를 공격하게 만드는 치료제가 바로 <strong>면역관문억제제(Immune Checkpoint Inhibitor)</strong>입니다 (<a href="https://www.cancer.gov/publications/dictionaries/cancer-terms/def/immune-checkpoint-inhibitor">NCI 면역관문억제제 해설 ↗</a>).</p>
 <p>면역관문을 막는 방법은 크게 두 가지입니다. 첫째는 키트루다·티센트릭 같은 항체로 PD-1이나 PD-L1을 가리는 것이고, 둘째는 <strong>암세포의 PD-L1에 원래 T세포 PD-1보다 훨씬 강하게 먼저 달라붙는 '고친화도 미끼(decoy) PD-1'을 설계</strong>해 PD-L1을 선점해 버리는 전략입니다. 실제로 Maute 연구팀(<em>PNAS</em>, 2015)은 PD-1 단백질의 결합 계면에 소수의 <strong>점변이(point mutation)</strong>를 도입해 PD-L1 결합력을 수만 배까지 끌어올린 고친화도 변이체(HAC-PD1)를 보고했습니다 (<a href="https://doi.org/10.1073/pnas.1519623112">Maute et al., <em>PNAS</em> 2015 ↗</a>).</p>
@@ -45,7 +45,7 @@
 <p><strong>3. PD-1 A132L (Chain B · 106 aa · 92번째 <code>A → L</code> 치환)</strong></p>
 <pre><code class="language-text">NPPTFSPALLVVTEGDNATFTCSFSNTSESFVLNWYRMSPSNQTDKLAAFPESRFRVTQLPNGRDFHMSVVRARRNDSGTYLCGAISLAPKLQIKESLRAELRVTE
 </code></pre>
-<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>PDB 번호와 서열 번호가 다른 이유</div><div class="callout-body"><p><code>4ZQK</code> 결정 구조에는 N-말단 앞쪽 잔기가 빠져 있어 PDB 파일의 <strong>PD-1 Ala132</strong>가 위 106 aa 서열의 <strong>92번째 자리</strong>(<code>LAPKAQIK</code> → <code>LAPKLQIK</code>)에 해당합니다. 마찬가지로 본문의 PD-L1 <code>Val38</code> · <code>Phe50</code>은 Boltz-2 / Prodigy의 1번 기준 서열 번호이며, 원본 <code>4ZQK</code> PDB(Chain A가 Ala18부터 시작)에서는 각각 <code>Val55</code> · <code>Phe67</code>에 해당합니다.</p></div></aside>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>PDB 번호와 서열 번호가 다른 이유</div><div class="callout-body"><p>위 106 aa PD-1 서열은 <code>4ZQK</code> 결정 구조에서 좌표가 풀린 잔기(ATOM)만 추출한 것으로, N-말단 앞쪽(1–32), 내부 미결정 C'D-루프 8잔기(<code>DRSQPGQD</code>, 85–92), C-말단 4잔기가 제외되어 있습니다. 따라서 PDB 파일의 <strong>PD-1 Ala132</strong>가 106 aa 서열의 <strong>92번째 자리</strong>(<code>LAPKAQIK</code> → <code>LAPKLQIK</code>)에 해당합니다. 마찬가지로 본문의 PD-L1 <code>Val38</code> · <code>Phe50</code>은 Boltz-2 / Prodigy의 1번 기준 서열 번호이며, 원본 <code>4ZQK</code> PDB(Chain A가 Ala18부터 시작)에서는 각각 <code>Val55</code> · <code>Phe67</code>에 해당합니다.</p></div></aside>
 <h2 id="sec-3">실습하기</h2>
 <ol>
 <li><strong>WT / A132L 복합체 구조 예측</strong>: Curieus에서 <strong>Boltz-2</strong>를 열고, <code>PD-L1 + PD-1 WT</code>와 <code>PD-L1 + PD-1 A132L</code> 두 작업을 각각 실행한 뒤 <code>ipTM</code>, <code>ipSAE</code>, <code>complex_iPAE</code>를 기록합니다.</li>
@@ -63,12 +63,12 @@
 </thead>
 <tbody>
 <tr>
-<td><code>ipTM</code> / <code>ipSAE</code> (Boltz)</td>
+<td><code>ipTM</code> / <code>ipSAE</code> (Boltz-2)</td>
 <td>두 단백질 결합 계면의 신뢰도 (0–1)</td>
 <td><strong>0.8 이상</strong> 높음 · 변이 후 상승하면 계면 정렬 개선</td>
 </tr>
 <tr>
-<td><code>complex_iPAE</code> (Boltz)</td>
+<td><code>complex_iPAE</code> (Boltz-2)</td>
 <td>체인 간 상대 위치 오차 추정 (Å)</td>
 <td><strong>낮을수록 좋음</strong> (2 Å 미만 매우 안정)</td>
 </tr>
@@ -95,8 +95,8 @@
 </tbody>
 </table></div>
 <details class="result-preview">
-<summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz → OpenMM → Prodigy)</summary>
-<p><strong>파이프라인</strong>: <code>Boltz</code> (<code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>OpenMM</code> (<code>minimized.pdb</code>, <code>structure_quality.csv</code>) → <code>Prodigy</code> (<code>summary.csv</code>, <code>contacts.tsv</code>)</p>
+<summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz-2 → OpenMM → Prodigy)</summary>
+<p><strong>파이프라인</strong>: <code>Boltz-2</code> (<code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>OpenMM</code> (<code>minimized.pdb</code>, <code>structure_quality.csv</code>) → <code>Prodigy</code> (<code>summary.csv</code>, <code>contacts.tsv</code>)</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -108,13 +108,13 @@
 </thead>
 <tbody>
 <tr>
-<td class="nw">Boltz <code>ipTM</code> / <code>ipSAE</code></td>
+<td>Boltz-2 <code>ipTM</code> / <code>ipSAE</code></td>
 <td style="text-align: right;">0.932 / 0.878</td>
 <td style="text-align: right;"><strong>0.945 / 0.901</strong></td>
 <td class="nw">계면 신뢰도 상승</td>
 </tr>
 <tr>
-<td class="nw">Boltz <code>complex_iPAE</code></td>
+<td>Boltz-2 <code>complex_iPAE</code></td>
 <td style="text-align: right;">1.343 Å</td>
 <td style="text-align: right;"><strong>1.160 Å</strong></td>
 <td class="nw">정렬 오차 감소</td>
@@ -159,7 +159,7 @@
 <li><strong>에너지 최소화 효과</strong>: OpenMM 실행 전후로 계면 심각 충돌과 Clashscore가 얼마나 줄어들었나요? 왜 AI 예측 직후의 구조를 바로 분석하지 않고 최소화를 거칠까요?</li>
 <li><strong>소수성 패킹 해석</strong>: A132L 변이 후 PD-L1 쪽에 새로 생긴 2개의 접촉 잔기는 무엇이며, 3D 겹쳐 보기 뷰어에서 류신 곁사슬이 어느 방향으로 뻗어 있나요?</li>
 <li><strong>모델 선택 기준</strong>: 국소 접촉 목록을 볼 때(Prodigy)와 단일 점변이의 ΔΔG를 비교할 때(GearBind) 각각 어떤 한계와 강점이 있는지 한두 문장으로 정리해 봅니다.</li>
-</ol></article><div class="pager"><a href="06-2.html">&larr; 숨은 포켓 결합 분자 설계</a><a href="index.html">전체 목록</a><a href="07-2.html">소분자 약물 내성 변이 분석 &rarr;</a></div></div><aside class="side-toc" aria-label="실습 목록"><div class="side-toc-head"><span>실습 목록</span><span class="side-toc-btns"><button type="button" class="side-toc-all" data-act="open">펼치기</button><span class="side-toc-sep">·</span><button type="button" class="side-toc-all" data-act="close">접기</button></span></div><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>기초 입문</span><span class="side-toc-cnt">4</span></summary><ul><li><a href="01-1.html"><span class="side-toc-num">1-1</span><span>단백질 구조 예측 기초</span></a></li><li><a href="01-2.html"><span class="side-toc-num">1-2</span><span>단백질-단백질 복합체 예측 기초</span></a></li><li><a href="01-3.html"><span class="side-toc-num">1-3</span><span>단백질-소분자 복합체 예측 기초</span></a></li><li><a href="01-4.html"><span class="side-toc-num">1-4</span><span>항체 구조 이해와 CDR 서열 설계 기초</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>벤치마크</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="02-1.html"><span class="side-toc-num">2-1</span><span>구조 예측 벤치마크 세트 구성</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>나노바디</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="03-1.html"><span class="side-toc-num">3-1</span><span>나노바디 구조 예측</span></a></li><li><a href="03-2.html"><span class="side-toc-num">3-2</span><span>나노바디-항원 복합체 구조 예측</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>종간 선택성</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="04-1.html"><span class="side-toc-num">4-1</span><span>종간 차이가 있는 표면 찾기</span></a></li><li><a href="04-2.html"><span class="side-toc-num">4-2</span><span>종 선택성 바인더 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>도메인 안정화</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="05-1.html"><span class="side-toc-num">5-1</span><span>VH 단독 도메인 안정화 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>숨은 포켓</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="06-1.html"><span class="side-toc-num">6-1</span><span>숨은 포켓 예측</span></a></li><li><a href="06-2.html"><span class="side-toc-num">6-2</span><span>숨은 포켓 결합 분자 설계</span></a></li></ul></details><details class="side-toc-grp is-current" open data-pinned="1"><summary class="side-toc-gtitle"><span>포인트 뮤테이션</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="07-1.html" class="active"><span class="side-toc-num">7-1</span><span>PD-1/PD-L1 점변이와 에너지 최소화</span></a></li><li><a href="07-2.html"><span class="side-toc-num">7-2</span><span>소분자 약물 내성 변이 분석</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>약물 안전성</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="08-1.html"><span class="side-toc-num">8-1</span><span>작용기 변화와 ADMET 안전성 비교</span></a></li></ul></details></aside></div>
+</ol></article><div class="pager"><a href="06-2.html">&larr; 숨은 포켓 결합 분자 설계</a><a href="index.html">전체 목록</a><a href="07-2.html">소분자 약물 내성 변이 분석 &rarr;</a></div></div><aside class="side-toc" aria-label="실습 목록"><div class="side-toc-head"><span>실습 목록</span><span class="side-toc-btns"><button type="button" class="side-toc-all" data-act="open">펼치기</button><span class="side-toc-sep">·</span><button type="button" class="side-toc-all" data-act="close">접기</button></span></div><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>기초 입문</span><span class="side-toc-cnt">4</span></summary><ul><li><a href="01-1.html"><span class="side-toc-num">1-1</span><span>단백질 구조 예측 기초</span></a></li><li><a href="01-2.html"><span class="side-toc-num">1-2</span><span>단백질-단백질 복합체 예측 기초</span></a></li><li><a href="01-3.html"><span class="side-toc-num">1-3</span><span>단백질-소분자 복합체 예측 기초</span></a></li><li><a href="01-4.html"><span class="side-toc-num">1-4</span><span>항체 구조 이해와 CDR 서열 설계 기초</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>벤치마크</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="02-1.html"><span class="side-toc-num">2-1</span><span>구조 예측 벤치마크 세트 구성</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>나노바디</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="03-1.html"><span class="side-toc-num">3-1</span><span>나노바디 구조 예측</span></a></li><li><a href="03-2.html"><span class="side-toc-num">3-2</span><span>나노바디-항원 복합체 구조 예측</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>종간 선택성</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="04-1.html"><span class="side-toc-num">4-1</span><span>종간 차이가 있는 표면 찾기</span></a></li><li><a href="04-2.html"><span class="side-toc-num">4-2</span><span>종 선택성 바인더 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>도메인 안정화</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="05-1.html"><span class="side-toc-num">5-1</span><span>VH 단독 도메인 안정화 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>숨은 포켓</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="06-1.html"><span class="side-toc-num">6-1</span><span>숨은 포켓 예측</span></a></li><li><a href="06-2.html"><span class="side-toc-num">6-2</span><span>숨은 포켓 결합 분자 설계</span></a></li></ul></details><details class="side-toc-grp is-current" open data-pinned="1"><summary class="side-toc-gtitle"><span>점변이</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="07-1.html" class="active"><span class="side-toc-num">7-1</span><span>PD-1/PD-L1 점변이와 에너지 최소화</span></a></li><li><a href="07-2.html"><span class="side-toc-num">7-2</span><span>소분자 약물 내성 변이 분석</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>약물 안전성</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="08-1.html"><span class="side-toc-num">8-1</span><span>작용기 변화와 ADMET 안전성 비교</span></a></li></ul></details></aside></div>
 <footer class="site">
   <span>Curieus · AI drug development practice</span>
   <a href="glossary.html">용어집</a>

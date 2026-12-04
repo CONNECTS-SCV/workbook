@@ -25,7 +25,7 @@
     <button type="button" id="theme-toggle" class="theme-btn">☾ 다크</button>
   </div>
 </header>
-<div class="doc-layout"><div class="doc-main"><div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 포인트 뮤테이션</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">7-2 · 소분자 약물 내성 변이 분석</h1><p class="doc-sub">EGFR T790M 변이로 인한 Erlotinib 상호작용 변화 비교하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
+<div class="doc-layout"><div class="doc-main"><div class="doc-head"><div class="doc-meta"><nav class="crumb"><a href="index.html">목차</a> / 점변이</nav><span class="badge lv-mid">중급</span></div><h1 class="doc">7-2 · 소분자 약물 내성 변이 분석</h1><p class="doc-sub">EGFR T790M 변이로 인한 Erlotinib 상호작용 변화 비교하기</p><nav class="sec-nav" aria-label="절 바로가기"><a href="#sec-1">개념 이해</a><a href="#sec-2">준비물</a><a href="#sec-3">실습하기</a><a href="#sec-4">정리하기</a></nav></div><article class="doc-body">
 <h2 id="sec-1">개념 이해</h2>
 <p>실습 <a href="01-3.html"><code>1-3</code></a>에서 다룬 폐암 표적항암제 <strong>Erlotinib(<code>AQ4</code>)</strong>은 EGFR 카이네이즈의 ATP 결합 포켓에 들어가 암세포의 성장 신호를 차단합니다. 그런데 치료를 받던 환자에게서 EGFR의 <strong>790번 트레오닌(Thr790)</strong>이 <strong>메티오닌(Met790)</strong>으로 바뀌는 <strong>T790M 점변이</strong>가 생기면 약효가 급격히 떨어집니다.</p>
 <p>Thr790은 포켓 안쪽 입구를 지키는 <strong>게이트키퍼(gatekeeper)</strong> 위치에 있습니다. 작은 트레오닌이 길고 부피 큰 메티오닌으로 바뀌면서 Erlotinib이 들어가던 소수성 공간이 좁아지고, ATP에 대한 친화도는 오히려 높아져 1세대 억제제가 밀려나는 내성이 발생합니다. 이번 실습에서는 WT와 T790M 변이체에 Erlotinib을 함께 코폴딩한 뒤, <strong>PLIP</strong>으로 비공유 상호작용이 실제로 어떻게 변하는지 확인합니다.</p>
@@ -42,7 +42,7 @@
 <p><strong>3. 리간드 (Erlotinib CCD 코드)</strong></p>
 <pre><code class="language-text">AQ4
 </code></pre>
-<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>뷰어와 PDB 번호가 790이 아닌 이유 (카이네이즈 도메인 단독 서열)</div><div class="callout-body"><p>이 실습은 전체 EGFR 단백질(약 1,210 aa)이 아니라 <strong>카이네이즈 도메인(312 aa)만 떼어내 입력</strong>하기 때문에, Boltz-2 예측 결과와 3D 뷰어에서는 1번부터 번호가 매겨져 <strong>T790M이 95번(<code>THR 95 → MET 95</code>)</strong>, 힌지 잔기 <strong>Met793이 98번(<code>MET 98</code>)</strong>으로 표시됩니다. 또한 원본 <code>1M17</code> PDB 파일은 신호 펩타이드(24 aa)가 빠진 성숙 서열 기준이라 <strong>Thr766</strong>으로 적혀 있으니, 번호보다 모티프(<code>QLITQLMP</code> → <code>QLIMQLMP</code>)를 기준으로 확인하세요.</p></div></aside>
+<aside class="callout callout-warn"><div class="callout-head"><span class="callout-tag">주의</span>뷰어와 PDB 번호가 790이 아닌 이유 (카이네이즈 도메인 단독 서열)</div><div class="callout-body"><p>이 실습은 전체 EGFR 단백질(약 1,210 aa)이 아니라 <code>1M17</code> 결정 구조에서 좌표가 풀린 <strong>카이네이즈 도메인(312 aa, 미결정 C-말단 12잔기 제외)만 떼어내 입력</strong>합니다. 따라서 Boltz-2 예측 결과와 3D 뷰어에서는 1번부터 번호가 매겨져 <strong>T790M이 95번(<code>THR 95 → MET 95</code>)</strong>, 힌지 잔기 <strong>Met793이 98번(<code>MET 98</code>)</strong>, <strong>Leu844가 149번(<code>LEU 149</code>)</strong>으로 표시됩니다. 원본 <code>1M17</code> PDB 파일은 신호 펩타이드(24 aa)가 빠진 성숙 서열 기준이라 <strong>Thr766</strong>으로 적혀 있으니, 번호보다 모티프(<code>QLITQLMP</code> → <code>QLIMQLMP</code>)를 기준으로 확인하세요.</p></div></aside>
 <h2 id="sec-3">실습하기</h2>
 <ol>
 <li><strong>WT / T790M + Erlotinib 코폴딩</strong>: Curieus에서 <strong>Boltz-2</strong>를 열고, 단백질 서열(WT 또는 T790M)과 리간드(<code>CCD: AQ4</code>)를 입력한 뒤 <strong>Binding Affinity Calculation = ON</strong>(체인 <code>B</code>)으로 두 작업을 실행합니다.</li>
@@ -60,17 +60,17 @@
 </thead>
 <tbody>
 <tr>
-<td><code>affinity_pred_value</code> (Boltz)</td>
+<td><code>affinity_pred_value</code> (Boltz-2)</td>
 <td>예측 결합 친화도 (<code>log10(IC50 µM)</code> 계열)</td>
 <td><strong>값이 낮을수록(더 음수일수록)</strong> 강결합</td>
 </tr>
 <tr>
-<td><code>affinity_probability_binary</code> (Boltz)</td>
+<td><code>affinity_probability_binary</code> (Boltz-2)</td>
 <td class="nw">실제 바인더일 확률 (0–1)</td>
 <td class="nw"><strong>높을수록</strong> 결합 가능성 큼</td>
 </tr>
 <tr>
-<td><code>complex_iPAE</code> (Boltz)</td>
+<td><code>complex_iPAE</code> (Boltz-2)</td>
 <td>단백질 포켓과 리간드 간 배치 오차 (Å)</td>
 <td class="nw"><strong>낮을수록</strong> 포즈 정렬 확신 높음</td>
 </tr>
@@ -87,8 +87,8 @@
 </tbody>
 </table></div>
 <details class="result-preview">
-<summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz → PLIP)</summary>
-<p><strong>파이프라인</strong>: <code>Boltz</code> (<code>affinity=True</code>, <code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>PLIP</code> (<code>ligandDefinition=none</code>, <code>hydrogen_bonds.csv</code>, <code>hydrophobic_interactions.csv</code>)</p>
+<summary>예시 실행 결과 미리보기 — Curieus 실측값 (Boltz-2 → PLIP)</summary>
+<p><strong>파이프라인</strong>: <code>Boltz-2</code> (<code>affinity=True</code>, <code>Boltz2_model_0_plddt_colored.pdb</code>) → <code>PLIP</code> (<code>ligandDefinition=none</code>, <code>hydrogen_bonds.csv</code>, <code>hydrophobic_interactions.csv</code>)</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -100,19 +100,19 @@
 </thead>
 <tbody>
 <tr>
-<td>Boltz <code>affinity_pred_value</code></td>
+<td>Boltz-2 <code>affinity_pred_value</code></td>
 <td style="text-align: right;"><strong>-0.659</strong></td>
 <td style="text-align: right;">-0.576</td>
 <td class="nw">결합 친화도 약화 방향</td>
 </tr>
 <tr>
-<td>Boltz <code>affinity_probability_binary</code></td>
+<td>Boltz-2 <code>affinity_probability_binary</code></td>
 <td style="text-align: right;"><strong>0.779</strong></td>
 <td style="text-align: right;">0.743</td>
 <td class="nw">결합 확률 하락</td>
 </tr>
 <tr>
-<td class="nw">Boltz <code>complex_iPAE</code></td>
+<td>Boltz-2 <code>complex_iPAE</code></td>
 <td style="text-align: right;"><strong>3.152 Å</strong></td>
 <td style="text-align: right;">3.304 Å</td>
 <td class="nw">포켓 정렬 불확실성 증가</td>
@@ -127,18 +127,18 @@
 <td class="nw">PLIP 소수성 접촉 수</td>
 <td style="text-align: right;"><strong>6개</strong></td>
 <td style="text-align: right;"><strong>5개</strong></td>
-<td><code>Thr95→Met95</code> 밀림(3.51→4.00 Å) · <code>Leu149</code> 소실</td>
+<td><code>Thr95→Met95</code> 밀림(3.51→4.00 Å) · <code>Leu149</code>(=Leu844) 소실</td>
 </tr>
 </tbody>
 </table></div>
 </details>
-<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>소분자 복합체에서는 왜 OpenMM을 바로 못 쓸까?</div><div class="callout-body"><p>Curieus의 <strong>OpenMM</strong>은 단백질·핵산 역장 기반 최소화 도구라 소분자 리간드(<code>HETATM</code>) 파라미터화를 지원하지 않습니다. 소분자 복합체의 점변이 효과를 볼 때는 <strong>Boltz-2 코폴딩(물리 보정 potential ON) → PLIP 상호작용 분석</strong> 경로를 쓰거나, 단백질(apo)만 OpenMM으로 최소화한 뒤 <strong>GNINA</strong>로 도킹하는 경로를 사용합니다.</p></div></aside>
+<aside class="callout callout-tip"><div class="callout-head"><span class="callout-tag">팁</span>소분자 복합체에서는 왜 OpenMM을 바로 못 쓸까?</div><div class="callout-body"><p>Curieus의 <strong>OpenMM</strong>은 단백질·핵산 역장 기반 최소화 도구라 소분자 리간드(<code>HETATM</code>) 파라미터화를 지원하지 않습니다. 소분자 복합체의 점변이 효과를 볼 때는 <strong>Boltz-2 코폴딩(물리 포텐셜 보정 <code>use_potentials = ON</code>) → PLIP 상호작용 분석</strong> 경로를 쓰거나, 단백질(apo)만 OpenMM으로 최소화한 뒤 <strong>GNINA</strong>로 도킹하는 경로를 사용합니다.</p></div></aside>
 <h2 id="sec-4">정리하기</h2>
 <ol>
 <li><strong>친화도 변화 방향</strong>: WT 대비 T790M에서 <code>affinity_pred_value</code>, 결합 확률, <code>complex_iPAE</code>는 각각 어느 방향으로 변했나요?</li>
-<li><strong>상호작용 변화</strong>: 힌지 수소결합(Met793)은 유지되는데, 소수성 상호작용 목록에서 어떤 잔기가 밀려나거나(<code>3.51 Å → 4.00 Å</code>) 사라졌나요(<code>Leu149</code>)?</li>
-<li><strong>AI 모델의 민감도 한계</strong>: 실제 임상에서는 T790M으로 Erlotinib의 효능이 크게 무너지는데, Boltz의 <code>affinity_pred_value</code> 변화(<code>-0.659 → -0.576</code>)가 상대적으로 완만하게 나온 이유를 생각해 봅니다. (힌트: T790M은 약물 충돌뿐 아니라 세포 내 ATP와의 경쟁 친화도 변화도 함께 작용합니다.)</li>
-</ol></article><div class="pager"><a href="07-1.html">&larr; PD-1/PD-L1 점변이와 에너지 최소화</a><a href="index.html">전체 목록</a><a href="08-1.html">작용기 변화와 ADMET 안전성 비교 &rarr;</a></div></div><aside class="side-toc" aria-label="실습 목록"><div class="side-toc-head"><span>실습 목록</span><span class="side-toc-btns"><button type="button" class="side-toc-all" data-act="open">펼치기</button><span class="side-toc-sep">·</span><button type="button" class="side-toc-all" data-act="close">접기</button></span></div><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>기초 입문</span><span class="side-toc-cnt">4</span></summary><ul><li><a href="01-1.html"><span class="side-toc-num">1-1</span><span>단백질 구조 예측 기초</span></a></li><li><a href="01-2.html"><span class="side-toc-num">1-2</span><span>단백질-단백질 복합체 예측 기초</span></a></li><li><a href="01-3.html"><span class="side-toc-num">1-3</span><span>단백질-소분자 복합체 예측 기초</span></a></li><li><a href="01-4.html"><span class="side-toc-num">1-4</span><span>항체 구조 이해와 CDR 서열 설계 기초</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>벤치마크</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="02-1.html"><span class="side-toc-num">2-1</span><span>구조 예측 벤치마크 세트 구성</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>나노바디</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="03-1.html"><span class="side-toc-num">3-1</span><span>나노바디 구조 예측</span></a></li><li><a href="03-2.html"><span class="side-toc-num">3-2</span><span>나노바디-항원 복합체 구조 예측</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>종간 선택성</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="04-1.html"><span class="side-toc-num">4-1</span><span>종간 차이가 있는 표면 찾기</span></a></li><li><a href="04-2.html"><span class="side-toc-num">4-2</span><span>종 선택성 바인더 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>도메인 안정화</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="05-1.html"><span class="side-toc-num">5-1</span><span>VH 단독 도메인 안정화 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>숨은 포켓</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="06-1.html"><span class="side-toc-num">6-1</span><span>숨은 포켓 예측</span></a></li><li><a href="06-2.html"><span class="side-toc-num">6-2</span><span>숨은 포켓 결합 분자 설계</span></a></li></ul></details><details class="side-toc-grp is-current" open data-pinned="1"><summary class="side-toc-gtitle"><span>포인트 뮤테이션</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="07-1.html"><span class="side-toc-num">7-1</span><span>PD-1/PD-L1 점변이와 에너지 최소화</span></a></li><li><a href="07-2.html" class="active"><span class="side-toc-num">7-2</span><span>소분자 약물 내성 변이 분석</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>약물 안전성</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="08-1.html"><span class="side-toc-num">8-1</span><span>작용기 변화와 ADMET 안전성 비교</span></a></li></ul></details></aside></div>
+<li><strong>상호작용 변화</strong>: 힌지 수소결합(Met793)은 유지되는데, 소수성 상호작용 목록에서 어떤 잔기가 밀려나거나(<code>3.51 Å → 4.00 Å</code>) 사라졌나요(<code>Leu149</code> = Leu844)?</li>
+<li><strong>AI 모델의 민감도 한계</strong>: 실제 임상에서는 T790M으로 Erlotinib의 효능이 크게 무너지는데, Boltz-2의 <code>affinity_pred_value</code> 변화(<code>-0.659 → -0.576</code>)가 상대적으로 완만하게 나온 이유를 생각해 봅니다. (힌트: T790M은 약물 충돌뿐 아니라 세포 내 ATP와의 경쟁 친화도 변화도 함께 작용합니다.)</li>
+</ol></article><div class="pager"><a href="07-1.html">&larr; PD-1/PD-L1 점변이와 에너지 최소화</a><a href="index.html">전체 목록</a><a href="08-1.html">작용기 변화와 ADMET 안전성 비교 &rarr;</a></div></div><aside class="side-toc" aria-label="실습 목록"><div class="side-toc-head"><span>실습 목록</span><span class="side-toc-btns"><button type="button" class="side-toc-all" data-act="open">펼치기</button><span class="side-toc-sep">·</span><button type="button" class="side-toc-all" data-act="close">접기</button></span></div><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>기초 입문</span><span class="side-toc-cnt">4</span></summary><ul><li><a href="01-1.html"><span class="side-toc-num">1-1</span><span>단백질 구조 예측 기초</span></a></li><li><a href="01-2.html"><span class="side-toc-num">1-2</span><span>단백질-단백질 복합체 예측 기초</span></a></li><li><a href="01-3.html"><span class="side-toc-num">1-3</span><span>단백질-소분자 복합체 예측 기초</span></a></li><li><a href="01-4.html"><span class="side-toc-num">1-4</span><span>항체 구조 이해와 CDR 서열 설계 기초</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>벤치마크</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="02-1.html"><span class="side-toc-num">2-1</span><span>구조 예측 벤치마크 세트 구성</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>나노바디</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="03-1.html"><span class="side-toc-num">3-1</span><span>나노바디 구조 예측</span></a></li><li><a href="03-2.html"><span class="side-toc-num">3-2</span><span>나노바디-항원 복합체 구조 예측</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>종간 선택성</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="04-1.html"><span class="side-toc-num">4-1</span><span>종간 차이가 있는 표면 찾기</span></a></li><li><a href="04-2.html"><span class="side-toc-num">4-2</span><span>종 선택성 바인더 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>도메인 안정화</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="05-1.html"><span class="side-toc-num">5-1</span><span>VH 단독 도메인 안정화 설계</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>숨은 포켓</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="06-1.html"><span class="side-toc-num">6-1</span><span>숨은 포켓 예측</span></a></li><li><a href="06-2.html"><span class="side-toc-num">6-2</span><span>숨은 포켓 결합 분자 설계</span></a></li></ul></details><details class="side-toc-grp is-current" open data-pinned="1"><summary class="side-toc-gtitle"><span>점변이</span><span class="side-toc-cnt">2</span></summary><ul><li><a href="07-1.html"><span class="side-toc-num">7-1</span><span>PD-1/PD-L1 점변이와 에너지 최소화</span></a></li><li><a href="07-2.html" class="active"><span class="side-toc-num">7-2</span><span>소분자 약물 내성 변이 분석</span></a></li></ul></details><details class="side-toc-grp"><summary class="side-toc-gtitle"><span>약물 안전성</span><span class="side-toc-cnt">1</span></summary><ul><li><a href="08-1.html"><span class="side-toc-num">8-1</span><span>작용기 변화와 ADMET 안전성 비교</span></a></li></ul></details></aside></div>
 <footer class="site">
   <span>Curieus · AI drug development practice</span>
   <a href="glossary.html">용어집</a>

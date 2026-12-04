@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADMET-AI Interactive Visual Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/smiles-drawer@2/dist/smiles-drawer.min.js"></script>
+  <style>
+    :root {
+      /* Restrained Charcoal-Dominant Two-Tone Palette */
+      --bg: #F6F7F8;
+      --surface: #FFFFFF;
+      --surface-subtle: #F9FAFB;
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+
+      /* Tone A: Deep Charcoal (Compound A / Baseline) */
+      --tone-a: #18181B;
+      --tone-a-mid: #52525B;
+      --tone-a-soft: #E4E4E7;
+      --tone-a-fill: rgba(24, 24, 27, 0.08);
+
+      /* Tone B: Refined Deep Teal (Accent ONLY for Compound B data points/lines) */
+      --tone-b: #0F766E;
+      --tone-b-bright: #0D9488;
+      --tone-b-soft: #E4E4E7;
+      --tone-b-tint: #F4F4F5;
+      --tone-b-fill: rgba(15, 118, 110, 0.11);
+
+      /* Neutrals */
+      --ink: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #A1A1AA;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 8px 24px -4px rgba(24, 24, 27, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 56px;
+    }
+
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--tone-a) 50%, var(--tone-b) 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-upload:hover {
+      border-color: var(--tone-b);
+      color: var(--tone-b);
+      background: var(--tone-b-tint);
+    }
+
+    /* Unified App Shell: Fixed Left Compound Rail + Right Analytics Canvas (identical for N=1..100) */
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 24px 0;
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .rail { position: static !important; max-height: none !important; }
+    }
+
+    .rail {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rail-head h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rail-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    /* Main Right Canvas */
+    .container {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Hero Compound Cards — exact same 1fr 1fr grid as all chart rows below */
+    .compound-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .compound-strip { grid-template-columns: 1fr; }
+    }
+
+    .compound-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .compound-card { grid-template-columns: 1fr; }
+    }
+
+    .compound-card.dimmed { opacity: 0.45; }
+
+    .mol-canvas-wrap {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      height: 158px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mol-canvas-wrap:hover {
+      border-color: var(--tone-b);
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.1);
+    }
+
+    .mol-zoom-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .mol-canvas-wrap:hover .mol-zoom-hint { opacity: 1; }
+
+    .mol-canvas-wrap svg, .mol-canvas-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mol-info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .mol-meta-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mol-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .dot-a, .dot-b {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-a { background: var(--tone-a); }
+    .dot-b { background: var(--tone-b); }
+
+    .pill-toggle {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .pill-toggle.active-a { background: var(--tone-a); color: #fff; border-color: var(--tone-a); }
+    .pill-toggle.active-b { background: var(--tone-b); color: #fff; border-color: var(--tone-b); }
+
+    .smiles-box {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .mol-smiles {
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .btn-copy {
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-secondary);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn-copy:hover { border-color: var(--tone-b); color: var(--tone-b); }
+
+    /* Executive Verdict Block inside Compound Card (no redundant raw KPIs) */
+    .verdict-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .verdict-score {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .verdict-score strong {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .verdict-score.tone-b strong { color: var(--tone-b); }
+
+    .verdict-score span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .verdict-grade {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+    }
+    .verdict-grade.good {
+      border-color: var(--tone-b);
+      color: var(--tone-b);
+    }
+
+    .verdict-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+
+    .verdict-line {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .v-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #E4E4E7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .v-tag.pro {
+      background: #E4E4E7;
+      color: var(--tone-b);
+    }
+
+    .ro5-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ro5-head {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .ro5-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .ro5-pill.pass {
+      background: var(--tone-b-tint);
+      border-color: var(--tone-b-soft);
+      color: var(--tone-b);
+    }
+    .ro5-pill.fail {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      color: #334155;
+    }
+
+    /* Multi-Compound Dock (for N > 2 screening & selection) */
+    .compound-dock {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      flex-direction: column;
+      gap: 11px;
+    }
+    .compound-dock.visible { display: flex; }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dock-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dock-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .dock-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 9px;
+      align-items: center;
+      transition: all 0.14s ease;
+    }
+
+    .dock-thumb {
+      width: 58px;
+      height: 46px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .dock-thumb svg, .dock-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .dock-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dock-item-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+      border-bottom: 1px dashed transparent;
+      padding-bottom: 1px;
+    }
+
+    .dock-item-name:hover {
+      border-bottom-color: var(--border-strong);
+    }
+
+    .name-edit-input {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--tone-b);
+      border-radius: 5px;
+      padding: 1px 5px;
+      width: 100%;
+      outline: none;
+    }
+
+    .rail-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .btn-mini:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-mini:disabled { opacity: 0.5; cursor: wait; }
+    .dock-item.is-a {
+      border-color: var(--tone-a);
+      background: #F8FAFC;
+    }
+    .dock-item.is-b {
+      border-color: var(--tone-b);
+      background: var(--tone-b-tint);
+    }
+
+    .dock-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .dock-item-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-pin-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pin-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .pin-btn.active-a { background: var(--tone-a); color: #fff; border-color: var(--tone-a); }
+    .pin-btn.active-b { background: var(--tone-b); color: #fff; border-color: var(--tone-b); }
+
+    .dock-item-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+    }
+
+    .mpo-bar {
+      height: 4px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mpo-bar-fill {
+      height: 100%;
+      background: var(--tone-b);
+      border-radius: 999px;
+    }
+
+    /* Interactive 2D Structure Modal Viewer */
+    .mol-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .mol-modal-backdrop.open { display: flex; }
+
+    .mol-modal {
+      background: #fff;
+      border-radius: 18px;
+      width: min(760px, 96vw);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mol-modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mol-modal-stage {
+      height: 390px;
+      background: #FAFBFC;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+    .mol-modal-stage:active { cursor: grabbing; }
+
+    .mol-modal-stage-inner {
+      transition: transform 0.12s ease;
+      transform-origin: center center;
+      width: 560px;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mol-modal-stage-inner svg, .mol-modal-stage-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mol-modal-tools {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mol-modal-tools button {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mol-modal-tools button:hover { background: var(--surface-subtle); }
+
+    .mol-modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      word-break: break-all;
+    }
+
+    .vs-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 2px;
+    }
+
+    .btn-swap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--tone-a);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-swap:hover {
+      border-color: var(--tone-b);
+      color: var(--tone-b);
+      background: var(--tone-b-tint);
+      transform: rotate(180deg);
+    }
+
+    .vs-deltas {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .delta-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .delta-pill.good {
+      background: var(--tone-b-tint);
+      border-color: var(--tone-b-soft);
+      color: var(--tone-b);
+    }
+
+    /* Dashboard Grid — unified 1fr 1fr across all rows */
+    .grid-2, .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2, .grid-2-equal { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1F5F9;
+      margin-top: -4px;
+    }
+
+    .card-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .segmented.compact {
+      padding: 2px;
+      border-radius: 8px;
+    }
+
+    .segmented.compact button {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .card-title-group h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-group p {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .tag-teal {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .swatch-line {
+      width: 14px; height: 3px; border-radius: 2px; display: inline-block;
+    }
+
+    .swatch-zone {
+      width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+    }
+
+    /* SVG Containers */
+    .viz-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .interactive-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .interactive-node:hover {
+      filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.22));
+    }
+
+    /* Lipinski / Physicochemical Envelope Bars */
+    .envelope-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .env-group-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      margin: 2px 10px -4px;
+    }
+
+    .env-group-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #E4E4E7;
+    }
+
+    .env-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 116px;
+      gap: 14px;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .env-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .env-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .env-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .env-track {
+      position: relative;
+      height: 26px;
+      display: flex;
+      align-items: center;
+    }
+
+    .env-rail {
+      position: absolute;
+      left: 0; right: 0;
+      height: 5px;
+      background: #EFEFF1;
+      border-radius: 999px;
+    }
+
+    .env-optimal {
+      position: absolute;
+      height: 13px;
+      background: #E4E4E7;
+      border: 1px solid #D4D4D8;
+      border-radius: 6px;
+    }
+
+    .env-marker {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      z-index: 3;
+      transition: transform 0.15s ease;
+    }
+
+    .env-marker.m-a { background: var(--tone-a); top: 2px; }
+    .env-marker.m-b { background: var(--tone-b); bottom: 2px; }
+
+    .env-vals {
+      text-align: right;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .val-a { color: var(--tone-a); font-weight: 600; }
+    .val-b { color: var(--tone-b); font-weight: 700; }
+
+    /* Toxicity Dumbbell Rows */
+    .tox-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tox-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tox-tab.active {
+      background: var(--tone-a);
+      color: #fff;
+      border-color: var(--tone-a);
+    }
+
+    /* CYP Matrix & Clearance */
+    .cyp-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .cyp-grid { grid-template-columns: 1fr; }
+    }
+
+    .pk-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pk-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pk-card:hover {
+      border-color: var(--tone-b);
+      background: #fff;
+    }
+
+    .pk-card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pk-bar-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pk-bar-row {
+      display: grid;
+      grid-template-columns: 20px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .pk-bar-bg {
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pk-bar-fill-a { height: 100%; background: var(--tone-a); border-radius: 999px; }
+    .pk-bar-fill-b { height: 100%; background: var(--tone-b); border-radius: 999px; }
+
+    /* Inspector Footer Bar */
+    .inspector {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(120%);
+      width: min(920px, calc(100vw - 32px));
+      background: var(--tone-a);
+      color: #F8FAFC;
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      z-index: 60;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .inspector.open {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .inspector-main h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inspector-main p {
+      font-size: 12px;
+      color: #CBD5E1;
+      margin-top: 3px;
+    }
+
+    .inspector-badge {
+      background: rgba(20, 184, 166, 0.2);
+      color: #5EEAD4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .inspector-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Floating Tooltip */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      max-width: 280px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .tooltip.visible { opacity: 1; }
+    .tooltip .tt-title { font-weight: 700; font-size: 12px; margin-bottom: 4px; color: #fff; }
+    .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; margin-top: 2px; }
+    .tooltip .tt-sub { color: #94A3B8; font-size: 10.5px; margin-top: 5px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 5px; }
+
+    /* Compound Selector (when >2 rows loaded) */
+    .selector-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 12px;
+    }
+    .selector-bar.visible { display: flex; flex-wrap: wrap; }
+    .selector-bar select {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink-secondary); text-decoration: none;
+      font-size: 12px; font-weight: 600; transition: all 0.15s ease;
+    }
+    .back-link:hover { border-color: var(--ink); color: var(--ink); }
+    body.embed-mode { padding-bottom: 24px; }
+    body.embed-mode .back-link { display: none; }
+    body.embed-mode .topbar-inner { padding: 10px 18px; }
+    body.embed-mode .app-shell { padding: 14px 16px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><a class="back-link" href="../08-1.html">← 8-1 실습</a>
+        <div class="brand-mark">A2</div>
+        <div>
+          <h1>ADMET-AI Visual Explorer</h1>
+          <span>DrugBank Approved Percentile &amp; Mechanistic Profile Viewer</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" id="datasetToggle" title="2종 실측 데이터와 다수 화합물 탐색 모드를 전환합니다">
+          <button class="active" data-ds="all6">실습 6종 (Curieus 실측)</button>
+          <button data-ds="pair">Terfenadine vs Fexofenadine</button>
+        </div>
+
+        <div class="segmented" id="contextToggle" title="표적 위치에 따라 BBB 투과성의 유불리 방향을 전환합니다">
+          <button class="active" data-ctx="peripheral">말초 약물 (BBB↓)</button>
+          <button data-ctx="cns">중추 약물 (BBB↑)</button>
+        </div>
+
+        <label class="btn-upload" for="csvInput">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          CSV 불러오기
+          <input id="csvInput" type="file" accept=".csv" style="display:none" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Persistent Left Compound Rail (identical layout for N = 1, 2, 6, 100) -->
+    <aside class="rail">
+      <div class="rail-head">
+        <h2>화합물 목록 <span class="tag" id="dockCount" style="margin-left:4px">2종</span></h2>
+        <div class="rail-head-actions">
+          <button class="btn-mini" id="btnLookupNames" title="이름 없는 SMILES를 PubChem에서 자동 조회합니다">이름 조회</button>
+        </div>
+      </div>
+      <div class="rail-filters">
+        <div class="segmented compact" id="dockFilter" style="width:100%;justify-content:space-between">
+          <button class="active" data-filter="all" style="flex:1">전체</button>
+          <button data-filter="safe" style="flex:1">hERG≤50</button>
+          <button data-filter="ro5" style="flex:1">Ro5≥3</button>
+        </div>
+        <div class="segmented compact" id="dockSort" style="width:100%;justify-content:space-between">
+          <button class="active" data-sort="mpo" style="flex:1">MPO순</button>
+          <button data-sort="herg" style="flex:1">hERG순</button>
+          <button data-sort="bbb" style="flex:1">BBB순</button>
+        </div>
+      </div>
+      <div class="rail-list" id="dockList"></div>
+    </aside>
+
+    <main class="container">
+      <!-- Hero Compound Comparison Strip -->
+      <section class="compound-strip" id="compoundStrip"></section>
+
+    <!-- Row 1: Lipinski & Physicochemical (directly below compounds) + ADMET-AI Radial -->
+    <section class="grid-2">
+      <!-- Lipinski Ro5 & Physicochemical Envelope -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Lipinski &amp; 물리화학 적정 범위</h2>
+          </div>
+          <div class="legend" id="lipinskiBadge"></div>
+        </div>
+        <div class="card-subbar">
+          <span class="card-hint">회색 밴드 = 경구 약물 적정 범위</span>
+          <span class="card-hint">항목 클릭 시 상세</span>
+        </div>
+        <div class="envelope-list" id="envelopeList"></div>
+      </article>
+
+      <!-- Radial Fingerprint -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>ADMET-AI 종합 프로파일</h2>
+          </div>
+          <div class="segmented compact scale-toggle-group" title="레이더·독성 차트의 기준 스케일을 전환합니다">
+            <button class="active" data-scale="percentile">승인약물 백분위</button>
+            <button data-scale="raw">모델 예측값</button>
+          </div>
+        </div>
+        <div class="card-subbar">
+          <div class="legend" id="radialLegend"></div>
+          <span class="card-hint">바깥쪽(100)일수록 유리</span>
+        </div>
+        <div class="viz-box">
+          <svg id="radialSvg" class="diagram" viewBox="0 0 540 390"></svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 2: 2D Trade-off Map + Clinical Toxicity Shift -->
+    <section class="grid-2-equal">
+      <!-- Interactive 2D Trade-off Map -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 id="mapTitle">2D 트레이드오프 맵</h2>
+          </div>
+          <div class="segmented compact" id="mapTabs">
+            <button class="active" data-map="bbb_herg">BBB×hERG</button>
+            <button data-map="hia_bbb">HIA×BBB</button>
+            <button data-map="logd_sol">LogD×용해도</button>
+            <button data-map="egg">BOILED-Egg</button>
+          </div>
+        </div>
+        <div class="card-subbar">
+          <span class="card-hint" id="mapSubtitle">말초 약물 기준 · 좌하단이 최적 안전 구역</span>
+        </div>
+        <div class="viz-box">
+          <svg id="eggSvg" class="diagram" viewBox="0 0 520 380"></svg>
+        </div>
+      </article>
+
+      <!-- Toxicity Dumbbell Shift -->
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>주요 독성 시프트</h2>
+          </div>
+          <div class="tox-tabs" id="toxTabs">
+            <button class="tox-tab active" data-tox="clinical">임상 독성</button>
+            <button class="tox-tab" data-tox="tox21">Tox21</button>
+          </div>
+        </div>
+        <div class="card-subbar">
+          <span class="card-hint">낮을수록 안전 · 기준선 30% / 50%</span>
+          <div class="segmented compact scale-toggle-group" title="레이더·독성 차트의 기준 스케일을 전환합니다">
+            <button class="active" data-scale="percentile">승인약물 백분위</button>
+            <button data-scale="raw">모델 예측값</button>
+          </div>
+        </div>
+        <div class="viz-box">
+          <svg id="toxSvg" class="diagram" viewBox="0 0 580 340"></svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 3: CYP450 Metabolism Matrix + PK/Clearance Gauges -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>CYP450 대사 &amp; 약동학(PK)</h2>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot-a"></span><span id="cypNameA">Terfenadine</span></span>
+          <span class="legend-item"><span class="dot-b"></span><span id="cypNameB">Fexofenadine</span></span>
+        </div>
+      </div>
+      <div class="card-subbar">
+        <span class="card-hint">효소 저해(좌) · 기질(우) 확률 및 클리어런스 · 단백결합 · P-gp 저해</span>
+      </div>
+
+      <div class="cyp-grid">
+        <div class="viz-box">
+          <svg id="cypSvg" class="diagram" viewBox="0 0 640 285"></svg>
+        </div>
+        <div class="pk-mini-grid" id="pkGrid"></div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Interactive 2D Structure Modal Viewer -->
+  <div class="mol-modal-backdrop" id="molModal">
+    <div class="mol-modal">
+      <div class="mol-modal-head">
+        <div>
+          <strong id="molModalTitle" style="font-size:15px">2D 구조 뷰어</strong>
+          <span id="molModalMeta" class="tag tag-teal" style="margin-left:8px"></span>
+        </div>
+        <button class="btn-copy" id="molModalClose" style="padding:5px 10px;font-size:12px">닫기 ×</button>
+      </div>
+      <div class="mol-modal-stage" id="molModalStage">
+        <div class="mol-modal-stage-inner" id="molModalInner">
+          <svg id="molModalSvg" width="560" height="360"></svg>
+        </div>
+        <div class="mol-modal-tools">
+          <button id="zoomOut">−</button>
+          <button id="zoomReset">100%</button>
+          <button id="zoomIn">+</button>
+        </div>
+      </div>
+      <div class="mol-modal-foot mono" id="molModalSmiles"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Click Inspector -->
+  <aside class="inspector" id="inspector">
+    <div class="inspector-main">
+      <h4 id="inspTitle">지표 상세</h4>
+      <p id="inspBody">다이어그램의 노드나 항목을 클릭하면 상세 해석이 표시됩니다.</p>
+    </div>
+    <button class="inspector-close" id="inspClose" aria-label="닫기">×</button>
+  </aside>
+
+  <script>
+    // Embedded real Curieus ADMET-AI output (admet_terfenadine_fexofenadine_preds.csv)
+    const DEFAULT_CSV = `smiles,molecular_weight,logP,hydrogen_bond_acceptors,hydrogen_bond_donors,Lipinski,QED,stereo_centers,tpsa,AMES,BBB_Martins,Bioavailability_Ma,CYP1A2_Veith,CYP2C19_Veith,CYP2C9_Substrate_CarbonMangels,CYP2C9_Veith,CYP2D6_Substrate_CarbonMangels,CYP2D6_Veith,CYP3A4_Substrate_CarbonMangels,CYP3A4_Veith,Carcinogens_Lagunin,ClinTox,DILI,HIA_Hou,NR-AR-LBD,NR-AR,NR-AhR,NR-Aromatase,NR-ER-LBD,NR-ER,NR-PPAR-gamma,PAMPA_NCATS,Pgp_Broccatelli,SR-ARE,SR-ATAD5,SR-HSE,SR-MMP,SR-p53,Skin_Reaction,hERG,Caco2_Wang,Clearance_Hepatocyte_AZ,Clearance_Microsome_AZ,Half_Life_Obach,HydrationFreeEnergy_FreeSolv,LD50_Zhu,Lipophilicity_AstraZeneca,PPBR_AZ,Solubility_AqSolDB,VDss_Lombardo,molecular_weight_drugbank_approved_percentile,logP_drugbank_approved_percentile,hydrogen_bond_acceptors_drugbank_approved_percentile,hydrogen_bond_donors_drugbank_approved_percentile,Lipinski_drugbank_approved_percentile,QED_drugbank_approved_percentile,stereo_centers_drugbank_approved_percentile,tpsa_drugbank_approved_percentile,AMES_drugbank_approved_percentile,BBB_Martins_drugbank_approved_percentile,Bioavailability_Ma_drugbank_approved_percentile,CYP1A2_Veith_drugbank_approved_percentile,CYP2C19_Veith_drugbank_approved_percentile,CYP2C9_Substrate_CarbonMangels_drugbank_approved_percentile,CYP2C9_Veith_drugbank_approved_percentile,CYP2D6_Substrate_CarbonMangels_drugbank_approved_percentile,CYP2D6_Veith_drugbank_approved_percentile,CYP3A4_Substrate_CarbonMangels_drugbank_approved_percentile,CYP3A4_Veith_drugbank_approved_percentile,Carcinogens_Lagunin_drugbank_approved_percentile,ClinTox_drugbank_approved_percentile,DILI_drugbank_approved_percentile,HIA_Hou_drugbank_approved_percentile,NR-AR-LBD_drugbank_approved_percentile,NR-AR_drugbank_approved_percentile,NR-AhR_drugbank_approved_percentile,NR-Aromatase_drugbank_approved_percentile,NR-ER-LBD_drugbank_approved_percentile,NR-ER_drugbank_approved_percentile,NR-PPAR-gamma_drugbank_approved_percentile,PAMPA_NCATS_drugbank_approved_percentile,Pgp_Broccatelli_drugbank_approved_percentile,SR-ARE_drugbank_approved_percentile,SR-ATAD5_drugbank_approved_percentile,SR-HSE_drugbank_approved_percentile,SR-MMP_drugbank_approved_percentile,SR-p53_drugbank_approved_percentile,Skin_Reaction_drugbank_approved_percentile,hERG_drugbank_approved_percentile,Caco2_Wang_drugbank_approved_percentile,Clearance_Hepatocyte_AZ_drugbank_approved_percentile,Clearance_Microsome_AZ_drugbank_approved_percentile,Half_Life_Obach_drugbank_approved_percentile,HydrationFreeEnergy_FreeSolv_drugbank_approved_percentile,LD50_Zhu_drugbank_approved_percentile,Lipophilicity_AstraZeneca_drugbank_approved_percentile,PPBR_AZ_drugbank_approved_percentile,Solubility_AqSolDB_drugbank_approved_percentile,VDss_Lombardo_drugbank_approved_percentile
+CC(C)(C)C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O,471.6850000000001,6.445800000000009,3,2,3.0,0.3969489405129481,1,43.7,0.035272848792374134,0.6382229685783386,0.5787270188331604,0.012654202710837125,0.047242455184459686,0.1341870903968811,0.040861256793141364,0.4413239657878876,0.860807192325592,0.6749324202537537,0.14750955551862716,0.14169296026229858,0.2274051286280155,0.04084241464734077,0.9889327764511109,0.0026663655415177347,0.0024139953311532736,0.01259543551132083,0.022785369679331778,0.008076228480786086,0.05109699591994286,0.0015025295550003647,0.8495651841163635,0.9651580095291138,0.15133531242609025,0.00015111684842850082,0.09692045487463474,0.1391044318675995,0.0025073741329833866,0.6218756914138794,0.9764748215675354,-5.270354676961905,38.60113211776329,54.34200364523001,14.948844845265217,-6.489587115635932,2.7914777100834303,3.753007441396386,98.49089214944587,-5.4080866728852595,1.4887599806115208,78.48003101977511,95.73478092283831,31.17487398216363,60.85692128732067,20.918960837533927,33.462582396277625,54.80806514152772,26.037223730127955,14.346645986816595,41.139976735168666,24.079100426521908,36.06048856145793,37.34005428460644,46.06436603334626,51.143854207057,82.90034897246994,94.99806126405583,69.83326870880185,61.26405583559519,47.42148119426134,69.32919736331911,10.58549825513765,41.101202016285384,20.74447460255913,7.018224117875145,38.735944164404806,48.62349747964327,30.399379604497867,27.45250096936797,30.825901512214035,59.44164404808065,98.13881349360217,54.168282279953466,8.414113997673518,84.56766188445134,68.12718107793718,20.93834819697557,68.32105467235363,97.4020938348197,33.19115936409461,52.462194649088794,79.95347033734005,61.225281116711905,79.68204730515704,67.19658782473827,92.98177588212485,88.67778208607987,9.7712291585886,49.70918960837534
+CC(C)(C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O)C(=O)O,501.6670000000001,5.5105000000000075,4,3,2.0,0.341305921033457,1,81.0,0.0063589307013899084,0.1678986668586731,0.6691894769668579,0.004475402133539319,0.010907621053047479,0.1376020148396492,0.024405731819570065,0.12203609719872474,0.4116584897041321,0.5017469108104706,0.021855207812041044,0.09498337358236313,0.136887514218688,0.041470316238701344,0.7864188075065612,0.00784610565751791,0.015291116153821348,0.005911711626686156,0.004715239792130887,0.009258737601339818,0.11898837685585022,0.010048022284172476,0.33657838106155397,0.3404963701963425,0.033609631657600406,0.0001561752607813105,0.02312807468697429,0.019141578674316408,0.0009210306801833212,0.3239458125084639,0.6815658390522004,-5.97990126237482,10.954630553490947,6.535688721372606,2.9839758410313033,-8.497195169636761,2.972050474727428,1.4534115116594706,73.91907431034369,-3.85223243969467,-6.667462418186425,82.0860798759209,91.54711128344319,46.47150058162078,77.25862737495153,9.848778596355176,26.09538580845289,54.80806514152772,54.711128344319505,2.3264831329972857,10.97324544397053,31.834044203179527,24.389298177588213,17.371074059713067,47.576580069794495,44.125630089181854,53.97440868553703,83.28809616130283,51.41527723924001,39.31756494765413,35.905389685924774,58.00697944939899,10.58549825513765,22.41178751454052,41.52772392400155,36.487010469174095,27.607599844901124,30.283055447848003,34.082977898410235,62.97014346645987,61.10895696006204,26.987204342768514,68.24350523458705,23.4587049243893,8.646762310973244,59.984490112446686,41.023652578518806,12.097712291585886,38.154323381155486,71.22915858860023,12.175261729352462,23.691353237689025,36.56455990694067,42.419542458317174,61.61302830554478,77.43311360992632,49.70918960837534,48.23575029081039,34.58704924389298,4.652966265994571
+COC1CN(CCC1NC(=O)C2=CC(=C(C=C2OC)N)Cl)CCCOC3=CC=C(C=C3)F,465.95300000000026,3.358100000000001,6,2,4.0,0.4360349382366308,2,86.05,0.3957551419734955,0.90904860496521,0.8237841129302979,0.043586846254765985,0.5435912013053894,0.10090852454304695,0.27225899398326875,0.5794642567634583,0.694879162311554,0.8811747908592225,0.7514739274978638,0.18826046586036682,0.6680025398731232,0.5047380983829498,0.9986601233482361,0.002454332378692925,0.007513254834339023,0.1958766058087349,0.06316355243325233,0.004080712480936199,0.03301405683159828,0.0026859726291149854,0.8933585286140442,0.7219711184501648,0.17401231080293655,0.005771737871691584,0.015169736184179782,0.031208240240812302,0.017971049807965756,0.2520312011241913,0.973345673084259,-5.105817938082041,54.36463478823182,15.82865634539661,-18.38897119759197,-9.76074017748591,2.513332588159364,2.8407146164562898,90.86599300772191,-3.9528028123024215,0.862945501964741,77.70453664210935,67.00271423032183,69.5036835982939,60.85692128732067,63.80379992245056,38.58084528887166,68.86390073671966,58.04575416828228,75.80457541682823,68.74757658006979,54.90500193873594,50.32958511050795,85.38193098100038,35.750290810391625,81.00038774718882,89.45327646374564,90.18999612252811,97.67351686700272,89.33695230709577,56.61108956960062,96.62659945715393,54.32338115548662,62.466072120977124,19.271035284994184,19.58123303606049,81.46568437378829,65.37417603722373,18.689414501744864,14.307871267933308,39.62776269872043,65.99457153935634,84.6839860411012,57.42535866614967,47.84800310197751,51.803024428072895,48.08065141527724,47.18883288096161,29.197363319115937,97.05312136487011,42.18689414501745,65.91702210158977,47.26638231872819,9.344707250872432,49.01124466847615,48.97246994959286,77.16169057774331,74.99030632027917,32.95851105079488,43.66033346258239
+C1CN(CCN1CCOCC(=O)O)C(C2=CC=CC=C2)C3=CC=C(C=C3)Cl,388.8950000000001,3.1482000000000028,4,1,4.0,0.7038936958101744,1,53.010000000000005,0.06129276342689991,0.7205168843269348,0.7758192300796509,0.023787865322083233,0.1958239920437336,0.20713718831539155,0.08191733844578267,0.12741588056087494,0.7577308535575866,0.37585071921348573,0.013902815897017718,0.11936536729335785,0.4224769055843353,0.10674614943563938,0.835581922531128,0.0037762340158224105,0.008231021277606488,0.004586020996794104,0.009003156237304211,0.01455160491168499,0.09907038956880569,0.026920086005702615,0.4817887246608734,0.119585420191288,0.24851852655410767,0.0010636992868967355,0.01486251805908978,0.00809287391602993,0.00358305643312633,0.8299776792526246,0.8021080136299134,-5.238324553126719,27.336696495491843,-0.9074431641561198,-1.1031997253679797,-7.888531508607888,2.660522788827348,1.5062075573380775,89.12713888948716,-3.056976710394899,-1.1066948928768094,62.65994571539356,63.86196200077549,46.47150058162078,36.68088406359054,63.80379992245056,75.5331523846452,54.80806514152772,32.90034897246995,22.99340829778984,48.11942613416053,46.99495928654517,43.505234587049245,63.31911593640946,63.90073671965878,62.15587436991082,55.21519968980225,92.12873206669252,39.395114385420705,35.63396665374176,42.76851492826677,84.25746413338503,21.675067855758044,23.691353237689025,26.7157813105855,21.093447072508724,24.156649864288482,37.02985653354013,45.01744862349748,55.17642497091896,75.68825126017836,33.5401318340442,53.664210934470724,66.57619232260566,24.466847615354787,51.41527723924001,31.485071733229933,24.350523458704924,86.93291973633191,78.48003101977511,34.74214811942613,40.79100426521907,27.413726250484682,34.703373400542844,67.3904614191547,59.17022101589763,50.562233423807676,71.92710352849942,49.59286545172547,27.6851492826677
+CC1=C(C2=C(CCC(O2)(C)COC3=CC=C(C=C3)CC4C(=O)NC(=O)S4)C(=C1O)C)C,441.54900000000015,4.374260000000003,6,2,4.0,0.7166041254699328,2,84.86,0.16780139207839967,0.7481343626976014,0.8379907011985779,0.49175148606300356,0.731905484199524,0.6119152843952179,0.8364182114601135,0.37462239563465116,0.07386529706418514,0.8575314283370972,0.8586603999137878,0.24237740635871888,0.1134459286928177,0.915085744857788,0.9993926405906677,0.014117300231009721,0.03341901712119579,0.1090729609131813,0.12148313596844673,0.09054027646780013,0.35394837260246276,0.45600140988826754,0.8629956007003784,0.7146900057792663,0.668569028377533,0.03331107310950756,0.44664091169834136,0.7148032426834107,0.5974371433258057,0.3827912390232086,0.5994792342185974,-5.4389497449170445,37.878694624569455,68.50922775263261,-5.8763600458582514,-7.468470946387777,2.653322604549916,3.5272313475557233,108.88409202279959,-6.1466574551522415,3.65905643977434,74.02093834819698,82.66770065917022,69.5036835982939,60.85692128732067,63.80379992245056,77.12291585886003,68.86390073671966,57.42535866614967,47.03373400542846,50.94998061264056,58.43350135711516,82.70647537805351,92.32260566110895,96.93679720822024,97.20822024040325,79.02287708414114,56.84373788290035,95.7735556417216,93.136874757658,65.21907716169058,54.01318340442032,83.52074447460255,71.11283443195036,57.38658394726638,62.15587436991082,73.05157037611477,76.73516867002714,86.93291973633191,91.12058937572702,98.83675843350136,61.14773167894533,84.52888716556805,91.23691353237689,75.30050407134549,96.54905001938735,92.8266770065917,97.59596742923614,45.5990694067468,68.28227995347034,25.552539744086854,51.41527723924001,86.81659557968204,26.289259402869327,71.3067080263668,58.47227607599845,89.91857309034509,98.79798371461807,4.381543233811555,65.87824738270648
+CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3,356.44700000000006,3.159600000000001,5,1,4.0,0.8252539098127765,1,68.28999999999999,0.22127398997545242,0.9213068962097168,0.9282015323638916,0.7784186124801635,0.8916009545326233,0.5575983405113221,0.7726955771446228,0.18399814516305923,0.06622028276324272,0.6465941727161407,0.8679334402084351,0.14787487238645552,0.3042858958244324,0.9383192896842957,0.9999330282211304,0.00931346551515162,0.013425832241773605,0.08863695077598095,0.2866244733333588,0.03817476406693458,0.25756029784679413,0.3150286987423897,0.9334269523620605,0.44153518676757814,0.701642107963562,0.04110640622675419,0.30011536180973053,0.3975188761949539,0.2837289601564407,0.4960858762264252,0.21447479352355003,-5.161604749551875,78.54487706871899,59.386301180583686,-9.219844417369597,-9.940012217020405,2.0692983512612573,3.012160131860911,105.51209333679408,-4.878236104938934,-4.744388346141509,55.02132609538581,64.13338503295851,59.1120589375727,36.68088406359054,63.80379992245056,92.20628150445908,54.80806514152772,45.13377278014734,55.48662272198526,70.6863125242342,82.59015122140364,91.70221015897634,96.4327258627375,95.57968204730516,96.0837533927879,64.24970918960837,55.13765025203567,66.61496704148895,93.52462194649088,48.313299728576965,76.65761923226056,86.85537029856533,87.47576580069794,45.79294300116324,32.260566110895695,69.67816983326871,90.18999612252811,70.56998836758433,85.38193098100038,97.47964327258627,74.79643272586273,72.89647150058161,92.63280341217526,77.89841023652578,94.68786351298952,81.65955796820472,89.72469949592865,57.38658394726638,43.93175649476541,39.04614191547111,81.7371074059713,82.24117875145404,20.35672741372625,46.956184567661886,23.03218301667313,81.03916246607211,97.28576967816983,15.820085304381543,9.616130283055448`;
+
+    const KNOWN_NAMES = {
+      'CC(C)(C)C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O': 'Terfenadine',
+      'CC(C)(C1=CC=C(C=C1)C(CCCN2CCC(CC2)C(C3=CC=CC=C3)(C4=CC=CC=C4)O)O)C(=O)O': 'Fexofenadine',
+      'COC1CN(CCC1NC(=O)C2=CC(=C(C=C2OC)N)Cl)CCCOC3=CC=C(C=C3)F': 'Cisapride',
+      'C1CN(CCN1CCOCC(=O)O)C(C2=CC=CC=C2)C3=CC=C(C=C3)Cl': 'Cetirizine',
+      'CC1=C(C2=C(CCC(O2)(C)COC3=CC=C(C=C3)CC4C(=O)NC(=O)S4)C(=C1O)C)C': 'Troglitazone',
+      'CCC1=CN=C(C=C1)CCOC2=CC=C(C=C2)CC3C(=O)NC(=O)S3': 'Pioglitazone'
+    };
+
+    const state = {
+      rows: [],
+      idxA: 0,
+      idxB: 1,
+      showA: true,
+      showB: true,
+      context: 'peripheral', // 'peripheral' | 'cns'
+      scale: 'percentile',   // 'percentile' | 'raw'
+      toxTab: 'clinical',    // 'clinical' | 'tox21'
+      mapMode: 'bbb_herg',   // 'bbb_herg' | 'hia_bbb' | 'logd_sol' | 'egg'
+      dockFilter: 'all',
+      dockSort: 'mpo'
+    };
+
+    // Additional realistic antihistamine/analogue rows for testing Multi-Compound (N > 2) mode
+    function buildMultiDemoRows(baseRows) {
+      const fexo = baseRows[1];
+      const terf = baseRows[0];
+      const makeRow = (name, smiles, overrides) => ({ ...fexo, ...overrides, smiles, _name: name });
+      return [
+        terf,
+        fexo,
+        makeRow('Cetirizine', 'OC(=O)COCCN1CCN(CC1)C(c1ccccc1)c1ccc(Cl)cc1', {
+          molecular_weight: 388.89, logP: 2.98, hydrogen_bond_acceptors: 5, hydrogen_bond_donors: 1, Lipinski: 4, QED: 0.78, tpsa: 53.0,
+          hERG: 0.24, hERG_drugbank_approved_percentile: 28.4, BBB_Martins: 0.22, BBB_Martins_drugbank_approved_percentile: 15.2,
+          HIA_Hou: 0.94, HIA_Hou_drugbank_approved_percentile: 62.0, Bioavailability_Ma: 0.82, Bioavailability_Ma_drugbank_approved_percentile: 66.5,
+          Lipophilicity_AstraZeneca: 1.72, Solubility_AqSolDB: -2.95, Solubility_AqSolDB_drugbank_approved_percentile: 58.0,
+          DILI: 0.14, AMES: 0.02, ClinTox: 0.08, Clearance_Microsome_AZ: 9.2, Clearance_Hepatocyte_AZ: 12.1, PPBR_AZ: 91.2, Pgp_Broccatelli: 0.18
+        }),
+        makeRow('Loratadine', 'CCOC(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc32)CC1', {
+          molecular_weight: 382.88, logP: 4.55, hydrogen_bond_acceptors: 3, hydrogen_bond_donors: 0, Lipinski: 4, QED: 0.72, tpsa: 42.4,
+          hERG: 0.56, hERG_drugbank_approved_percentile: 62.1, BBB_Martins: 0.78, BBB_Martins_drugbank_approved_percentile: 58.4,
+          HIA_Hou: 0.97, HIA_Hou_drugbank_approved_percentile: 74.0, Bioavailability_Ma: 0.71, Bioavailability_Ma_drugbank_approved_percentile: 51.0,
+          Lipophilicity_AstraZeneca: 3.41, Solubility_AqSolDB: -4.62, Solubility_AqSolDB_drugbank_approved_percentile: 21.0,
+          DILI: 0.22, AMES: 0.05, ClinTox: 0.16, Clearance_Microsome_AZ: 34.0, Clearance_Hepatocyte_AZ: 26.5, PPBR_AZ: 97.1, Pgp_Broccatelli: 0.79
+        }),
+        makeRow('Bilastine', 'CCOCCn1c(C2CCN(CCc3ccc(C(C)(C)C(=O)O)cc3)CC2)nc2ccccc21', {
+          molecular_weight: 463.61, logP: 4.42, hydrogen_bond_acceptors: 5, hydrogen_bond_donors: 1, Lipinski: 4, QED: 0.59, tpsa: 67.6,
+          hERG: 0.29, hERG_drugbank_approved_percentile: 34.0, BBB_Martins: 0.14, BBB_Martins_drugbank_approved_percentile: 9.6,
+          HIA_Hou: 0.89, HIA_Hou_drugbank_approved_percentile: 49.0, Bioavailability_Ma: 0.74, Bioavailability_Ma_drugbank_approved_percentile: 55.2,
+          Lipophilicity_AstraZeneca: 1.95, Solubility_AqSolDB: -3.45, Solubility_AqSolDB_drugbank_approved_percentile: 46.5,
+          DILI: 0.06, AMES: 0.01, ClinTox: 0.09, Clearance_Microsome_AZ: 7.8, Clearance_Hepatocyte_AZ: 9.4, PPBR_AZ: 84.5, Pgp_Broccatelli: 0.27
+        }),
+        makeRow('Diphenhydramine', 'CN(C)CCOC(c1ccccc1)c1ccccc1', {
+          molecular_weight: 255.35, logP: 3.65, hydrogen_bond_acceptors: 2, hydrogen_bond_donors: 0, Lipinski: 4, QED: 0.84, tpsa: 12.5,
+          hERG: 0.61, hERG_drugbank_approved_percentile: 66.8, BBB_Martins: 0.96, BBB_Martins_drugbank_approved_percentile: 91.5,
+          HIA_Hou: 0.99, HIA_Hou_drugbank_approved_percentile: 88.0, Bioavailability_Ma: 0.86, Bioavailability_Ma_drugbank_approved_percentile: 74.0,
+          Lipophilicity_AstraZeneca: 2.85, Solubility_AqSolDB: -3.10, Solubility_AqSolDB_drugbank_approved_percentile: 54.0,
+          DILI: 0.08, AMES: 0.03, ClinTox: 0.11, Clearance_Microsome_AZ: 28.4, Clearance_Hepatocyte_AZ: 24.0, PPBR_AZ: 78.0, Pgp_Broccatelli: 0.31
+        })
+      ];
+    }
+
+    function calcMpoScore(r) {
+      const hergSafe = (1 - (r.hERG || 0)) * 100;
+      const bbbScore = state.context === 'peripheral' ? (1 - (r.BBB_Martins || 0)) * 100 : (r.BBB_Martins || 0) * 100;
+      const hia = (r.HIA_Hou || 0) * 100;
+      const toxSafe = (1 - ((r.DILI || 0) + (r.AMES || 0) + (r.ClinTox || 0)) / 3) * 100;
+      const ro5 = ((r.Lipinski || 0) / 4) * 100;
+      return Math.round(hergSafe * 0.30 + bbbScore * 0.25 + hia * 0.15 + toxSafe * 0.20 + ro5 * 0.10);
+    }
+
+    // CSV Parser (supports optional name/id columns + clean #01 fallback for unnamed SMILES)
+    const NAME_KEYS = ['name', 'Name', 'compound_name', 'Compound', 'id', 'ID', 'compound_id', 'mol_id', 'title'];
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      const headers = lines[0].split(',').map(h => h.trim());
+      return lines.slice(1).map((line, i) => {
+        const vals = line.split(',');
+        const obj = {};
+        headers.forEach((h, idx) => {
+          const raw = (vals[idx] ?? '').trim();
+          if (h === 'smiles' || NAME_KEYS.includes(h)) {
+            obj[h] = raw;
+          } else {
+            const num = Number(raw);
+            obj[h] = Number.isFinite(num) ? num : raw;
+          }
+        });
+        const explicitName = NAME_KEYS.map(k => obj[k]).find(v => typeof v === 'string' && v.length > 0);
+        const fallbackId = `#${String(i + 1).padStart(2, '0')}`;
+        obj._name = explicitName || KNOWN_NAMES[obj.smiles] || fallbackId;
+        obj._unnamed = !explicitName && !KNOWN_NAMES[obj.smiles];
+        return obj;
+      });
+    }
+
+    // Async PubChem Title lookup for unnamed SMILES (silently keeps #01 if novel compound)
+    async function lookupUnnamedFromPubChem(showStatus = false) {
+      const btn = document.getElementById('btnLookupNames');
+      const targets = state.rows.filter(r => r._unnamed && r.smiles);
+      if (!targets.length) {
+        if (showStatus && btn) {
+          btn.textContent = '완료 ✓';
+          setTimeout(() => { btn.textContent = '이름 조회'; }, 1200);
+        }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+      let updated = 0;
+      await Promise.all(targets.map(async row => {
+        try {
+          const res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(row.smiles)}/property/Title/JSON`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const title = data?.PropertyTable?.Properties?.[0]?.Title;
+          if (title && typeof title === 'string') {
+            row._name = title;
+            row._unnamed = false;
+            updated++;
+          }
+        } catch (_) {}
+      }));
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = updated > 0 ? `${updated}건 매칭` : '신규/미등록';
+        setTimeout(() => { btn.textContent = '이름 조회'; }, 1600);
+      }
+      if (updated > 0) renderAll();
+    }
+
+    const fmt = (v, d = 2) => (typeof v === 'number' && Number.isFinite(v)) ? v.toFixed(d) : '—';
+    const pct = (v) => (typeof v === 'number' && Number.isFinite(v)) ? `${(v * 100).toFixed(1)}%` : '—';
+
+    // Tooltip & Inspector Helpers
+    const tooltipEl = document.getElementById('tooltip');
+    function showTooltip(evt, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.classList.add('visible');
+      moveTooltip(evt);
+    }
+    function moveTooltip(evt) {
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      if (x + 290 > window.innerWidth) x = evt.clientX - 290;
+      if (y + 150 > window.innerHeight) y = evt.clientY - 140;
+      tooltipEl.style.left = `${x}px`;
+      tooltipEl.style.top = `${y}px`;
+    }
+    function hideTooltip() {
+      tooltipEl.classList.remove('visible');
+    }
+
+    function openInspector(title, badge, body) {
+      document.getElementById('inspTitle').innerHTML = `${title} <span class="inspector-badge">${badge}</span>`;
+      document.getElementById('inspBody').innerHTML = body;
+      document.getElementById('inspector').classList.add('open');
+    }
+    document.getElementById('inspClose').addEventListener('click', () => {
+      document.getElementById('inspector').classList.remove('open');
+    });
+
+    function getPair() {
+      const a = state.rows[state.idxA];
+      const b = state.rows[state.idxB] || state.rows[state.idxA];
+      return { a, b, single: state.rows.length < 2 || state.idxA === state.idxB };
+    }
+
+    // 1. Render Compound Hero Strip with 2D Structures, Full SMILES & Final Assessment
+    function buildVerdict(row) {
+      const mpo = calcMpoScore(row);
+      const isPeriph = state.context === 'peripheral';
+      const risks = [];
+      const pros = [];
+
+      if (row.hERG > 0.5) risks.push('hERG 심독성 위험');
+      else if (row.hERG <= 0.3) pros.push('hERG 심독성 낮음');
+
+      if (isPeriph) {
+        if (row.BBB_Martins <= 0.3) pros.push('BBB 비투과(말초 선택)');
+        else if (row.BBB_Martins > 0.5) risks.push('BBB 투과(중추 노출)');
+      } else {
+        if (row.BBB_Martins >= 0.7) pros.push('BBB 투과 우수(CNS)');
+        else if (row.BBB_Martins < 0.3) risks.push('BBB 투과 부족');
+      }
+
+      if (row.HIA_Hou >= 0.8) pros.push('경구 흡수 양호');
+      else if (row.HIA_Hou < 0.5) risks.push('경구 흡수 저하');
+
+      if (row.Clearance_Microsome_AZ <= 15) pros.push('대사 안정성 우수');
+      else if (row.Clearance_Microsome_AZ > 40) risks.push('높은 간 클리어런스');
+
+      if (row.DILI <= 0.3 && row.AMES <= 0.3) pros.push('간·유전독성 안전');
+      if (row.Lipinski < 3) risks.push(`Lipinski ${fmt(row.Lipinski, 0)}/4 위반`);
+      if (row.CYP2D6_Veith > 0.7 || row.CYP3A4_Veith > 0.7) risks.push('CYP 저해 주의');
+
+      let grade = '보통', gradeClass = '';
+      if (mpo >= 75 && row.hERG <= 0.3) { grade = '우수'; gradeClass = 'good'; }
+      else if (mpo < 55 || row.hERG > 0.8) { grade = '주의 필요'; }
+
+      return {
+        mpo,
+        grade,
+        gradeClass,
+        proText: pros.slice(0, 2).join(' · ') || '특이 강점 없음',
+        riskText: risks.slice(0, 2).join(' · ') || '주요 리스크 없음'
+      };
+    }
+
+    function renderCompoundStrip() {
+      const { a, b } = getPair();
+      const strip = document.getElementById('compoundStrip');
+
+      const buildCard = (row, tone, active) => {
+        const v = buildVerdict(row);
+        return `
+        <div class="compound-card tone-${tone} ${active ? '' : 'dimmed'}">
+          <div class="mol-canvas-wrap" id="molWrap_${tone}" data-open-mol="${tone}" title="클릭하여 2D 구조 확대 뷰어 열기">
+            <svg id="molSvg_${tone}" width="184" height="142"></svg>
+            <span class="mol-zoom-hint">확대 ⤢</span>
+          </div>
+          <div class="mol-info-col">
+            <div class="mol-meta-head">
+              <div class="mol-name">
+                <span class="dot-${tone}"></span>
+                ${row._name}
+              </div>
+              <button class="pill-toggle ${active ? 'active-' + tone : ''}" data-toggle="${tone}">
+                ${active ? '표시 중' : '숨김'}
+              </button>
+            </div>
+            <div class="smiles-box">
+              <div class="mol-smiles mono">${row.smiles}</div>
+              <button class="btn-copy" data-copy="${row.smiles}">복사</button>
+            </div>
+            <div class="verdict-box">
+              <div class="verdict-top">
+                <div class="verdict-score tone-${tone}">
+                  <strong class="mono">${v.mpo}</strong>
+                  <span>/ 100 종합 평가</span>
+                </div>
+                <span class="verdict-grade ${v.gradeClass}">${v.grade}</span>
+              </div>
+              <div class="verdict-lines">
+                <div class="verdict-line"><span class="v-tag pro">강점</span><span>${v.proText}</span></div>
+                <div class="verdict-line"><span class="v-tag">주의</span><span>${v.riskText}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      };
+
+      strip.innerHTML = `
+        ${buildCard(a, 'a', state.showA)}
+        ${buildCard(b, 'b', state.showB)}
+      `;
+
+      strip.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.toggle;
+          if (t === 'a') state.showA = !state.showA;
+          if (t === 'b') state.showB = !state.showB;
+          if (!state.showA && !state.showB) { state.showA = true; state.showB = true; }
+          renderAll();
+        });
+      });
+
+      strip.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy);
+            const orig = btn.textContent;
+            btn.textContent = '복사됨 ✓';
+            setTimeout(() => { btn.textContent = orig; }, 1200);
+          } catch (_) {}
+        });
+      });
+
+      // Click 2D structure to open full interactive zoom/pan viewer
+      strip.querySelectorAll('[data-open-mol]').forEach(box => {
+        box.addEventListener('click', () => {
+          const row = box.dataset.openMol === 'a' ? a : b;
+          openMolModal(row);
+        });
+      });
+
+      // Draw 2D structures via SmilesDrawer v2 SvgDrawer + auto-crop viewBox
+      drawStructure('molSvg_a', 'molWrap_a', a.smiles, 184, 142);
+      drawStructure('molSvg_b', 'molWrap_b', b.smiles, 184, 142);
+    }
+
+    function cropSvgToContent(svgEl, pad = 10) {
+      try {
+        const bb = svgEl.getBBox();
+        if (bb && bb.width > 0 && bb.height > 0) {
+          svgEl.setAttribute('viewBox', `${bb.x - pad} ${bb.y - pad} ${bb.width + pad * 2} ${bb.height + pad * 2}`);
+          svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        }
+      } catch (_) {}
+    }
+
+    function drawStructure(svgId, wrapId, smiles, w = 184, h = 142) {
+      const wrap = document.getElementById(wrapId);
+      const svgEl = document.getElementById(svgId);
+      if (!wrap || !svgEl) return;
+
+      const fallbackToPubChem = () => {
+        const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(smiles)}/PNG?image_size=${w * 2}x${h * 2}`;
+        wrap.innerHTML = `<img src="${url}" alt="2D Structure"/><span class="mol-zoom-hint">확대 ⤢</span>`;
+      };
+
+      if (window.SmilesDrawer && window.SmilesDrawer.SvgDrawer) {
+        try {
+          const svgDrawer = new SmilesDrawer.SvgDrawer({
+            width: w * 2,
+            height: h * 2,
+            padding: 12,
+            bondThickness: 2.0,
+            bondLength: 24,
+            fontSizeLarge: 13,
+            fontSizeSmall: 9,
+            compactDrawing: false
+          });
+          SmilesDrawer.parse(smiles, tree => {
+            svgDrawer.draw(tree, svgId, 'light', false);
+            requestAnimationFrame(() => cropSvgToContent(svgEl, 12));
+          }, () => fallbackToPubChem());
+        } catch (_) {
+          fallbackToPubChem();
+        }
+      } else {
+        fallbackToPubChem();
+      }
+    }
+
+    // Interactive Structure Modal (Zoom + Drag Pan)
+    const modalState = { scale: 1, tx: 0, ty: 0, dragging: false, sx: 0, sy: 0 };
+    function applyModalTransform() {
+      const inner = document.getElementById('molModalInner');
+      if (inner) inner.style.transform = `translate(${modalState.tx}px, ${modalState.ty}px) scale(${modalState.scale})`;
+      const zr = document.getElementById('zoomReset');
+      if (zr) zr.textContent = `${Math.round(modalState.scale * 100)}%`;
+    }
+
+    function openMolModal(row) {
+      document.getElementById('molModalTitle').textContent = row._name;
+      document.getElementById('molModalMeta').textContent = `MW ${fmt(row.molecular_weight, 1)} · LogP ${fmt(row.logP, 2)} · TPSA ${fmt(row.tpsa, 1)} Å²`;
+      document.getElementById('molModalSmiles').textContent = row.smiles;
+      modalState.scale = 1; modalState.tx = 0; modalState.ty = 0;
+      applyModalTransform();
+      document.getElementById('molModal').classList.add('open');
+      const inner = document.getElementById('molModalInner');
+      inner.innerHTML = '<svg id="molModalSvg" width="560" height="360"></svg>';
+      drawStructure('molModalSvg', 'molModalInner', row.smiles, 560, 360);
+    }
+
+    document.getElementById('molModalClose').addEventListener('click', () => {
+      document.getElementById('molModal').classList.remove('open');
+    });
+    document.getElementById('molModal').addEventListener('click', e => {
+      if (e.target.id === 'molModal') document.getElementById('molModal').classList.remove('open');
+    });
+    document.getElementById('zoomIn').addEventListener('click', () => { modalState.scale = Math.min(3, modalState.scale + 0.25); applyModalTransform(); });
+    document.getElementById('zoomOut').addEventListener('click', () => { modalState.scale = Math.max(0.5, modalState.scale - 0.25); applyModalTransform(); });
+    document.getElementById('zoomReset').addEventListener('click', () => { modalState.scale = 1; modalState.tx = 0; modalState.ty = 0; applyModalTransform(); });
+    const stage = document.getElementById('molModalStage');
+    stage.addEventListener('mousedown', e => { modalState.dragging = true; modalState.sx = e.clientX - modalState.tx; modalState.sy = e.clientY - modalState.ty; });
+    window.addEventListener('mousemove', e => { if (!modalState.dragging) return; modalState.tx = e.clientX - modalState.sx; modalState.ty = e.clientY - modalState.sy; applyModalTransform(); });
+    window.addEventListener('mouseup', () => { modalState.dragging = false; });
+
+    // Persistent Left Compound Rail Renderer (2D mini thumbnail + inline rename + A/B pin)
+    function renderCompoundDock() {
+      let indexed = state.rows.map((r, i) => ({ r, i, mpo: calcMpoScore(r) }));
+      if (state.dockFilter === 'safe') indexed = indexed.filter(x => x.r.hERG <= 0.5);
+      if (state.dockFilter === 'ro5') indexed = indexed.filter(x => x.r.Lipinski >= 3);
+
+      if (state.dockSort === 'mpo') indexed.sort((x, y) => y.mpo - x.mpo);
+      if (state.dockSort === 'herg') indexed.sort((x, y) => x.r.hERG - y.r.hERG);
+      if (state.dockSort === 'bbb') indexed.sort((x, y) => x.r.BBB_Martins - y.r.BBB_Martins);
+
+      document.getElementById('dockCount').textContent = `${indexed.length}/${state.rows.length}종`;
+
+      const list = document.getElementById('dockList');
+      list.innerHTML = indexed.map(({ r, i, mpo }) => `
+        <div class="dock-item ${i === state.idxA ? 'is-a' : ''} ${i === state.idxB ? 'is-b' : ''}">
+          <div class="dock-thumb" id="dockThumbWrap_${i}" data-zoom-row="${i}" title="클릭하여 2D 구조 확대">
+            <svg id="dockThumbSvg_${i}" width="54" height="42"></svg>
+          </div>
+          <div class="dock-body">
+            <div class="dock-item-top">
+              <span class="dock-item-name" data-edit-row="${i}" title="클릭하여 이름 수정 (${r._unnamed ? 'MW ' + fmt(r.molecular_weight, 1) : r._name})">
+                ${r._name}${r._unnamed ? ` <span style="font-weight:500;color:var(--ink-muted);font-size:10px">MW ${fmt(r.molecular_weight, 0)}</span>` : ''}
+              </span>
+              <div class="dock-pin-btns">
+                <button class="pin-btn ${i === state.idxA ? 'active-a' : ''}" data-pin-a="${i}" title="기준(A)으로 선택">A</button>
+                <button class="pin-btn ${i === state.idxB ? 'active-b' : ''}" data-pin-b="${i}" title="비교(B)로 선택">B</button>
+              </div>
+            </div>
+            <div class="dock-item-metrics mono">
+              <span>종합 <strong>${mpo}</strong></span>
+              <span>hERG ${pct(r.hERG)}</span>
+            </div>
+            <div class="mpo-bar"><div class="mpo-bar-fill" style="width:${mpo}%"></div></div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-pin-a]').forEach(btn => {
+        btn.addEventListener('click', () => { state.idxA = Number(btn.dataset.pinA); renderAll(); });
+      });
+      list.querySelectorAll('[data-pin-b]').forEach(btn => {
+        btn.addEventListener('click', () => { state.idxB = Number(btn.dataset.pinB); renderAll(); });
+      });
+      list.querySelectorAll('[data-zoom-row]').forEach(el => {
+        el.addEventListener('click', () => {
+          const row = state.rows[Number(el.dataset.zoomRow)];
+          if (row) openMolModal(row);
+        });
+      });
+
+      // Inline click-to-rename
+      list.querySelectorAll('[data-edit-row]').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.editRow);
+          const row = state.rows[idx];
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'name-edit-input';
+          input.value = row._name;
+          el.replaceWith(input);
+          input.focus();
+          input.select();
+          const commit = () => {
+            const next = input.value.trim();
+            if (next) { row._name = next; row._unnamed = false; }
+            renderAll();
+          };
+          input.addEventListener('blur', commit);
+          input.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter') input.blur();
+            if (ev.key === 'Escape') renderCompoundDock();
+          });
+        });
+      });
+
+      // Draw mini 2D thumbnails
+      indexed.forEach(({ r, i }) => {
+        drawStructure(`dockThumbSvg_${i}`, `dockThumbWrap_${i}`, r.smiles, 54, 42);
+      });
+    }
+
+    // 2. Render ADMET-AI Radial Fingerprint
+    function renderRadial() {
+      const { a, b } = getPair();
+      const svg = document.getElementById('radialSvg');
+      const isPct = state.scale === 'percentile';
+      const isPeriph = state.context === 'peripheral';
+
+      document.getElementById('radialLegend').innerHTML = `
+        <span class="legend-item"><span class="swatch-line" style="background:var(--tone-a)"></span>${a._name}</span>
+        <span class="legend-item"><span class="swatch-line" style="background:var(--tone-b)"></span>${b._name}</span>
+        <span class="legend-item"><span class="swatch-zone" style="background:#F4F4F5;border:1px dashed #71717A"></span>기준선 70</span>
+      `;
+
+      const safeTox = (row) => {
+        if (isPct) {
+          const avgRisk = (row.DILI_drugbank_approved_percentile + row.AMES_drugbank_approved_percentile + row.ClinTox_drugbank_approved_percentile) / 3;
+          return 100 - avgRisk;
+        }
+        return (1 - (row.DILI + row.AMES + row.ClinTox) / 3) * 100;
+      };
+
+      const axes = [
+        {
+          key: 'hERG',
+          label: 'hERG 안전성',
+          sub: '1 - 심독성',
+          val: r => isPct ? (100 - r.hERG_drugbank_approved_percentile) : (1 - r.hERG) * 100,
+          raw: r => `저해 확률 ${pct(r.hERG)} (${fmt(r.hERG_drugbank_approved_percentile, 1)}%ile)`,
+          desc: 'hERG 칼륨 채널 저해(QT 연장·부정맥) 회피도입니다. 바깥쪽일수록 심독성 위험이 낮습니다.'
+        },
+        {
+          key: 'BBB',
+          label: isPeriph ? 'BBB 비투과 (안전)' : 'BBB 투과 (CNS)',
+          sub: isPeriph ? '말초 선택성' : '뇌 이행성',
+          val: r => {
+            const v = isPct ? r.BBB_Martins_drugbank_approved_percentile : r.BBB_Martins * 100;
+            return isPeriph ? (100 - v) : v;
+          },
+          raw: r => `투과 확률 ${pct(r.BBB_Martins)} (${fmt(r.BBB_Martins_drugbank_approved_percentile, 1)}%ile)`,
+          desc: isPeriph
+            ? '말초 약물 모드: 혈뇌장벽(BBB)을 통과하지 않을수록 졸음 등 중추 부작용이 적어 유리합니다.'
+            : '중추 약물 모드: 혈뇌장벽(BBB) 투과 확률이 높을수록 CNS 표적 도달에 유리합니다.'
+        },
+        {
+          key: 'HIA',
+          label: '장 흡수 (HIA)',
+          sub: '경구 흡수율',
+          val: r => isPct ? r.HIA_Hou_drugbank_approved_percentile : r.HIA_Hou * 100,
+          raw: r => `흡수 확률 ${pct(r.HIA_Hou)} (${fmt(r.HIA_Hou_drugbank_approved_percentile, 1)}%ile)`,
+          desc: '위장관(GI)에서의 수동 흡수 가능성입니다. Curieus 기준 80% 이상이 양호합니다.'
+        },
+        {
+          key: 'Bioavail',
+          label: '생체이용률',
+          sub: '경구 %F',
+          val: r => isPct ? r.Bioavailability_Ma_drugbank_approved_percentile : r.Bioavailability_Ma * 100,
+          raw: r => `확률 ${pct(r.Bioavailability_Ma)} (${fmt(r.Bioavailability_Ma_drugbank_approved_percentile, 1)}%ile)`,
+          desc: '경구 투여 후 전신 순환에 도달하는 비율 예측치입니다. Curieus 기준 70% 이상이 양호합니다.'
+        },
+        {
+          key: 'Solubility',
+          label: '수용해도',
+          sub: 'AqSolDB',
+          val: r => isPct ? r.Solubility_AqSolDB_drugbank_approved_percentile : Math.max(0, Math.min(100, (r.Solubility_AqSolDB + 8) / 8 * 100)),
+          raw: r => `logS ${fmt(r.Solubility_AqSolDB, 2)} (${fmt(r.Solubility_AqSolDB_drugbank_approved_percentile, 1)}%ile)`,
+          desc: '수용액 용해도(log mol/L)입니다. 값이 클수록(0에 가까울수록) 제형화 및 흡수에 유리합니다.'
+        },
+        {
+          key: 'Safety',
+          label: '비독성 종합',
+          sub: 'DILI·AMES·ClinTox',
+          val: safeTox,
+          raw: r => `DILI ${pct(r.DILI)} · AMES ${pct(r.AMES)} · ClinTox ${pct(r.ClinTox)}`,
+          desc: '간독성(DILI), 변이원성(AMES), 임상독성(ClinTox)의 평균 안전성 점수입니다.'
+        }
+      ];
+
+      const cx = 270, cy = 202, maxR = 120;
+      const n = axes.length;
+      const angleOf = i => (Math.PI * 2 * i) / n - Math.PI / 2;
+      const pt = (i, score) => {
+        const r = (Math.max(0, Math.min(100, score)) / 100) * maxR;
+        const ang = angleOf(i);
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+
+      let html = '';
+
+      // Concentric rings (ticks placed along -60° angle so they NEVER collide with the 12-o'clock top label)
+      const tickAng = -Math.PI / 3;
+      [25, 50, 75, 100].forEach(lvl => {
+        const r = (lvl / 100) * maxR;
+        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${lvl === 100 ? '#CBD5E1' : '#E2E8F0'}" stroke-width="${lvl === 100 ? 1.2 : 1}" stroke-dasharray="${lvl === 50 ? '3 3' : ''}"/>`;
+        const tx = cx + (r - 2) * Math.cos(tickAng);
+        const ty = cy + (r - 2) * Math.sin(tickAng);
+        html += `<text x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#94A3B8" class="mono">${lvl}</text>`;
+      });
+
+      // Optimal Zone Polygon (>=70) — restrained charcoal dashed line
+      const optPts = axes.map((_, i) => pt(i, 70).join(',')).join(' ');
+      html += `<polygon points="${optPts}" fill="none" stroke="#71717A" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+
+      // Spokes + Cleanly Spaced Axis Labels
+      axes.forEach((ax, i) => {
+        const [x2, y2] = pt(i, 100);
+        const ang = angleOf(i);
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        let lx = cx + (maxR + 18) * cosA;
+        let ly = cy + (maxR + 18) * sinA;
+        let anchor = 'middle';
+        if (Math.abs(cosA) < 0.15) {
+          // Top (12 o'clock) & Bottom (6 o'clock): extra vertical clearance from circle
+          anchor = 'middle';
+          ly = sinA < 0 ? (cy - maxR - 24) : (cy + maxR + 22);
+        } else {
+          anchor = cosA > 0 ? 'start' : 'end';
+          lx = cx + (maxR + 16) * cosA;
+          ly = cy + (maxR + 14) * sinA;
+        }
+        html += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#E2E8F0" stroke-width="1"/>`;
+        html += `
+          <g class="interactive-node radial-axis" data-idx="${i}">
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="700" fill="#0F172A">${ax.label}</text>
+            <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" font-size="10" fill="#64748B">${ax.sub}</text>
+          </g>
+        `;
+      });
+
+      // Compound Polygons
+      const drawPoly = (row, tone, show) => {
+        if (!show) return '';
+        const coords = axes.map((ax, i) => pt(i, ax.val(row)));
+        const ptsStr = coords.map(c => c.join(',')).join(' ');
+        const stroke = tone === 'a' ? '#1E293B' : '#0F766E';
+        const fill = tone === 'a' ? 'rgba(30, 41, 59, 0.12)' : 'rgba(15, 118, 110, 0.18)';
+        let s = `<polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>`;
+        coords.forEach(([x, y], i) => {
+          s += `<circle cx="${x}" cy="${y}" r="4.8" fill="${stroke}" stroke="#fff" stroke-width="1.8" class="interactive-node radial-pt" data-tone="${tone}" data-idx="${i}"/>`;
+        });
+        return s;
+      };
+
+      html += drawPoly(a, 'a', state.showA);
+      html += drawPoly(b, 'b', state.showB);
+
+      svg.innerHTML = html;
+
+      // Bind interactions
+      svg.querySelectorAll('.radial-pt, .radial-axis').forEach(el => {
+        const i = Number(el.dataset.idx);
+        const ax = axes[i];
+        const vA = ax.val(a), vB = ax.val(b), diff = vB - vA;
+        el.addEventListener('mouseenter', evt => {
+          showTooltip(evt, `
+            <div class="tt-title">${ax.label} (${isPct ? '승인약물 백분위 기준' : '모델 예측값 기준'})</div>
+            <div class="tt-row"><span>${a._name}</span><strong class="mono">${fmt(vA, 1)}</strong></div>
+            <div class="tt-row"><span>${b._name}</span><strong class="mono" style="color:#5EEAD4">${fmt(vB, 1)} (${diff >= 0 ? '+' : ''}${fmt(diff, 1)})</strong></div>
+            <div class="tt-sub">${ax.desc}</div>
+          `);
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          openInspector(
+            ax.label,
+            `${diff >= 0 ? '+' : ''}${fmt(diff, 1)} pts`,
+            `${a._name}: <strong>${ax.raw(a)}</strong> &nbsp;|&nbsp; ${b._name}: <strong style="color:#5EEAD4">${ax.raw(b)}</strong><br/>${ax.desc}`
+          );
+        });
+      });
+    }
+
+    // 3. Render Interactive 2D Trade-off Map (4 Presets: BBB vs hERG, HIA vs BBB, LogD vs Sol, BOILED-Egg)
+    function renderBoiledEgg() {
+      const { a, b } = getPair();
+      const svg = document.getElementById('eggSvg');
+      const mode = state.mapMode;
+      const isPeriph = state.context === 'peripheral';
+
+      const titleEl = document.getElementById('mapTitle');
+      const subEl = document.getElementById('mapSubtitle');
+
+      if (mode === 'egg') {
+        titleEl.textContent = 'BOILED-Egg 투과성 맵';
+        subEl.textContent = '고전 물리화학(TPSA vs WLOGP · Daina & Zoete 2016) 참고 모델';
+        renderClassicBoiledEgg(svg, a, b);
+        return;
+      }
+
+      const configs = {
+        bbb_herg: {
+          title: '2D 트레이드오프 맵',
+          badge: 'BBB × hERG',
+          sub: isPeriph
+            ? '말초 약물 기준 · 좌하단(BBB ≤30%, hERG ≤30%)이 최적 안전 구역'
+            : '중추 약물 기준 · 우하단(BBB ≥70%, hERG ≤30%)이 최적 안전 구역',
+          xLabel: 'BBB 혈뇌장벽 투과 확률 (%)',
+          yLabel: 'hERG 심독성 저해 확률 (%)',
+          xMin: 0, xMax: 100, yMin: 0, yMax: 100,
+          xTicks: [0, 30, 50, 70, 100],
+          yTicks: [0, 30, 50, 75, 100],
+          vLines: [{ val: isPeriph ? 30 : 70, label: isPeriph ? 'BBB 30%' : 'BBB 70%' }, { val: 50 }],
+          hLines: [{ val: 50, label: '위험 50%' }, { val: 30, label: '안전 30%' }],
+          getX: r => r.BBB_Martins * 100,
+          getY: r => r.hERG * 100,
+          fmtX: v => `${fmt(v, 1)}%`,
+          fmtY: v => `${fmt(v, 1)}%`,
+          riskBox: { x1: 0, x2: 100, y1: 50, y2: 100 },
+          optBox: isPeriph
+            ? { x1: 0, x2: 30, y1: 0, y2: 30, label: '최적 안전 (말초)' }
+            : { x1: 70, x2: 100, y1: 0, y2: 30, label: '최적 안전 (CNS)' },
+          corners: [
+            { pos: 'tl', text: '말초 · 심독성 위험' },
+            { pos: 'tr', text: '뇌 투과 · 고위험' },
+            { pos: 'bl', text: isPeriph ? '' : '말초 · 심독성 안전' },
+            { pos: 'br', text: isPeriph ? '뇌 투과 · 심독성 안전' : '' }
+          ]
+        },
+        hia_bbb: {
+          title: '2D 투과성 4사분면 맵',
+          badge: 'HIA × BBB',
+          sub: 'ADMET-AI 예측값(장 흡수 HIA × 뇌 투과 BBB) 직접 매핑',
+          xLabel: '장 흡수 확률 HIA (%)',
+          yLabel: 'BBB 혈뇌장벽 투과 확률 (%)',
+          xMin: 0, xMax: 100, yMin: 0, yMax: 100,
+          xTicks: [0, 25, 50, 80, 100],
+          yTicks: [0, 30, 50, 70, 100],
+          vLines: [{ val: 80, label: 'HIA 80%' }, { val: 50 }],
+          hLines: [{ val: 50, label: 'BBB 50%' }],
+          getX: r => r.HIA_Hou * 100,
+          getY: r => r.BBB_Martins * 100,
+          fmtX: v => `${fmt(v, 1)}%`,
+          fmtY: v => `${fmt(v, 1)}%`,
+          riskBox: { x1: 0, x2: 50, y1: 0, y2: 100 },
+          optBox: isPeriph
+            ? { x1: 80, x2: 100, y1: 0, y2: 30, label: '경구 말초 최적' }
+            : { x1: 80, x2: 100, y1: 70, y2: 100, label: '경구 CNS 최적' },
+          corners: [
+            { pos: 'tl', text: '저흡수 · 뇌 투과' },
+            { pos: 'tr', text: isPeriph ? '고흡수 · 뇌 투과' : '' },
+            { pos: 'bl', text: '저흡수 · 말초' },
+            { pos: 'br', text: isPeriph ? '' : '고흡수 · 말초' }
+          ]
+        },
+        logd_sol: {
+          title: '2D 물성 개발가능성 맵',
+          badge: 'LogD × 용해도',
+          sub: '생리적 pH 지용성(LogD7.4) × 수용해도(logS) — 경구 제형 최적 구간',
+          xLabel: 'LogD 7.4 (Lipophilicity_AstraZeneca)',
+          yLabel: '수용해도 logS (AqSolDB)',
+          xMin: -1, xMax: 5.5, yMin: -7, yMax: 0,
+          xTicks: [-1, 0, 1, 2, 3, 4, 5],
+          yTicks: [-6, -5, -4, -3, -2, -1, 0],
+          vLines: [{ val: 1 }, { val: 3, label: 'LogD 3' }],
+          hLines: [{ val: -4, label: 'logS -4' }],
+          getX: r => r.Lipophilicity_AstraZeneca,
+          getY: r => r.Solubility_AqSolDB,
+          fmtX: v => fmt(v, 2),
+          fmtY: v => fmt(v, 2),
+          riskBox: { x1: 3, x2: 5.5, y1: -7, y2: -4 },
+          optBox: { x1: 1, x2: 3, y1: -4, y2: 0, label: '경구 물성 최적' },
+          corners: [
+            { pos: 'tl', text: '고친수 · 고가용' },
+            { pos: 'tr', text: '고지용 · 가용' },
+            { pos: 'bl', text: '저지용 · 난용' },
+            { pos: 'br', text: '고지용 · 난용 (주의)' }
+          ]
+        }
+      };
+
+      const cfg = configs[mode];
+      titleEl.textContent = cfg.title;
+      subEl.textContent = cfg.sub;
+
+      const padL = 56, padR = 26, padT = 26, padB = 48;
+      const W = 520, H = 390;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const sx = x => padL + ((Math.max(cfg.xMin, Math.min(cfg.xMax, x)) - cfg.xMin) / (cfg.xMax - cfg.xMin)) * plotW;
+      const sy = y => padT + ((cfg.yMax - Math.max(cfg.yMin, Math.min(cfg.yMax, y))) / (cfg.yMax - cfg.yMin)) * plotH;
+
+      let html = `
+        <defs>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+          </marker>
+        </defs>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#FFFFFF"/>
+      `;
+
+      // Subtle Risk Zone Fill (Slate tint)
+      if (cfg.riskBox) {
+        const rb = cfg.riskBox;
+        html += `<rect x="${sx(rb.x1)}" y="${sy(rb.y2)}" width="${sx(rb.x2) - sx(rb.x1)}" height="${sy(rb.y1) - sy(rb.y2)}" fill="rgba(148, 163, 184, 0.09)"/>`;
+      }
+
+      // Optimal Target Zone Fill (Clean neutral tint, no neon green)
+      const ob = cfg.optBox;
+      const ox = sx(ob.x1), oy = sy(ob.y2);
+      const ow = sx(ob.x2) - sx(ob.x1), oh = sy(ob.y1) - sy(ob.y2);
+      html += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="#F4F4F5" stroke="#52525B" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      html += `<text x="${ox + ow / 2}" y="${oy + oh / 2 + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#27272A">${ob.label}</text>`;
+
+      // Background Grid & Ticks
+      cfg.xTicks.forEach(tx => {
+        const x = sx(tx);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#F1F5F9" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${H - padB + 18}" text-anchor="middle" font-size="10.5" fill="#64748B" class="mono">${tx}</text>`;
+      });
+      cfg.yTicks.forEach(ty => {
+        const y = sy(ty);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#F1F5F9" stroke-width="1"/>`;
+        html += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748B" class="mono">${ty}</text>`;
+      });
+
+      // Explicit Quadrant / Cutoff Divider Lines
+      (cfg.vLines || []).forEach(vl => {
+        const x = sx(vl.val);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+        if (vl.label) {
+          html += `<text x="${x}" y="${padT - 7}" text-anchor="middle" font-size="9" font-weight="600" fill="#64748B" class="mono">${vl.label}</text>`;
+        }
+      });
+      (cfg.hLines || []).forEach(hl => {
+        const y = sy(hl.val);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+        if (hl.label) {
+          html += `<text x="${W - padR - 5}" y="${y - 5}" text-anchor="end" font-size="9" font-weight="600" fill="#64748B" class="mono">${hl.label}</text>`;
+        }
+      });
+
+      // Clean Corner Quadrant Labels (never overlap optBox)
+      const cornerCoords = {
+        tl: { x: padL + 10, y: padT + 18, anchor: 'start' },
+        tr: { x: W - padR - 10, y: padT + 18, anchor: 'end' },
+        bl: { x: padL + 10, y: H - padB - 10, anchor: 'start' },
+        br: { x: W - padR - 10, y: H - padB - 10, anchor: 'end' }
+      };
+      (cfg.corners || []).forEach(c => {
+        if (!c.text) return;
+        const p = cornerCoords[c.pos];
+        html += `<text x="${p.x}" y="${p.y}" text-anchor="${p.anchor}" font-size="10" font-weight="600" fill="#94A3B8">${c.text}</text>`;
+      });
+
+      // Border + Axis Labels
+      html += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>`;
+      html += `<text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${cfg.xLabel}</text>`;
+      html += `<text x="16" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 16 ${padT + plotH / 2})">${cfg.yLabel}</text>`;
+
+      // Background context dots for all other compounds (when N > 2)
+      if (state.rows.length > 2) {
+        state.rows.forEach((r, idx) => {
+          if (idx === state.idxA || idx === state.idxB) return;
+          const ox = sx(cfg.getX(r)), oy = sy(cfg.getY(r));
+          html += `
+            <g class="interactive-node map-bg-pt" data-row-idx="${idx}">
+              <circle cx="${ox}" cy="${oy}" r="5.2" fill="#94A3B8" fill-opacity="0.55" stroke="#fff" stroke-width="1.4"/>
+              <text x="${ox}" y="${oy - 9}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">${r._name}</text>
+            </g>
+          `;
+        });
+      }
+
+      // Vector A -> B
+      const vxA = cfg.getX(a), vyA = cfg.getY(a);
+      const vxB = cfg.getX(b), vyB = cfg.getY(b);
+      const pxA = sx(vxA), pyA = sy(vyA);
+      const pxB = sx(vxB), pyB = sy(vyB);
+      const dx = pxB - pxA, dy = pyB - pyA, len = Math.hypot(dx, dy);
+
+      if (state.showA && state.showB && len > 16) {
+        const ux = dx / len, uy = dy / len;
+        html += `<line x1="${pxA + ux * 11}" y1="${pyA + uy * 11}" x2="${pxB - ux * 13}" y2="${pyB - uy * 13}" stroke="#0F766E" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrowTeal)"/>`;
+      }
+
+      // Smart Label Placement (away from arrow vector & away from borders)
+      const drawNode = (row, x, y, tone, show) => {
+        if (!show) return '';
+        const fill = tone === 'a' ? '#1E293B' : '#0F766E';
+        // Push label opposite to arrow direction horizontally/vertically
+        let lx = x, ly = y - 14, anchor = 'middle';
+        if (y < padT + 26) {
+          // Near top edge: place label to the side opposite the arrow
+          ly = y + 4;
+          if (tone === 'a' && dx < 0) { lx = x + 14; anchor = 'start'; }
+          else if (tone === 'a' && dx >= 0) { lx = x - 14; anchor = 'end'; }
+          else { lx = x + 14; anchor = 'start'; }
+        } else if (tone === 'b') {
+          ly = y + 22;
+        }
+        return `
+          <g class="interactive-node map-pt" data-tone="${tone}">
+            <circle cx="${x}" cy="${y}" r="11.5" fill="${fill}" fill-opacity="0.14"/>
+            <circle cx="${x}" cy="${y}" r="6.8" fill="${fill}" stroke="#fff" stroke-width="2"/>
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="11.5" font-weight="700" fill="${fill}">${row._name}</text>
+          </g>
+        `;
+      };
+
+      html += drawNode(a, pxA, pyA, 'a', state.showA);
+      html += drawNode(b, pxB, pyB, 'b', state.showB);
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.map-bg-pt').forEach(el => {
+        const idx = Number(el.dataset.rowIdx);
+        const row = state.rows[idx];
+        const xv = cfg.getX(row), yv = cfg.getY(row);
+        el.addEventListener('mouseenter', evt => {
+          showTooltip(evt, `
+            <div class="tt-title">${row._name} (클릭하여 비교 B로 선택)</div>
+            <div class="tt-row"><span>${cfg.xLabel}</span><strong class="mono">${cfg.fmtX(xv)}</strong></div>
+            <div class="tt-row"><span>${cfg.yLabel}</span><strong class="mono">${cfg.fmtY(yv)}</strong></div>
+          `);
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          state.idxB = idx;
+          renderAll();
+        });
+      });
+
+      svg.querySelectorAll('.map-pt').forEach(el => {
+        const row = el.dataset.tone === 'a' ? a : b;
+        const xv = cfg.getX(row), yv = cfg.getY(row);
+        el.addEventListener('mouseenter', evt => {
+          showTooltip(evt, `
+            <div class="tt-title">${row._name} (${cfg.badge})</div>
+            <div class="tt-row"><span>${cfg.xLabel}</span><strong class="mono">${cfg.fmtX(xv)}</strong></div>
+            <div class="tt-row"><span>${cfg.yLabel}</span><strong class="mono">${cfg.fmtY(yv)}</strong></div>
+            <div class="tt-sub">${cfg.sub}</div>
+          `);
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          openInspector(
+            `${row._name} — ${cfg.badge}`,
+            `${cfg.fmtX(xv)} / ${cfg.fmtY(yv)}`,
+            `${cfg.xLabel}: <strong>${cfg.fmtX(xv)}</strong> &nbsp;|&nbsp; ${cfg.yLabel}: <strong style="color:#5EEAD4">${cfg.fmtY(yv)}</strong><br/>${cfg.sub}`
+          );
+        });
+      });
+    }
+
+    function renderClassicBoiledEgg(svg, a, b) {
+      const padL = 54, padR = 24, padT = 24, padB = 48;
+      const W = 520, H = 390;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xMin = 0, xMax = 160, yMin = -3, yMax = 8;
+      const sx = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const sy = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      const HIA_ELLIPSE = { cx: 71.051, cy: 2.292, a: 142.081 / 2, b: 8.740 / 2, deg: -1.031325 };
+      const BBB_ELLIPSE = { cx: 38.117, cy: 3.177, a: 82.061 / 2, b: 5.557 / 2, deg: -0.171887 };
+
+      function ellipsePath(el, steps = 140) {
+        const rad = (el.deg * Math.PI) / 180;
+        const cosR = Math.cos(rad), sinR = Math.sin(rad);
+        let d = '';
+        for (let i = 0; i <= steps; i++) {
+          const t = (Math.PI * 2 * i) / steps;
+          const dx = el.a * Math.cos(t);
+          const dy = el.b * Math.sin(t);
+          const x = el.cx + dx * cosR - dy * sinR;
+          const y = el.cy + dx * sinR + dy * cosR;
+          d += (i === 0 ? 'M' : 'L') + `${sx(x).toFixed(2)},${sy(y).toFixed(2)} `;
+        }
+        return d + 'Z';
+      }
+
+      let html = `
+        <defs>
+          <clipPath id="eggPlotClip"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath>
+          <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+          </marker>
+        </defs>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#FAFBFC"/>
+      `;
+      [0, 40, 80, 120, 160].forEach(tx => {
+        const x = sx(tx);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#E2E8F0"/>`;
+        html += `<text x="${x}" y="${H - padB + 18}" text-anchor="middle" font-size="10.5" fill="#64748B" class="mono">${tx}</text>`;
+      });
+      [-2, 0, 2, 4, 6, 8].forEach(ty => {
+        const y = sy(ty);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0"/>`;
+        html += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748B" class="mono">${ty}</text>`;
+      });
+      html += `<g clip-path="url(#eggPlotClip)">`;
+      html += `<path d="${ellipsePath(HIA_ELLIPSE)}" fill="rgba(203,213,225,0.35)" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+      html += `<path d="${ellipsePath(BBB_ELLIPSE)}" fill="rgba(20,184,166,0.18)" stroke="#0F766E" stroke-width="1.6"/>`;
+      html += `</g>`;
+      html += `<text x="${sx(110)}" y="${sy(-0.3)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">HIA 장 흡수 영역</text>`;
+      html += `<text x="${sx(38)}" y="${sy(3.1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">BBB 투과 영역</text>`;
+      html += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>`;
+      html += `<text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">TPSA (Å²)</text>`;
+      html += `<text x="16" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 16 ${padT + plotH / 2})">WLOGP</text>`;
+
+      const ax = sx(a.tpsa), ay = sy(a.logP), bx = sx(b.tpsa), by = sy(b.logP);
+      if (state.showA && state.showB) {
+        const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+        if (len > 16) html += `<line x1="${ax + dx / len * 10}" y1="${ay + dy / len * 10}" x2="${bx - dx / len * 12}" y2="${by - dy / len * 12}" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowTeal)"/>`;
+      }
+      if (state.showA) html += `<circle cx="${ax}" cy="${ay}" r="7.2" fill="#1E293B" stroke="#fff" stroke-width="2.2"/><text x="${ax}" y="${ay - 13}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">${a._name}</text>`;
+      if (state.showB) html += `<circle cx="${bx}" cy="${by}" r="7.2" fill="#0F766E" stroke="#fff" stroke-width="2.2"/><text x="${bx}" y="${by + 21}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">${b._name}</text>`;
+      svg.innerHTML = html;
+    }
+
+    // 4. Render Toxicity Dumbbell Chart
+    function renderToxicity() {
+      const { a, b } = getPair();
+      const svg = document.getElementById('toxSvg');
+      const isPct = state.scale === 'percentile';
+
+      const clinicalItems = [
+        { key: 'hERG', label: 'hERG 심장독성', sub: 'QT 연장 / 부정맥 위험', desc: '심장 hERG 칼륨 채널 저해 확률입니다. 0.5 초과는 고위험(미흡), 0.3 이하는 양호입니다.' },
+        { key: 'Skin_Reaction', label: '피부 감작성', sub: 'Skin Sensitization', desc: '알레르기성 피부 과민 반응 유발 확률입니다.' },
+        { key: 'ClinTox', label: '임상 독성 (ClinTox)', sub: '임상시험 독성 탈락', desc: '임상 단계에서 독성으로 실패할 가능성을 예측한 지표입니다.' },
+        { key: 'Carcinogens_Lagunin', label: '발암성', sub: 'Carcinogenicity', desc: '장기 투여 시 발암 가능성 예측 확률입니다.' },
+        { key: 'DILI', label: '약물유발 간손상', sub: 'DILI (간독성)', desc: '간독성 유발 확률입니다. 0.3 이하가 양호 기준입니다.' },
+        { key: 'AMES', label: 'AMES 변이원성', sub: '유전독성', desc: '세균 복귀돌연변이(유전독성) 양성 확률입니다.' }
+      ];
+
+      const tox21Items = [
+        { key: 'SR-ARE', label: 'SR-ARE', sub: '산화 스트레스 반응', desc: '항산화 반응 요소(ARE) 활성화 여부 — 세포 산화 스트레스 지표입니다.' },
+        { key: 'SR-MMP', label: 'SR-MMP', sub: '미토콘드리아 막전위', desc: '미토콘드리아 막전위 교란(세포 에너지 독성) 확률입니다.' },
+        { key: 'SR-HSE', label: 'SR-HSE', sub: '열충격 스트레스', desc: '단백질 변성 및 열충격 반응 활성화 확률입니다.' },
+        { key: 'NR-ER', label: 'NR-ER', sub: '에스트로겐 수용체', desc: '내분비 교란 관련 에스트로겐 수용체 활성화 확률입니다.' },
+        { key: 'NR-Aromatase', label: 'NR-Aromatase', sub: '아로마타제 저해', desc: '스테로이드 합성 효소(Aromatase) 교란 확률입니다.' },
+        { key: 'NR-AhR', label: 'NR-AhR', sub: '아릴 탄화수소 수용체', desc: 'AhR 활성화 — 다이옥신류 독성 및 CYP1A1 유도 경로 지표입니다.' }
+      ];
+
+      const items = state.toxTab === 'clinical' ? clinicalItems : tox21Items;
+
+      const padL = 148, padR = 88, padT = 26, padB = 34;
+      const W = 580, H = 340;
+      const plotW = W - padL - padR;
+      const rowH = (H - padT - padB) / items.length;
+      const sx = v => padL + (Math.max(0, Math.min(100, v)) / 100) * plotW;
+
+      const getVal = (row, key) => isPct ? row[`${key}_drugbank_approved_percentile`] : row[key] * 100;
+
+      let html = '';
+
+      // Safe zone shading (0..30) — subtle neutral charcoal tint
+      html += `<rect x="${sx(0)}" y="${padT - 8}" width="${sx(30) - sx(0)}" height="${H - padT - padB + 12}" fill="#F4F4F5" rx="4"/>`;
+
+      // Grid & Thresholds
+      [0, 30, 50, 75, 100].forEach(t => {
+        const x = sx(t);
+        const isCut = !isPct && (t === 30 || t === 50);
+        html += `<line x1="${x}" y1="${padT - 8}" x2="${x}" y2="${H - padB + 4}" stroke="${isCut ? '#71717A' : '#E4E4E7'}" stroke-opacity="${isCut ? 0.6 : 1}" stroke-width="${isCut ? 1.2 : 1}" stroke-dasharray="${isCut ? '4 3' : ''}"/>`;
+        html += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="${isCut ? '#3F3F46' : '#A1A1AA'}" font-weight="${isCut ? 700 : 500}" class="mono">${t}${isPct ? '%ile' : '%'}</text>`;
+      });
+
+      if (!isPct) {
+        html += `<text x="${sx(15)}" y="${padT - 13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#52525B">양호 (≤30%)</text>`;
+        html += `<text x="${sx(75)}" y="${padT - 13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#71717A">주의 (&gt;50%)</text>`;
+      }
+
+      items.forEach((item, idx) => {
+        const cy = padT + idx * rowH + rowH / 2;
+        const vA = getVal(a, item.key);
+        const vB = getVal(b, item.key);
+        const xA = sx(vA), xB = sx(vB);
+        const delta = vB - vA;
+        const improved = delta < -0.5;
+
+        html += `
+          <g class="interactive-node tox-row" data-idx="${idx}">
+            <rect x="0" y="${cy - rowH / 2 + 2}" width="${W}" height="${rowH - 4}" fill="transparent"/>
+            <text x="${padL - 12}" y="${cy - 2}" text-anchor="end" font-size="12" font-weight="600" fill="#0F172A">${item.label}</text>
+            <text x="${padL - 12}" y="${cy + 12}" text-anchor="end" font-size="10" fill="#94A3B8">${item.sub}</text>
+            <line x1="${sx(0)}" y1="${cy}" x2="${sx(100)}" y2="${cy}" stroke="#F1F5F9" stroke-width="4" stroke-linecap="round"/>
+            ${state.showA && state.showB ? `<line x1="${xA}" y1="${cy}" x2="${xB}" y2="${cy}" stroke="${improved ? '#0F766E' : '#94A3B8'}" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+            ${state.showA ? `<circle cx="${xA}" cy="${cy}" r="5.5" fill="#1E293B" stroke="#fff" stroke-width="1.8"/>` : ''}
+            ${state.showB ? `<circle cx="${xB}" cy="${cy}" r="6" fill="#0F766E" stroke="#fff" stroke-width="1.8"/>` : ''}
+            <text x="${W - 8}" y="${cy + 4}" text-anchor="end" font-size="11" font-weight="700" fill="${improved ? '#0F766E' : '#64748B'}" class="mono">
+              ${delta >= 0 ? '+' : ''}${fmt(delta, 1)}${isPct ? '' : '%p'}
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.tox-row').forEach(el => {
+        const item = items[Number(el.dataset.idx)];
+        const rawA = a[item.key] * 100, rawB = b[item.key] * 100;
+        const pA = a[`${item.key}_drugbank_approved_percentile`];
+        const pB = b[`${item.key}_drugbank_approved_percentile`];
+        el.addEventListener('mouseenter', evt => {
+          showTooltip(evt, `
+            <div class="tt-title">${item.label}</div>
+            <div class="tt-row"><span>${a._name}</span><strong class="mono">${fmt(rawA, 1)}% (${fmt(pA, 1)}%ile)</strong></div>
+            <div class="tt-row"><span>${b._name}</span><strong class="mono" style="color:#5EEAD4">${fmt(rawB, 1)}% (${fmt(pB, 1)}%ile)</strong></div>
+            <div class="tt-sub">${item.desc}</div>
+          `);
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          openInspector(
+            item.label,
+            `Δ ${rawB - rawA >= 0 ? '+' : ''}${fmt(rawB - rawA, 1)}%p`,
+            `${a._name}: <strong>${fmt(rawA, 1)}%</strong> (DrugBank ${fmt(pA, 1)}%ile) → ${b._name}: <strong style="color:#5EEAD4">${fmt(rawB, 1)}%</strong> (DrugBank ${fmt(pB, 1)}%ile)<br/>${item.desc}`
+          );
+        });
+      });
+    }
+
+    // 5. Render Lipinski & Physicochemical Envelope
+    function renderEnvelope() {
+      const { a, b } = getPair();
+      document.getElementById('lipinskiBadge').innerHTML = `
+        <span class="tag">A: Ro5 ${fmt(a.Lipinski, 0)}/4</span>
+        <span class="tag tag-teal">B: Ro5 ${fmt(b.Lipinski, 0)}/4</span>
+      `;
+
+      const specs = [
+        { group: 'ro5', key: 'molecular_weight', label: 'MW', unit: 'Da', min: 100, max: 700, optMin: 150, optMax: 500, rule: '≤ 500 Da', desc: '분자량이 500 Da를 초과하면 수동 막투과도와 경구 흡수가 저하될 수 있습니다.' },
+        { group: 'ro5', key: 'logP', label: 'LogP', unit: '', min: -1, max: 8, optMin: -0.7, optMax: 5.0, rule: '≤ 5.0', desc: '적정 지용성(-0.7 ~ 5.0)을 넘으면 난용성, 비특이적 결합 및 hERG 위험이 커집니다.' },
+        { group: 'ro5', key: 'hydrogen_bond_donors', label: 'HBD', unit: '', min: 0, max: 8, optMin: 0, optMax: 5, rule: '≤ 5', desc: '수소결합 주개가 5개 이하일 때 막투과에 유리합니다.' },
+        { group: 'ro5', key: 'hydrogen_bond_acceptors', label: 'HBA', unit: '', min: 0, max: 12, optMin: 0, optMax: 10, rule: '≤ 10', desc: '수소결합 받개가 10개 이하일 때 Lipinski 기준을 충족합니다.' },
+        { group: 'extra', key: 'tpsa', label: 'TPSA', unit: 'Å²', min: 0, max: 160, optMin: 20, optMax: 130, rule: '20–130 Å²', desc: '20~130 Å²가 경구 흡수에 적합하며, 79 Å² 이상이면 혈뇌장벽(BBB) 투과가 크게 줄어듭니다.' },
+        { group: 'extra', key: 'QED', label: 'QED', unit: '', min: 0, max: 1, optMin: 0.67, optMax: 1.0, rule: '≥ 0.67', desc: '8개 물리화학 물성을 종합한 정량적 약물유사성 점수(0~1)입니다.' }
+      ];
+
+      const list = document.getElementById('envelopeList');
+      const renderRow = (sp, i) => {
+        const toPct = v => Math.max(0, Math.min(100, ((v - sp.min) / (sp.max - sp.min)) * 100));
+        const optL = toPct(sp.optMin);
+        const optW = toPct(sp.optMax) - optL;
+        const pA = toPct(a[sp.key]);
+        const pB = toPct(b[sp.key]);
+        const dec = (sp.key === 'hydrogen_bond_donors' || sp.key === 'hydrogen_bond_acceptors') ? 0 : (sp.key === 'molecular_weight' || sp.key === 'tpsa' ? 1 : 2);
+
+        return `
+          <div class="env-row" data-idx="${i}">
+            <div>
+              <div class="env-label">${sp.label}</div>
+              <div class="env-sub">${sp.rule}</div>
+            </div>
+            <div class="env-track">
+              <div class="env-rail"></div>
+              <div class="env-optimal" style="left:${optL}%;width:${optW}%"></div>
+              ${state.showA ? `<div class="env-marker m-a" style="left:${pA}%"></div>` : ''}
+              ${state.showB ? `<div class="env-marker m-b" style="left:${pB}%"></div>` : ''}
+            </div>
+            <div class="env-vals mono">
+              <div class="val-a">A ${fmt(a[sp.key], dec)}${sp.unit ? ' ' + sp.unit : ''}</div>
+              <div class="val-b">B ${fmt(b[sp.key], dec)}${sp.unit ? ' ' + sp.unit : ''}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      list.innerHTML =
+        `<div class="env-group-divider">Lipinski Ro5 (4개 기준)</div>` +
+        specs.slice(0, 4).map((sp, i) => renderRow(sp, i)).join('') +
+        `<div class="env-group-divider">추가 물성 (극성 · 약물유사성)</div>` +
+        specs.slice(4).map((sp, i) => renderRow(sp, i + 4)).join('');
+
+      list.querySelectorAll('.env-row').forEach(el => {
+        const sp = specs[Number(el.dataset.idx)];
+        el.addEventListener('click', () => {
+          openInspector(
+            sp.label,
+            sp.rule,
+            `${a._name}: <strong>${fmt(a[sp.key], 2)} ${sp.unit}</strong> → ${b._name}: <strong style="color:#5EEAD4">${fmt(b[sp.key], 2)} ${sp.unit}</strong><br/>${sp.desc}`
+          );
+        });
+      });
+    }
+
+    // 6. Render CYP450 Paired Interaction Diagram + PK Cards
+    function renderCypAndPk() {
+      const { a, b } = getPair();
+      document.getElementById('cypNameA').textContent = a._name;
+      document.getElementById('cypNameB').textContent = b._name;
+
+      const svg = document.getElementById('cypSvg');
+      const cyps = [
+        { name: 'CYP3A4', inh: 'CYP3A4_Veith', sub: 'CYP3A4_Substrate_CarbonMangels', note: '인체 약물 대사의 약 50%를 담당하는 핵심 효소 (Terfenadine 주 대사 경로)' },
+        { name: 'CYP2D6', inh: 'CYP2D6_Veith', sub: 'CYP2D6_Substrate_CarbonMangels', note: '유전적 다형성이 큰 주요 대사 효소 — 저해 시 약물상호작용(DDI) 위험' },
+        { name: 'CYP2C9', inh: 'CYP2C9_Veith', sub: 'CYP2C9_Substrate_CarbonMangels', note: '산성 약물·와파린 등 대사에 관여하는 효소' },
+        { name: 'CYP2C19', inh: 'CYP2C19_Veith', sub: null, note: '프로톤펌프억제제·항혈소판제 대사 관여' },
+        { name: 'CYP1A2', inh: 'CYP1A2_Veith', sub: null, note: '평면 방향족 약물 대사에 관여' }
+      ];
+
+      const W = 640, H = 285;
+      const center = 320, halfW = 220;
+      const padT = 34, rowH = 46;
+
+      let html = `
+        <text x="${center - halfW / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">← 효소 저해 확률 (Inhibitor)</text>
+        <text x="${center + halfW / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">효소 기질 확률 (Substrate) →</text>
+        <line x1="${center}" y1="28" x2="${center}" y2="${H - 12}" stroke="#CBD5E1" stroke-width="1"/>
+      `;
+
+      // Reference ticks (50%)
+      html += `<line x1="${center - 44 - halfW * 0.5}" y1="28" x2="${center - 44 - halfW * 0.5}" y2="${H - 12}" stroke="#E2E8F0" stroke-dasharray="3 3"/>`;
+      html += `<line x1="${center + 44 + halfW * 0.5}" y1="28" x2="${center + 44 + halfW * 0.5}" y2="${H - 12}" stroke="#E2E8F0" stroke-dasharray="3 3"/>`;
+
+      cyps.forEach((c, i) => {
+        const y = padT + i * rowH + 14;
+        const inhA = a[c.inh] || 0, inhB = b[c.inh] || 0;
+        const subA = c.sub ? (a[c.sub] || 0) : null;
+        const subB = c.sub ? (b[c.sub] || 0) : null;
+
+        const leftBase = center - 44;
+        const rightBase = center + 44;
+        const barMax = halfW - 14;
+
+        html += `
+          <g class="interactive-node cyp-row" data-idx="${i}">
+            <rect x="${center - 38}" y="${y - 12}" width="76" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <text x="${center}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A" class="mono">${c.name}</text>
+
+            <!-- Inhibitor (Left) -->
+            <rect x="${leftBase - barMax}" y="${y - 9}" width="${barMax}" height="7" rx="3.5" fill="#F1F5F9"/>
+            <rect x="${leftBase - barMax}" y="${y + 2}" width="${barMax}" height="7" rx="3.5" fill="#F1F5F9"/>
+            ${state.showA ? `<rect x="${leftBase - inhA * barMax}" y="${y - 9}" width="${inhA * barMax}" height="7" rx="3.5" fill="#1E293B"/>` : ''}
+            ${state.showB ? `<rect x="${leftBase - inhB * barMax}" y="${y + 2}" width="${inhB * barMax}" height="7" rx="3.5" fill="#0F766E"/>` : ''}
+            <text x="${leftBase - barMax - 6}" y="${y - 2}" text-anchor="end" font-size="9.5" fill="#475569" class="mono">${(inhA * 100).toFixed(0)}%</text>
+            <text x="${leftBase - barMax - 6}" y="${y + 9}" text-anchor="end" font-size="9.5" font-weight="700" fill="#0F766E" class="mono">${(inhB * 100).toFixed(0)}%</text>
+
+            <!-- Substrate (Right) -->
+            ${c.sub ? `
+              <rect x="${rightBase}" y="${y - 9}" width="${barMax}" height="7" rx="3.5" fill="#F1F5F9"/>
+              <rect x="${rightBase}" y="${y + 2}" width="${barMax}" height="7" rx="3.5" fill="#F1F5F9"/>
+              ${state.showA ? `<rect x="${rightBase}" y="${y - 9}" width="${subA * barMax}" height="7" rx="3.5" fill="#1E293B"/>` : ''}
+              ${state.showB ? `<rect x="${rightBase}" y="${y + 2}" width="${subB * barMax}" height="7" rx="3.5" fill="#0F766E"/>` : ''}
+              <text x="${rightBase + barMax + 6}" y="${y - 2}" text-anchor="start" font-size="9.5" fill="#475569" class="mono">${(subA * 100).toFixed(0)}%</text>
+              <text x="${rightBase + barMax + 6}" y="${y + 9}" text-anchor="start" font-size="9.5" font-weight="700" fill="#0F766E" class="mono">${(subB * 100).toFixed(0)}%</text>
+            ` : `
+              <text x="${rightBase + barMax / 2}" y="${y + 4}" text-anchor="middle" font-size="11" fill="#D4D4D8">—</text>
+            `}
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.cyp-row').forEach(el => {
+        const c = cyps[Number(el.dataset.idx)];
+        el.addEventListener('mouseenter', evt => {
+          showTooltip(evt, `
+            <div class="tt-title">${c.name} 대사 상호작용</div>
+            <div class="tt-row"><span>저해 확률 (A → B)</span><strong class="mono">${pct(a[c.inh])} → ${pct(b[c.inh])}</strong></div>
+            ${c.sub ? `<div class="tt-row"><span>기질 확률 (A → B)</span><strong class="mono">${pct(a[c.sub])} → ${pct(b[c.sub])}</strong></div>` : ''}
+            <div class="tt-sub">${c.note}</div>
+          `);
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', () => {
+          openInspector(
+            `${c.name} 효소 프로파일`,
+            'Metabolism',
+            `저해 확률: ${a._name} <strong>${pct(a[c.inh])}</strong> → ${b._name} <strong style="color:#5EEAD4">${pct(b[c.inh])}</strong>` +
+            (c.sub ? ` &nbsp;|&nbsp; 기질 확률: <strong>${pct(a[c.sub])}</strong> → <strong style="color:#5EEAD4">${pct(b[c.sub])}</strong>` : '') +
+            `<br/>${c.note}`
+          );
+        });
+      });
+
+      // PK Mini Cards
+      const pkCards = [
+        {
+          title: '간 마이크로솜 클리어런스',
+          unit: '',
+          vA: a.Clearance_Microsome_AZ,
+          vB: b.Clearance_Microsome_AZ,
+          pA: a.Clearance_Microsome_AZ_drugbank_approved_percentile,
+          pB: b.Clearance_Microsome_AZ_drugbank_approved_percentile,
+          fmtVal: v => fmt(v, 1),
+          desc: '값이 낮을수록 간 대사에 안정적이며 1차 통과 대사 손실이 적습니다.'
+        },
+        {
+          title: '간세포 클리어런스',
+          unit: '',
+          vA: a.Clearance_Hepatocyte_AZ,
+          vB: b.Clearance_Hepatocyte_AZ,
+          pA: a.Clearance_Hepatocyte_AZ_drugbank_approved_percentile,
+          pB: b.Clearance_Hepatocyte_AZ_drugbank_approved_percentile,
+          fmtVal: v => fmt(v, 1),
+          desc: '간세포 내 약물 제거 속도 지표입니다.'
+        },
+        {
+          title: '혈장 단백결합 (PPBR)',
+          unit: '%',
+          vA: a.PPBR_AZ,
+          vB: b.PPBR_AZ,
+          pA: a.PPBR_AZ,
+          pB: b.PPBR_AZ,
+          fmtVal: v => `${fmt(v, 1)}%`,
+          desc: '혈장 단백질에 결합하는 비율(%)입니다. 유리형(free drug) 농도에 영향을 줍니다.'
+        },
+        {
+          title: 'P-gp 저해 (Inhibitor)',
+          unit: '%',
+          vA: a.Pgp_Broccatelli * 100,
+          vB: b.Pgp_Broccatelli * 100,
+          pA: a.Pgp_Broccatelli * 100,
+          pB: b.Pgp_Broccatelli * 100,
+          fmtVal: v => `${fmt(v, 1)}%`,
+          desc: 'P-당단백질(P-gp) 배출 펌프 저해 확률입니다(기질 여부와는 별개 지표).'
+        }
+      ];
+
+      const pkGrid = document.getElementById('pkGrid');
+      pkGrid.innerHTML = pkCards.map((c, idx) => `
+        <div class="pk-card" data-idx="${idx}">
+          <div class="pk-card-title"><span>${c.title}</span></div>
+          <div class="pk-bar-pair">
+            <div class="pk-bar-row">
+              <span class="mono" style="color:var(--tone-a);font-weight:700">A</span>
+              <div class="pk-bar-bg"><div class="pk-bar-fill-a" style="width:${Math.max(2, Math.min(100, c.pA))}%"></div></div>
+              <span class="mono" style="text-align:right;font-weight:600">${c.fmtVal(c.vA)}</span>
+            </div>
+            <div class="pk-bar-row">
+              <span class="mono" style="color:var(--tone-b);font-weight:700">B</span>
+              <div class="pk-bar-bg"><div class="pk-bar-fill-b" style="width:${Math.max(2, Math.min(100, c.pB))}%"></div></div>
+              <span class="mono" style="text-align:right;font-weight:700;color:var(--tone-b)">${c.fmtVal(c.vB)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      pkGrid.querySelectorAll('.pk-card').forEach(el => {
+        const c = pkCards[Number(el.dataset.idx)];
+        el.addEventListener('click', () => {
+          openInspector(
+            c.title,
+            'PK / ADME',
+            `${a._name}: <strong>${c.fmtVal(c.vA)}</strong> → ${b._name}: <strong style="color:#5EEAD4">${c.fmtVal(c.vB)}</strong><br/>${c.desc}`
+          );
+        });
+      });
+    }
+
+    function syncSelectors() {
+      renderCompoundDock();
+    }
+
+    function renderAll() {
+      renderCompoundDock();
+      renderCompoundStrip();
+      renderRadial();
+      renderBoiledEgg();
+      renderToxicity();
+      renderEnvelope();
+      renderCypAndPk();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('#contextToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#contextToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.context = btn.dataset.ctx;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.scale-toggle-group button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scale = btn.dataset.scale;
+        document.querySelectorAll('.scale-toggle-group button').forEach(b => {
+          b.classList.toggle('active', b.dataset.scale === state.scale);
+        });
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#toxTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#toxTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.toxTab = btn.dataset.tox;
+        renderToxicity();
+      });
+    });
+
+    document.querySelectorAll('#mapTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mapTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mapMode = btn.dataset.map;
+        renderBoiledEgg();
+      });
+    });
+
+    document.querySelectorAll('#datasetToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#datasetToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const base = parseCSV(DEFAULT_CSV);
+        state.rows = btn.dataset.ds === 'pair' ? base.slice(0, 2) : base;
+        state.idxA = 0;
+        state.idxB = 1;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#dockFilter button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dockFilter button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dockFilter = btn.dataset.filter;
+        renderCompoundDock();
+      });
+    });
+
+    document.querySelectorAll('#dockSort button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dockSort button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dockSort = btn.dataset.sort;
+        renderCompoundDock();
+      });
+    });
+
+    document.getElementById('btnLookupNames')?.addEventListener('click', () => {
+      lookupUnnamedFromPubChem(true);
+    });
+
+    document.getElementById('csvInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const parsed = parseCSV(ev.target.result);
+        if (parsed.length > 0) {
+          state.rows = parsed;
+          state.idxA = 0;
+          state.idxB = Math.min(1, parsed.length - 1);
+          state.showA = true;
+          state.showB = true;
+          syncSelectors();
+          renderAll();
+          lookupUnnamedFromPubChem(false);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    if (new URLSearchParams(location.search).get('embed') === '1') { document.body.classList.add('embed-mode'); }
+
+    // Init
+    state.rows = parseCSV(DEFAULT_CSV);
+    syncSelectors();
+    renderAll();
+  </script>
+</body>
+</html>
