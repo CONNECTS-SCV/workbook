@@ -77,14 +77,10 @@ header.site a.home {
   align-items: center;
   gap: .55rem;
 }
-.brand-logo { flex-shrink: 0; color: var(--fg); }
-.brand-curieus {
-  font-family: "Pacifico", cursive;
-  font-weight: 400;
-  font-size: 1.45rem;
-  letter-spacing: 0;
-  line-height: 1;
-  padding-bottom: 2px;
+.brand-logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
 }
 .brand-sep { color: var(--line-strong); font-weight: 300; }
 header.site .brand {
