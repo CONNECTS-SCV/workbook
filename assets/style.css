@@ -79,10 +79,12 @@ header.site a.home {
 }
 .brand-logo { flex-shrink: 0; color: var(--fg); }
 .brand-curieus {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0;
+  line-height: 1;
+  padding-bottom: 2px;
 }
 .brand-sep { color: var(--line-strong); font-weight: 300; }
 header.site .brand {
