@@ -53,6 +53,21 @@
       if (cb) { cb(); }
     }
 
+    // One-click copy button on every <pre> block (sequences, CSV, etc.)
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-body pre'), function (pre) {
+      if (pre.querySelector('.pre-copy-btn')) { return; }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pre-copy-btn';
+      b.textContent = '복사';
+      b.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var raw = (code ? code.textContent : pre.textContent).trim();
+        copyText(raw, b, '복사됨 ✓');
+      });
+      pre.appendChild(b);
+    });
+
     // Difficulty filter on index page
     var filterBtns = document.querySelectorAll('.filter-btn');
     if (filterBtns.length) {

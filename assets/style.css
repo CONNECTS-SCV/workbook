@@ -448,6 +448,28 @@ td code { font-size: .8125rem; white-space: nowrap; word-break: normal; }
   height: 400px;
   background: #ffffff;
 }
+.doc-body pre {
+  position: relative;
+  padding-right: 4.5rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.pre-copy-btn {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  appearance: none;
+  font-family: var(--body);
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--fg-soft);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: .22rem .58rem;
+  cursor: pointer;
+}
+.pre-copy-btn:hover { color: var(--fg); border-color: var(--fg); }
 .toc-card a:hover {
   border-color: var(--fg);
   transform: translateY(-2px);
